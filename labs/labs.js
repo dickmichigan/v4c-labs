@@ -1,6 +1,6 @@
-/* The labs version of the room, for links ending in ?labs. The LABS SWITCH at the top of
-   test/room.js runs this instead of the rest of that file. For now it is the normal test
-   room plus the LABS label. */
+/* The labs version of the room, for links ending in ?labs. The LABS SWITCH (labs/drop-in.js, also
+   at the top of test/room.js) runs this instead of the room's own script. For now it is the
+   normal test room plus the LABS label. */
 
 (function () {
   var SITE = "https://dickmichigan.github.io/v4c-labs/";
@@ -31,9 +31,21 @@
   });
   Object.defineProperty(window, "localStorage", { configurable: true, get: function () { return storage; } });
 
+  /* === STYLES === */
+  /* Takes out the CSS from the room's settings and uses the test room's file instead */
+  var STYLES = SITE + "test/room.css";
+  $("#chancss").remove();
+  if ($("#chanexternalcss").attr("href") !== STYLES) {
+    $("#chanexternalcss").remove();
+    $("<link/>", { rel: "stylesheet", href: STYLES, id: "chanexternalcss" })
+      .on("load", function () { handleVideoResize(); })
+      .appendTo("head");
+  }
+
   /* === LABS LABEL === */
   $("<link/>", { rel: "stylesheet", href: SITE + "labs/labs.css?_=" + Date.now() }).appendTo("head");
 
   /* === THE ROOM ITSELF === */
-  $.getScript(SITE + "test/room.js");
+  window.RoomLabsLoading = true; // lets this one load past the LABS SWITCH in room.js
+  $.getScript(SITE + "test/room.js").always(function () { window.RoomLabsLoading = false; });
 })();
