@@ -67,6 +67,7 @@
       $(bell).insertAfter($(item).children(".qe_clear"));
     }
     var on = ids.indexOf(idOf(media)) !== -1;
+    if (bell.getAttribute("aria-pressed") === String(on)) return; // already drawn that way
     var label = on ? "You'll be pinged when this plays. Click to cancel." : "Ping me when this plays";
     bell.setAttribute("aria-pressed", on);
     bell.setAttribute("aria-label", label);

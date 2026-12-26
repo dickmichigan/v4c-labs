@@ -439,10 +439,23 @@
 
   window.addEventListener("resize", schedule);
 
+  // The body's classes, without the ones that never move the columns: users.js adds one each
+  // time its box opens or closes, and the v4c-rz ones are this file's own
+  function layoutClasses() {
+    return body.className.split(/\s+/).filter(function (name) {
+      return name !== "v4c-user-shown" && name.indexOf("v4c-rz-") !== 0;
+    }).sort().join(" ");
+  }
+  var lastClasses = layoutClasses();
+
   // Layout switches, fullscreen chat, and removing or restoring the video
-  var onChange = new MutationObserver(function () {
+  var onChange = new MutationObserver(function (records) {
+    var classes = layoutClasses();
+    var moved = classes !== lastClasses ||
+      records.some(function (record) { return record.target !== body; });
+    lastClasses = classes;
     if (usable() !== active) refresh(); // straight away, so no wrong frame is drawn
-    else if (!drag) schedule();
+    else if (moved && !drag) schedule();
   });
   onChange.observe(body, { attributes: true, attributeFilter: ["class"] });
   if ($id("main")) onChange.observe($id("main"), { childList: true });
