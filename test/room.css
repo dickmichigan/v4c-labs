@@ -1078,6 +1078,83 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   }
 }
 
+/* === EMOTES ON MOBILE === */
+/* On phones, the Emotes button opens this box from emotes.js under the three rows, as part of
+   the same block. The arrows are as wide as Self Clear above them. Every row has a set height,
+   so the box stays the same size on every page. Delete this section, and the line in room.js
+   that loads emotes.js, to undo it. */
+#v4c-emotes { display: none; }
+@media (max-width: 767px) {
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #v4c-emotes:not([hidden]) {
+    display: block;
+    order: 2;
+    margin-bottom: 15px; /* the space that is under the three rows while this is closed */
+    padding-right: 15px; /* the column's own space */
+    scroll-margin-bottom: 8px;
+  }
+  body.classicv4c #controlsrow > #v4c-emotes#v4c-emotes { padding-right: 0; }
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow.v4c-emotes-open > #leftcontrols { margin-bottom: -1px; }
+
+  #v4c-emotes > #v4c-emotes-bar { display: flex; height: 40px; margin: 0; } /* the v4c styles leave a gap under it */
+  #v4c-emotes-bar > .form-control {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    border-color: #4b4f55;
+    font-size: 16px; /* iPhones zoom the page in on smaller text */
+  }
+  #v4c-emotes-bar > .btn {
+    flex: 0 0 calc(var(--v4c-last) / 2 + 1px);
+    height: 100%;
+    margin: 0 0 0 -1px;
+    padding: 0;
+    border: 1px solid #4b4f55;
+    background: #222428;
+    font-size: 15px;
+    touch-action: manipulation; /* quick taps don't zoom in */
+  }
+  #v4c-emotes-bar > .form-control:focus { border-color: #8a8f96; box-shadow: none; }
+  #v4c-emotes-bar > .btn:active { background: #3a3d42; }
+  #emotelistbtn:focus:not(:focus-visible),
+  #v4c-emotes-bar > .btn:focus:not(:focus-visible) { outline: none; } /* no blue ring after a tap */
+  #v4c-emotes-bar > .btn[disabled] { opacity: 1; }
+  #v4c-emotes-bar > .btn[disabled] > .glyphicon { opacity: 0.3; }
+
+  #v4c-emotes > #v4c-emotes-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, 76px);
+    gap: 1px; /* the lines between emotes */
+    margin: -1px 0 0;
+    border: 1px solid #4b4f55;
+    background: #222428;
+  }
+  #v4c-emotes-grid > button {
+    min-width: 0;
+    padding: 6px;
+    border: 0;
+    outline: 1px solid #3a3d42;
+    background: none;
+    color: #999;
+    font-size: 11px;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  #v4c-emotes-grid > button:active { background: #3a3d42; }
+  #v4c-emotes-grid > button:focus-visible { outline: 2px solid #ddd; outline-offset: -2px; }
+  #v4c-emotes-grid img { display: block; width: 100%; height: 100%; object-fit: scale-down; }
+  #v4c-emotes-grid > p {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    color: #999;
+  }
+}
+
 /* === SQUARE CORNERS === */
 /* No rounded corners anywhere on the page, except the video loading circle. Delete this section to undo it. */
 :not(.vjs-loading-spinner),
