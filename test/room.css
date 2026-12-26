@@ -1410,6 +1410,77 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   height: min(58vw / var(--v4c-typing-ratio, 1.7778), var(--v4c-typing-height) - 24px);
 }
 
+/* === PRIVATE MESSAGES ON MOBILE === */
+/* On phones, a closed private message window is a slim tab, never wider than a third of the
+   screen, so three fit side by side. An open one takes the full width, above the tabs. Long
+   names end in "...". The placeholder that CyTube adds next to an open window is how this
+   tells it from a closed one. Delete this section to undo it. */
+@media (max-width: 767px) {
+  #pmbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 4px;
+    width: 100%;
+    padding: 0 4px;
+  }
+  #pmbar > .pm-panel {
+    float: none;
+    width: auto;
+    min-width: 84px;
+    max-width: calc((100% - 8px) / 3);
+    margin: 0;
+  }
+  #pmbar > .pm-panel > .panel-heading {
+    position: relative;
+    height: 30px;
+    padding: 0 32px 0 8px;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 28px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #pmbar > .pm-panel > .panel-heading > .close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 32px;
+    height: 100%;
+    color: #ddd;
+    font-size: 20px;
+    line-height: 1;
+    text-shadow: none;
+    opacity: 0.8;
+  }
+  /* The v4c script's button that deletes the conversation, only shown in an open window */
+  #pmbar > .pm-panel > .panel-heading > .close + .close { display: none; right: 40px; }
+  #pmbar > .pm-panel > .panel-heading > .close + .close > .glyphicon { margin: 0 !important; }
+
+  /* Open */
+  #pmbar > .pm-panel-placeholder { display: none; }
+  #pmbar > .pm-panel:has(+ .pm-panel-placeholder) {
+    position: relative !important; /* CyTube pins it over the tabs */
+    left: 0 !important;
+    flex: 0 0 100%;
+    order: -1;
+    max-width: none;
+  }
+  #pmbar > .pm-panel:has(+ .pm-panel-placeholder) > .panel-heading {
+    height: 36px;
+    padding-right: 76px;
+    font-size: 14px;
+    line-height: 34px;
+  }
+  #pmbar > .pm-panel:has(+ .pm-panel-placeholder) > .panel-heading > .close + .close { display: block; }
+  #pmbar .pm-buffer { height: min(200px, 30vh); }
+  #pmbar .pm-input { font-size: 16px; } /* iPhones zoom the page in on smaller text */
+
+  /* Clear of the chat box in cinema mode, which is lower while the chat is open */
+  body.fw #pmbar { bottom: 85px; }
+  body.fw.fw-chat-open:not(.fw-overlay) #pmbar { bottom: 40px; }
+}
+
 /* === SEND BUTTON ON MOBILE === */
 /* The square button from room.js at the right end of the chat box, inside its outline.
    Delete this section, and SEND BUTTON ON MOBILE in room.js, to undo it. */
