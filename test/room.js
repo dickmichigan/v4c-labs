@@ -287,6 +287,46 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 })();
 
 
+/* === EMOJI IN THE VIDEO TITLE === */
+/* Puts a span around emoji in the title, so room.css can size them to the text.
+   Delete this section to turn it off. */
+
+(function () {
+  var title = document.getElementById("currenttitle");
+  if (!title || window.RoomTitleEmoji) return;
+
+  // One or more emoji in a row, including flags, skin tones and joined emoji
+  var EMOJI = new RegExp("((?:(?:\\p{Emoji_Presentation}|\\p{Emoji}\\uFE0F)" +
+    "(?:\\u20E3|\\uFE0F|\\p{Emoji_Modifier}|\\u200D\\p{Emoji}|[\\u{E0020}-\\u{E007F}])*)+)", "u");
+
+  function wrap() {
+    var texts = [];
+    var walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    texts.forEach(function (text) {
+      if (text.parentNode.className === "v4c-emoji" || !EMOJI.test(text.data)) return;
+      var pieces = document.createDocumentFragment();
+      // Splitting on a captured group puts the emoji at every odd position
+      text.data.split(EMOJI).forEach(function (piece, i) {
+        var node = document.createTextNode(piece);
+        if (i % 2) {
+          var span = document.createElement("span");
+          span.className = "v4c-emoji";
+          span.appendChild(node);
+          node = span;
+        }
+        if (piece) pieces.appendChild(node);
+      });
+      text.parentNode.replaceChild(pieces, text);
+    });
+  }
+
+  window.RoomTitleEmoji = new MutationObserver(wrap);
+  window.RoomTitleEmoji.observe(title, { childList: true, characterData: true, subtree: true });
+  wrap();
+})();
+
+
 /* === AFK USERS LAST === */
 /* Puts AFK users at the bottom of the user list for everyone, unless they turn off
    "Sort AFKers to bottom" in Options > Chat while in this room. CyTube shares its saved
