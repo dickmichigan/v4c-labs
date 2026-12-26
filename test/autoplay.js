@@ -38,6 +38,9 @@
     return !!(navigator.userActivation && navigator.userActivation.hasBeenActive);
   }
 
+  // True while eye.js keeps the sound off because the viewer covered the video
+  function hushed() { return !!window.V4CEye && V4CEye.muting(); }
+
   /* --- The two kinds of player --- */
 
   function rawVideo(player) {
@@ -192,7 +195,7 @@
     var text = "";
     if (current && current.stage === "blocked") {
       text = roomPaused ? "" : "Tap to Play";
-    } else if (current && current.quiet && current.kind.playing(current.player)) {
+    } else if (current && current.quiet && !hushed() && current.kind.playing(current.player)) {
       text = "Tap for Sound";
     }
     if (!box || !text) {
@@ -250,6 +253,8 @@
       restoreVolume(video);
       start(video);
       showButton();
+    } else if (hushed() || $(e.target).closest("#curtaintoggle").length) {
+      return; // the eye turns the sound off and on by itself
     } else if (video.quiet && video.kind.playing(video.player) &&
         (onButton || !video.soundRefused)) {
       turnSoundOn(video);
