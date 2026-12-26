@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-26-fast-chat` | Less repeated work on new messages, user boxes and playlist changes, plus everything before it |
 | `2026-12-26-cinema-mode` | Cinema mode without the top bar, with a draggable chat edge and a ticket button in the chat box, plus everything before it |
 | `2026-12-26-user-box` | One box for a user's picture, bio and options, on hover and click on desktop and over the chat on phones (`users.js`), plus everything before it |
 | `2026-12-26-userlist-resize` | Everything up to the narrow mobile user list and the MOTD changes, plus the draggable user list with fading names and dots |
