@@ -287,6 +287,35 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 
 
+/* === CHAT CLOCKS === */
+/* Shrinks every chat timestamp to a clock icon. Clicking any clock shows all the times, and
+   clicking any time shrinks them all again. The icon is in room.css, which only applies
+   while this class is on the page. Delete this section to go back to plain timestamps. */
+
+(function () {
+  var chat = document.getElementById("messagebuffer");
+  if (!chat || window.RoomChatClocks) return;
+  window.RoomChatClocks = true;
+
+  var CLOCKS = "v4c-chat-clocks";
+  document.body.classList.add(CLOCKS);
+  if (SCROLLCHAT) scrollChat(); // narrower timestamps can change how lines wrap
+
+  chat.addEventListener("click", function (e) {
+    var stamp = e.target.closest(".timestamp");
+    if (!stamp) return;
+    var atBottom = SCROLLCHAT; // CyTube turns this off while someone reads older messages
+    var line = stamp.parentNode;
+    var before = line.getBoundingClientRect().top;
+    document.body.classList.toggle(CLOCKS);
+    // Lines can wrap differently now, so stay at the newest message, or else keep the
+    // clicked line where it was
+    if (atBottom) chat.scrollTop = chat.scrollHeight;
+    else chat.scrollTop += line.getBoundingClientRect().top - before;
+  });
+})();
+
+
 /* === MEMORY CLEANUP === */
 
 (function () {
