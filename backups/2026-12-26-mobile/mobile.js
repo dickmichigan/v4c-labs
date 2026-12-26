@@ -78,7 +78,6 @@
     if (on !== typing) {
       typing = on;
       body.classList.toggle("v4c-typing", on);
-      if (!on) window.scrollTo(0, scrollBefore);
     }
 
     if (size === lastSize) return; // only moved, not resized
@@ -86,6 +85,7 @@
     if (typeof window.handleVideoResize === "function") window.handleVideoResize();
     var chat = document.getElementById("messagebuffer");
     if (chat && atBottom) chat.scrollTop = chat.scrollHeight;
+    if (!on) window.scrollTo(0, scrollBefore); // last, once the page is full height again
   }
 
   function onFocus(e) {
