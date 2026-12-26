@@ -662,50 +662,53 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 }
 
 /* === PLAYLIST BOXES === */
-/* Playlist numbers centered in their own boxes, in line with the left of the video, a
-   matching box for the item count and total time, and a little more space throughout.
-   Delete this section to undo it. */
+/* Playlist numbers centered in a dark grey column, in line with the left of the video,
+   with the item count and total time in a matching bar. Everything is flush, with a 1px
+   faint grey line between items. Delete this section to undo it. */
 #rightpane #queue {
-  padding-left: 36px; /* the 34px number box and a 2px gap */
+  padding-left: 34px; /* the number column */
   counter-reset: v4c-item;
   list-style: none;
-  border-radius: 0;
 }
 #rightpane #queue > li {
   position: relative;
+  margin: 0;
   padding: 4px 6px;
+  border: 0;
   counter-increment: v4c-item;
 }
-#rightpane #queue > li + li { margin-top: 2px; }
+#rightpane #queue > li + li { border-top: 1px solid #4b4f55; }
 #rightpane #queue > li::before {
   content: counter(v4c-item);
   position: absolute;
-  top: -1px; /* covers the item's own top and bottom lines */
-  bottom: -1px;
-  left: -36px;
+  top: 0;
+  bottom: 0;
+  left: -34px;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 34px;
-  border: 1px solid #4b4f55;
   background-color: #222428;
   color: #ccc;
   font-size: 12px;
 }
-#rightpane #queue > li:last-child::before { bottom: 0; } /* the last item has no bottom line */
+#rightpane #queue > li + li::before { /* carries the line across the number */
+  top: -1px;
+  border-top: 1px solid #4b4f55;
+}
 #rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
-#rightpane #queue > li > .btn-group > .btn { border-radius: 0; }
 #rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
 #rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
 #rightpane #plmeta {
-  margin-top: 2px;
-  padding: 3px 0;
-  border: 1px solid #4b4f55 !important;
-  border-radius: 0;
+  padding: 4px 0;
   background-color: #222428 !important;
 }
-#rightpane #plcount { margin-left: 41px; } /* in line with the titles */
+#rightpane #plcount { margin-left: 40px; } /* in line with the titles */
 #rightpane #pllength { margin-right: 6px; }
+
+/* === SQUARE CORNERS === */
+/* No rounded corners anywhere on the page. Delete this section to undo it. */
+*, *::before, *::after { border-radius: 0 !important; }
 
 /* === EMOJI IN THE VIDEO TITLE === */
 /* Sizes emoji and channel emotes to the title text and centers them on its capital
