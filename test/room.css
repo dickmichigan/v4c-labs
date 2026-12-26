@@ -601,49 +601,47 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 /* The rows of buttons under the video and the chat: one flat dark grey bar each, with a
    faint outline and square corners, sitting right against the box above. resize.js sets
    the two lift values when the video and chat don't end at the same height.
+   The HD layout breaks these rows up, so it keeps its old buttons.
    Delete this section to undo it. */
-#mainpage #leftcontrols,
-#mainpage #rightcontrols {
-  --v4c-bar-side: 0px; /* the column's own space on the left */
-  --v4c-bar-gap: 15px; /* and on the right */
+body:not(.hd) #mainpage #leftcontrols,
+body:not(.hd) #mainpage #rightcontrols {
+  --v4c-bar-gap: 15px; /* the column's own space on the right */
   position: relative;
   isolation: isolate; /* keeps the bar below behind the buttons, not the page */
   margin-bottom: 15px;
-  padding: 1px calc(var(--v4c-bar-gap) + 1px) 1px calc(var(--v4c-bar-side) + 1px) !important;
+  padding: 1px calc(var(--v4c-bar-gap) + 1px) 1px 1px !important;
 }
-#mainpage #rightcontrols { display: flex; flex-wrap: wrap; justify-content: space-between; }
-body.hd #mainpage #leftcontrols,
-body.hd #mainpage #rightcontrols { --v4c-bar-side: 15px; }
-body.classicv4c #mainpage #leftcontrols,
-body.classicv4c #mainpage #rightcontrols { --v4c-bar-gap: 0px; }
-#mainpage #leftcontrols::before,
-#mainpage #rightcontrols::before {
+body:not(.hd) #mainpage #rightcontrols { display: flex; flex-wrap: wrap; justify-content: space-between; }
+body.classicv4c:not(.hd) #mainpage #leftcontrols,
+body.classicv4c:not(.hd) #mainpage #rightcontrols { --v4c-bar-gap: 0px; }
+body:not(.hd) #mainpage #leftcontrols::before,
+body:not(.hd) #mainpage #rightcontrols::before {
   content: "";
   position: absolute;
   top: 0;
   right: var(--v4c-bar-gap);
   bottom: 0;
-  left: var(--v4c-bar-side);
+  left: 0;
   z-index: -1;
   border: 1px solid #4b4f55;
   background-color: #222428;
 }
-#mainpage #leftcontrols::after,
-#mainpage #rightcontrols::after { content: none; }
-#mainpage #plcontrol,
-#mainpage #videocontrols { margin-bottom: 0; }
+body:not(.hd) #mainpage #leftcontrols::after,
+body:not(.hd) #mainpage #rightcontrols::after { content: none; }
+body:not(.hd) #mainpage #plcontrol,
+body:not(.hd) #mainpage #videocontrols { margin-bottom: 0; }
 
-#mainpage #leftcontrols .btn,
-#mainpage #rightcontrols .btn {
+body:not(.hd) #mainpage #leftcontrols .btn,
+body:not(.hd) #mainpage #rightcontrols .btn {
   margin-bottom: 0;
   border-radius: 0;
   background-image: none;
   text-shadow: none;
 }
-#mainpage #leftcontrols .btn-default,
-#mainpage #rightcontrols .btn-default { background-color: transparent; }
-#mainpage #leftcontrols .btn-default:not([disabled]):is(:hover, :focus, .active),
-#mainpage #rightcontrols .btn-default:not([disabled]):is(:hover, :focus, .active) { background-color: #3a3d42; }
+body:not(.hd) #mainpage #leftcontrols .btn-default,
+body:not(.hd) #mainpage #rightcontrols .btn-default { background-color: transparent; }
+body:not(.hd) #mainpage #leftcontrols .btn-default:not([disabled]):is(:hover, :focus, .active),
+body:not(.hd) #mainpage #rightcontrols .btn-default:not([disabled]):is(:hover, :focus, .active) { background-color: #3a3d42; }
 
 /* The chat box gets the same outline and corners */
 body:not(.fw) #chatline,
