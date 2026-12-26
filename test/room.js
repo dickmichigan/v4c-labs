@@ -239,6 +239,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/resize.js');
 /* Keeps the video and chat above the keyboard. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/mobile.js');
 
+/* === AUTOPLAY ON MOBILE === */
+/* Starts the video by itself on phones. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
+
 
 /* === MEMORY CLEANUP === */
 
