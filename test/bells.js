@@ -89,21 +89,22 @@
     room.VirtualWhisper("Video Notification: " + title + " is now playing!");
   }
 
-  function onPlaying(media) {
+  function onPlaying(item) {
+    var media = item.data("media");
     var id = idOf(media);
-    if (!isOn(id)) return;
+    if (!id || !isOn(id)) return;
     turnOff(id);
 
     // On the viewer's own video, stop the room's own notice from playing on top of this one
     var room = window[CHANNEL.name];
-    var item = $(queue).children(".queue_active");
     if (room && room.audioNotice && room.audioNotice.Video && item.data("blame") === CLIENT.name) {
       room.audioNotice.Video.timeSinceLast = Date.now();
     }
     ping(media, 20);
   }
 
-  socket.on("changeMedia", onPlaying);
+  // Comes just before changeMedia, which sets off the room's own notice
+  socket.on("setCurrent", function (uid) { onPlaying($(queue).children(".pluid-" + uid)); });
 
   /* --- Forgetting videos that have left the playlist --- */
 
@@ -127,6 +128,5 @@
   drawAll();
 
   // The video may have started while this page was loading
-  var active = $(queue).children(".queue_active").data("media");
-  if (active) onPlaying(active);
+  onPlaying($(queue).children(".queue_active"));
 })();
