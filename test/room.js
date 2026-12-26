@@ -59,6 +59,40 @@ if (!window.v4cStylesheet) { // ONLY LOAD ONCE
     $.getStylesheet('https://v4c.xyz/v4c/v4c-script/v4c-script-release.css')
 }
   
+/* === MATCHING STYLES === */
+/* CyTube always fetches the newest scripts, but the browser can reuse a room.css it saved up
+   to 10 minutes ago. After an update, new scripts could then run with old styles. This
+   compares the saved copy with the newest one, and switches to the newest if they differ.
+   Delete this section to turn it off. */
+
+(function () {
+  var old = document.getElementById("chanexternalcss");
+  if (!old || !window.fetch || window.RoomStyles === old) return;
+  window.RoomStyles = old;
+
+  function read(url, cache) {
+    return fetch(url, { cache: cache }).then(function (response) {
+      if (!response.ok) throw new Error("room.css: " + response.status);
+      return response.text();
+    });
+  }
+
+  var newest = old.href + (old.href.indexOf("?") < 0 ? "?" : "&") + "_=" + Date.now();
+  Promise.all([read(old.href, "force-cache"), read(newest, "default")]).then(function (copies) {
+    if (copies[0] === copies[1] || !old.isConnected) return;
+    var link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = newest;
+    link.onload = function () {
+      old.disabled = true; // only once the new one is in use, so the page never loses its styles
+      handleVideoResize();
+    };
+    old.after(link);
+  }).catch(function (e) {
+    console.warn("Could not check for newer room styles", e); // keeps the saved copy
+  });
+})();
+
 /* === MOTD FOR NEW VIEWERS === */
 /* Opens "Channel Info & Rules" once for people signed in to an account who are new to this
    room. After that they can open it from the menu. The viewer's browser remembers it, so it
