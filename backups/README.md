@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-26-userlist-resize` | Everything up to the narrow mobile user list and the MOTD changes, plus the draggable user list with fading names and dots |
 | `2026-12-26-playlist-bells` | Flush playlist with a filled background, square corners, and bells that ping you when an item plays (`bells.js`) |
 | `2026-12-26-flat-boxes` | Flat button rows docked to the video and chat, boxed playlist numbers, plus mobile autoplay (`autoplay.js`) |
 | `2026-12-26-mobile` | Mobile layout: menu button on the lights, video first, and only the video and chat while typing (`mobile.js`) |

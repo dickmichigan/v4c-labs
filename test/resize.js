@@ -5,6 +5,9 @@
  *   Which side the video is on stays up to the viewer's CyTube layout setting.
  * - Drag a horizontal gap to change how tall the video and chat are.
  * - Drag a corner, where the gaps cross, to do both.
+ * - Drag the edge between the user list and the messages to change how wide the
+ *   list is. Long names fade out. Dragged all the way in, each name becomes a dot
+ *   in that name's color.
  * - Double-click a line or corner to put it back to normal.
  *
  * Each viewer's layout is saved in their own browser. It is off on narrow
@@ -24,6 +27,11 @@
   var QUEUE_HEIGHT = 500; // CyTube's normal playlist height limit
   var POLL_HEIGHT = 1000; // the v4c script's normal poll height limit
   var MIN_BOTTOM = 150;
+  var USERS_WIDTH = 120; // CyTube's normal user list width
+  var USERS_MAX = 300;
+  var USERS_SNAP = 44; // narrower than this, the names turn into dots
+  var USERS_DOTS = 20;
+  var MIN_MESSAGES_PX = 140;
 
   var CSS = `
     body.v4c-rz-x #chatwrap, body.v4c-rz-x #leftcontrols, body.v4c-rz-x #leftpane {
@@ -39,10 +47,49 @@
     body.v4c-rz-y #queue { max-height: var(--v4c-rz-queue); }
     body.v4c-rz-y div#pollwrap.col-lg-12.col-md-12 { max-height: var(--v4c-rz-poll) !important; }
 
+    /* User list. The names take the rest of the row, so only long ones reach the fade. */
+    body.v4c-rz-users #chatwrap #userlist { width: var(--v4c-rz-users); }
+    body.v4c-rz-users #userlist .userlist_item { display: flex; }
+    body.v4c-rz-users #userlist .userlist_item > span:first-child { flex: none; }
+    body.v4c-rz-users #userlist .userlist_item > span:nth-child(2) {
+      flex: 1 1 0;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2em), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 2em), transparent);
+    }
+    /* Keeps a user's menu just under the name, and beside a list on the right */
+    body.v4c-rz-users #userlist .user-dropdown { margin-top: 17px; }
+    body.v4c-rz-users.synchtube #userlist .userlist_item .user-dropdown {
+      right: calc(var(--v4c-rz-users) + 16px);
+    }
+    body.v4c-rz-dots #chatwrap #userlist { scrollbar-width: none; }
+    body.v4c-rz-dots #chatwrap #userlist::-webkit-scrollbar { display: none; }
+    body.v4c-rz-dots #userlist .userlist_item > span:first-child { display: none; }
+    body.v4c-rz-dots #userlist .userlist_item > span:nth-child(2) {
+      height: 17px;
+      font-size: 0;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    body.v4c-rz-dots #userlist .userlist_item > span:nth-child(2)::before { content: none; }
+    body.v4c-rz-dots #userlist .userlist_item > span:nth-child(2)::after {
+      content: "";
+      display: block;
+      width: 8px;
+      height: 8px;
+      margin: 5px auto 0;
+      border-radius: 50% !important; /* room.css squares off every corner */
+      background: currentColor; /* whatever color the name has */
+    }
+    body.v4c-rz-dots:not(.synchtube) #userlist .user-dropdown { margin: 0 0 0 20px; }
+
     #v4c-rz { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 20; }
     #v4c-rz[hidden] { display: none; }
+    #v4c-rz div[hidden] { display: none; }
     #v4c-rz div { position: absolute; touch-action: none; user-select: none; }
-    #v4c-rz .rz-x { cursor: col-resize; }
+    #v4c-rz .rz-x, #v4c-rz .rz-u { cursor: col-resize; }
     #v4c-rz .rz-y { cursor: row-resize; }
     #v4c-rz .rz-xy { cursor: move; }
     #v4c-rz .rz-line {
@@ -78,20 +125,22 @@
   }
 
   /* state.video: the video column's share of the width (null = CyTube's own width)
-     state.height: video height as a share of the window height (null = 16:9) */
+     state.height: video height as a share of the window height (null = 16:9)
+     state.users: the user list's width in pixels (null = CyTube's own width) */
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     s = s || {};
     return {
       video: s.video > 0 && s.video < 1 ? s.video : null,
-      height: s.height > 0 && s.height < 5 ? s.height : null
+      height: s.height > 0 && s.height < 5 ? s.height : null,
+      users: s.users >= USERS_DOTS && s.users <= USERS_MAX ? s.users : null
     };
   }
 
   function save() {
     try {
-      if (state.video || state.height) localStorage.setItem(KEY, JSON.stringify(state));
+      if (state.video || state.height || state.users) localStorage.setItem(KEY, JSON.stringify(state));
       else localStorage.removeItem(KEY);
     } catch (e) {}
   }
@@ -112,6 +161,13 @@
   /* Keeps both columns wide enough to use */
   function limitShare(share, rowWidth) {
     return clamp(share, MIN_VIDEO_PX / rowWidth, 1 - MIN_CHAT_PX / rowWidth);
+  }
+
+  /* The user list's width, or the dot width once it is too narrow for names */
+  function limitUsers(width) {
+    var chat = box($id("chatwrap").querySelector("form")).width;
+    width = Math.min(width, USERS_MAX, chat - MIN_MESSAGES_PX);
+    return width < USERS_SNAP ? USERS_DOTS : Math.round(width);
   }
 
   function maxHeight() { return Math.max(MIN_HEIGHT, window.innerHeight - 110); }
@@ -135,6 +191,10 @@
       root.style.setProperty("--v4c-rz-poll", Math.max(MIN_BOTTOM, POLL_HEIGHT + given) + "px");
     }
     setClass("v4c-rz-y", y);
+    var users = active ? limitUsers(state.users || USERS_WIDTH) : 0;
+    if (active) root.style.setProperty("--v4c-rz-users", users + "px");
+    setClass("v4c-rz-users", active);
+    setClass("v4c-rz-dots", users === USERS_DOTS);
     place();
   }
 
@@ -172,6 +232,8 @@
 
   var lineX = add("rz-line");
   var lines = [add("rz-line"), add("rz-line")]; // above and below the button row
+  var lineU = add("rz-line"); // between the user list and the messages
+  var gripU = add("rz-u");
   var gripX = add("rz-x");
   var gripsY = [add("rz-y"), add("rz-y")];
   var gripsXY = [add("rz-xy"), add("rz-xy")];
@@ -230,14 +292,26 @@
       put(lines[i], left - o.left, y[0] + y[1] / 2 - 3 - o.top, width, 6);
       put(gripsXY[i], x[0] - 4 - o.left, y[0] - o.top, x[1] + 8, y[1]);
     });
+
+    var users = box($id("userlist")); // no size while it is hidden
+    var edge = usersOnRight() ? users.left : users.right;
+    gripU.hidden = lineU.hidden = !users.width;
+    // Mostly right of the edge, because the scrollbar of the box on the left ends there
+    put(gripU, edge - 2 - o.left, users.top - o.top, 8, users.height);
+    put(lineU, edge - 1 - o.left, users.top - o.top, 6, users.height);
+  }
+
+  function usersOnRight() {
+    return box($id("userlist")).left > box($id("messagebuffer")).left;
   }
 
   function show(line, on) { line.classList.toggle("rz-show", on); }
 
-  function grip(el, line, doX, doY) {
+  /* `line` is the horizontal line or the user list's line. The vertical one is shared. */
+  function grip(el, line, doX, doY, doUsers) {
     function highlight(on) {
       if (doX) show(lineX, on);
-      if (doY) show(line, on);
+      if (doY || doUsers) show(line, on);
     }
 
     el.addEventListener("pointerenter", function () { if (!drag) { place(); highlight(true); } });
@@ -258,7 +332,9 @@
         moved: false,
         edge: Math.min(chat.right, video.right) - main.left,
         videoOnLeft: video.left < chat.left,
-        height: box(document.querySelector("#videowrap .embed-responsive")).height
+        height: box(document.querySelector("#videowrap .embed-responsive")).height,
+        users: box($id("userlist")).width,
+        usersOnRight: usersOnRight()
       };
       el.setPointerCapture(e.pointerId);
       layer.classList.add("rz-drag");
@@ -281,6 +357,7 @@
       if (doY) {
         state.height = clamp(drag.height + dy, MIN_HEIGHT, maxHeight()) / window.innerHeight;
       }
+      if (doUsers) state.users = limitUsers(drag.users + (drag.usersOnRight ? -dx : dx));
       schedule();
     });
 
@@ -300,11 +377,13 @@
     el.addEventListener("dblclick", function () {
       if (doX) state.video = null;
       if (doY) state.height = null;
+      if (doUsers) state.users = null;
       refresh();
       save();
     });
   }
 
+  grip(gripU, lineU, false, false, true);
   grip(gripX, null, true, false);
   gripsY.forEach(function (el, i) { grip(el, lines[i], false, true); });
   gripsXY.forEach(function (el, i) { grip(el, lines[i], true, true); });
@@ -324,13 +403,13 @@
 
   // Anything that moves the gaps, such as the MOTD, a new poll or the search box
   var onMove = new ResizeObserver(function () { if (!drag) place(); });
-  ["mainpage", "main", "controlsrow", "playlistrow", "chatwrap"].forEach(function (id) {
+  ["mainpage", "main", "controlsrow", "playlistrow", "chatwrap", "userlist"].forEach(function (id) {
     if ($id(id)) onMove.observe($id(id));
   });
 
   window.V4CResize = {
     reset: function () {
-      state = { video: null, height: null };
+      state = { video: null, height: null, users: null };
       refresh();
       save();
     },
@@ -343,7 +422,8 @@
       style.remove();
       root.style.removeProperty("--v4c-lift-video");
       root.style.removeProperty("--v4c-lift-chat");
-      body.classList.remove("v4c-rz-x", "v4c-rz-y", "v4c-rz-dragging");
+      root.style.removeProperty("--v4c-rz-users");
+      body.classList.remove("v4c-rz-x", "v4c-rz-y", "v4c-rz-users", "v4c-rz-dots", "v4c-rz-dragging");
       delete window.V4CResize;
       if (typeof window.handleVideoResize === "function") window.handleVideoResize();
     }
