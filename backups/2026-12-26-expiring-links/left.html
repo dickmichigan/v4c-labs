@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- An old room tab ends up here when a shared video opens the room in a new tab. See share.js. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Open in another tab</title>
+<style>
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; margin: 0; padding: 0 24px; box-sizing: border-box;
+    background: #1c1e22; color: #c8c8c8; font: 16px/1.5 sans-serif; text-align: center;
+  }
+  p { margin: 0 0 16px; }
+  a { padding: 8px 16px; border: 1px solid #4b4f55; color: #fff; text-decoration: none; }
+</style>
+</head>
+<body>
+<p>The room is open in a newer tab. You can close this one.</p>
+<a id="back" href="https://cytu.be/" hidden>Use this tab instead</a>
+<script>
+  // The room's name, and ?labs if it was the labs version
+  var room = /^#([\w-]{1,30})(\?labs)?$/.exec(location.hash);
+  var back = document.getElementById("back");
+  if (room) {
+    back.href = "https://cytu.be/r/" + room[1] + (room[2] || "");
+    back.hidden = false;
+    back.addEventListener("click", function (e) {
+      e.preventDefault();
+      location.replace(back.href); // with no page to go back to, the tab can still be closed later
+    });
+  }
+</script>
+</body>
+</html>
