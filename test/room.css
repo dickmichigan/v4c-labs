@@ -583,7 +583,7 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   }
   body:not(.fw) #currentblame {
     flex: none;
-    max-width: 40%;
+    max-width: 30%;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -646,10 +646,14 @@ body.v4c-typing #mainpage > [class^="container"] > .row > #videowrap {
   margin: 0 !important;
   padding: 0;
 }
+/* Edge to edge, in the video's own shape. Only gets smaller when the messages would
+   have less than about 70px left. */
 body.v4c-typing #videowrap .embed-responsive:not(:fullscreen) {
-  height: min(56.25vw, var(--v4c-typing-height) * 0.5);
+  height: min(100vw / var(--v4c-typing-ratio, 1.7778), var(--v4c-typing-height) - 135px);
+  margin: 0;
   padding-bottom: 0;
 }
+body.v4c-typing #videowrap > :not(#videowrap-header):not(.embed-responsive) { display: none !important; }
 body.v4c-typing #mainpage > [class^="container"] > .row > #chatwrap {
   display: flex !important;
   flex-direction: column;
@@ -666,6 +670,9 @@ body.v4c-typing #messagebuffer {
   min-height: 0;
   height: auto !important; /* CyTube sets a height to match the video */
   max-height: none !important;
+  margin: 0;
+  padding: 2px 12px; /* the box touches the screen edges, so the text needs room */
+  border-width: 0;
   touch-action: pan-y;
   overscroll-behavior: contain; /* the page doesn't move at the end of the messages */
 }
@@ -673,15 +680,25 @@ body.v4c-typing #messagebuffer {
 body.v4c-typing #videowrap { touch-action: none; }
 body.v4c-typing #chatwrap > form { touch-action: pan-x; }
 body.v4c-typing #chatwrap > form { flex: none; margin: 0; }
+body.v4c-typing #chatline {
+  padding-left: 12px;
+  padding-right: 12px;
+  border-left-width: 0 !important;
+  border-right-width: 0 !important;
+  border-radius: 0;
+}
+body.v4c-typing #videowrap-header { padding: 0 7px; } /* lines the title up with the chat text */
 body.v4c-typing #newmessages-indicator { padding: 0; }
 body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the keyboard */
 
 /* A phone on its side: chat beside the video */
 body.v4c-typing-side #mainpage > [class^="container"] { flex-direction: row; }
-body.v4c-typing-side #mainpage > [class^="container"] > .row > #videowrap { width: 50%; }
-body.v4c-typing-side #mainpage > [class^="container"] > .row > #chatwrap { width: 50%; }
+body.v4c-typing-side #mainpage > [class^="container"] > .row > #videowrap {
+  width: min(58vw, (var(--v4c-typing-height) - 24px) * var(--v4c-typing-ratio, 1.7778));
+}
+body.v4c-typing-side #mainpage > [class^="container"] > .row > #chatwrap { width: auto; }
 body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
-  height: min(28.125vw, var(--v4c-typing-height) - 28px);
+  height: min(58vw / var(--v4c-typing-ratio, 1.7778), var(--v4c-typing-height) - 24px);
 }
 
 /* Gregore message colors: [gregreen] / [gregred] */
