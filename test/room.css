@@ -706,6 +706,21 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 #rightpane #plcount { margin-left: 40px; } /* in line with the titles */
 #rightpane #pllength { margin-right: 6px; }
 
+/* === PLAYLIST BACKGROUND === */
+/* The picture that the v4c script puts behind the playlist fills the box beside the
+   numbers and is cropped to fit, without stretching. It stays put while the list scrolls.
+   The inner shadow is a flat tint between the picture and the items, which halves the
+   picture's strength. Delete this section to undo it. */
+#rightpane #queue {
+  background-position: center;
+  background-size: cover;
+  background-origin: content-box;
+  background-clip: content-box;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  box-shadow: inset 0 0 0 9999px rgba(20, 22, 26, 0.5);
+}
+
 /* === SQUARE CORNERS === */
 /* No rounded corners anywhere on the page, except the video loading circle. Delete this section to undo it. */
 :not(.vjs-loading-spinner),
