@@ -45,10 +45,12 @@
     var MIN_COLUMN = 96;
     var MAX_COLUMNS = 4;
     var GRACE = 16; // px around the list and the box where the mouse still keeps it open
-    var SWITCH_DELAY = 150; // ms on another name before the box switches to it
+    var RETURN_DELAY = 150; // ms before names switch again after moving from the box to the list
     var NAME_MIDDLE = 18; // from the top of the box to the middle of the name in it
     var box = null; // the open user box
-    var switching = 0; // timer
+    var returning = 0; // timer, while that delay runs
+    var pointed = null; // the name under the mouse
+    var fromBox = false; // the mouse was last in the box, not the list
     var user = null; // { entry, name, menu, options, expanded, locked, top } for the open box
 
     function isWide() { return document.body.classList.contains(WIDE); }
@@ -292,7 +294,7 @@
         closeBox();
         return;
       }
-      clearTimeout(switching);
+      stopReturn();
       swallow(e); // keeps CyTube's own menu closed
       var same = box && user.entry[0] === item;
       if (same && user.locked) closeBox();
@@ -300,18 +302,25 @@
       else openBox($(item), true);
     }
 
-    // Desktop: shows the box for the name under the mouse, unless one is locked. With a box
-    // already open, the mouse has to stay on another name for a moment to switch to it, so
-    // names on the way to the box don't count.
+    // Desktop: shows the box for the name under the mouse, unless one is locked. It switches
+    // names at once, except for a moment after the mouse comes back from the box.
     function onHover(e) {
-      clearTimeout(switching);
       if (phone.matches || e.pointerType !== "mouse" || e.buttons || (box && user.locked)) return;
-      var item = e.target.closest(".userlist_item");
-      if (!item || (box && user.entry[0] === item)) return;
-      if (!box) openBox($(item));
-      else switching = setTimeout(function () {
-        if (box && !user.locked && list.contains(item)) openBox($(item));
-      }, SWITCH_DELAY);
+      pointed = e.target.closest(".userlist_item");
+      if (box && fromBox) {
+        stopReturn();
+        returning = setTimeout(function () {
+          returning = 0;
+          showPointed();
+        }, RETURN_DELAY);
+      }
+      fromBox = false;
+      if (!returning) showPointed();
+    }
+
+    function showPointed() {
+      if (!pointed || !list.contains(pointed) || (box && user.locked)) return;
+      if (!box || user.entry[0] !== pointed) openBox($(pointed));
     }
 
     function isNear(el, e) {
@@ -324,13 +333,17 @@
     // follow the mouse inside a video player's frame, so entering one closes the box.
     function followMouse(e) {
       if (!box || user.locked || phone.matches || e.pointerType !== "mouse" || e.buttons) return;
+      if (box.contains(e.target)) fromBox = true;
       if (e.target.tagName === "IFRAME" || !(isNear(list, e) || isNear(box, e))) endHover();
     }
 
-    function stopSwitch() { clearTimeout(switching); }
+    function stopReturn() {
+      clearTimeout(returning);
+      returning = 0;
+    }
 
     function endHover() {
-      stopSwitch();
+      stopReturn();
       if (box && !user.locked) closeBox();
     }
 
@@ -376,7 +389,7 @@
     document.addEventListener("pointerdown", onTouch, true);
     list.addEventListener("touchmove", onSwipe, { passive: false });
     list.addEventListener("pointerover", onHover);
-    list.addEventListener("pointerleave", stopSwitch);
+    list.addEventListener("pointerleave", stopReturn);
     document.addEventListener("pointermove", followMouse, true);
     document.addEventListener("pointerover", followMouse, true);
     document.documentElement.addEventListener("pointerleave", endHover); // out of the window
@@ -401,7 +414,7 @@
         document.removeEventListener("pointerdown", onTouch, true);
         list.removeEventListener("touchmove", onSwipe);
         list.removeEventListener("pointerover", onHover);
-        list.removeEventListener("pointerleave", stopSwitch);
+        list.removeEventListener("pointerleave", stopReturn);
         document.removeEventListener("pointermove", followMouse, true);
         document.removeEventListener("pointerover", followMouse, true);
         document.documentElement.removeEventListener("pointerleave", endHover);
