@@ -1121,7 +1121,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   #v4c-emotes-bar > .form-control:focus { border-color: #8a8f96; box-shadow: none; }
   #v4c-emotes-bar > .btn:active { background: #3a3d42; }
   #emotelistbtn:focus:not(:focus-visible),
-  #v4c-emotes-bar > .btn:focus:not(:focus-visible) { outline: none; } /* no blue ring after a tap */
+  #v4c-emotes-bar > .btn:focus:not(:focus-visible) { outline: none !important; } /* no blue ring after a tap */
   #v4c-emotes-bar > .btn[disabled] { opacity: 1; }
   #v4c-emotes-bar > .btn[disabled] > .glyphicon { opacity: 0.3; }
 
