@@ -592,10 +592,11 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   }
 }
 
-/* === NARROW USER LIST ON MOBILE === */
-/* On phones the user list is a narrow strip, and long names fade out. room.js adds
+/* === USER LIST ON MOBILE === */
+/* On phones the user list is a narrow strip, and long names fade out. users.js adds
    v4c-users-open to the body when it is tapped, which widens it over the messages without
-   moving them. Delete this section, and the one in room.js, to undo it. */
+   moving them. It also puts the #v4c-user box over the messages when a name is tapped.
+   Delete this section, and the line in room.js that loads users.js, to undo it. */
 @media (max-width: 767px) {
   #chatwrap #userlist {
     width: 50px;
@@ -623,11 +624,12 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   }
   .v4c-users-open.synchtube #chatwrap #userlist { margin-right: 0; margin-left: -62px; }
   html body.v4c-users-open #main #chatwrap #userlist { background: #111316 !important; }
-  /* Puts the messages behind the list. Positioning the list instead would cut off the
-     menu that opens from a name. */
+  /* Puts the messages behind the list */
   .v4c-users-open #chatwrap { isolation: isolate; }
   .v4c-users-open #messagebuffer { position: relative; z-index: -1; }
-  .synchtube #userlist .userlist_item .user-dropdown { right: 128px; }
+
+  /* The box replaces CyTube's own menu and profile card */
+  #userlist .user-dropdown, #userlist .profile-box { display: none !important; }
 
   /* Boxes around the names, big enough to tap */
   .v4c-users-open #userlist .userlist_item {
@@ -638,6 +640,58 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   }
   .v4c-users-open #userlist .userlist_item > span { font-size: 13px; line-height: 18px; }
   .v4c-users-open #userlist .userlist_item > span:first-child:not(:empty) { margin-right: 4px; }
+
+  /* The box with a user's picture, bio and options */
+  body.v4c-user-shown { cursor: pointer; } /* lets iPhones see a tap outside the box */
+  #v4c-user {
+    position: absolute;
+    z-index: 5;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 8px;
+    border: 1px solid rgba(160, 160, 160, 0.3);
+    background: rgba(17, 19, 22, 0.93);
+    color: #c8c8c8;
+    font-size: 13px;
+    line-height: 18px;
+    cursor: default;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+  }
+  .v4c-user-header { display: flex; align-items: flex-start; gap: 8px; }
+  .v4c-user-header img { flex: none; width: 48px; height: 48px; object-fit: cover; }
+  .v4c-user-header > div { min-width: 0; overflow-wrap: anywhere; }
+  .v4c-user-header strong { display: block; font-size: 15px; }
+  .v4c-user-header em { display: block; font-size: 12px; opacity: 0.75; }
+  .v4c-user-bio { margin-top: 8px; overflow-wrap: anywhere; white-space: pre-line; cursor: pointer; }
+  .v4c-user-bio:has(br) { white-space: normal; } /* the v4c copy has its own line breaks */
+  .v4c-user-bio.v4c-short { max-height: 36px; overflow: hidden; } /* two lines */
+  .v4c-user-bio.v4c-cut {
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  }
+  .v4c-user-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .v4c-user-options button {
+    min-width: 0;
+    min-height: 36px;
+    padding: 4px;
+    border: 1px solid rgba(160, 160, 160, 0.3);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ddd;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .v4c-user-options button:active { background: rgba(255, 255, 255, 0.18); }
+  .v4c-user-options button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .v4c-user-options .v4c-green { color: #7ddc7d; }
+  .v4c-user-options .v4c-orange { color: #f0ad4e; }
 }
 
 /* === NO VIDEO SIZE BUTTONS === */
