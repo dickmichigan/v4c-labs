@@ -2,7 +2,7 @@
  * Drag-to-resize layout for a CyTube room.
  *
  * - Drag the vertical gap to change how wide the video and chat columns are.
- *   Dragging it past the middle swaps the left and right columns.
+ *   Which side the video is on stays up to the viewer's CyTube layout setting.
  * - Drag a horizontal gap to change how tall the video and chat are.
  * - Drag a corner, where the gaps cross, to do both.
  * - Double-click a line or corner to put it back to normal.
@@ -19,9 +19,8 @@
   var KEY = CHANNEL.name + "_layoutSplit";
   var DESKTOP = "(min-width: 992px)"; // CyTube stacks the columns below this
   var MIN_CHAT_PX = 260;
-  var MAX_VIDEO_SHARE = 0.85;
+  var MIN_VIDEO_PX = 320;
   var MIN_HEIGHT = 160;
-  var SWAP_SLACK = 0.015; // stops the columns flickering right at the middle
   var QUEUE_HEIGHT = 500; // CyTube's normal playlist height limit
   var POLL_HEIGHT = 1000; // the v4c script's normal poll height limit
   var MIN_BOTTOM = 150;
@@ -32,10 +31,6 @@
     }
     body.v4c-rz-x #videowrap, body.v4c-rz-x #rightcontrols, body.v4c-rz-x #rightpane {
       width: var(--v4c-rz-video);
-    }
-    body.v4c-rz-flip #main > div, body.v4c-rz-flip #controlsrow > div,
-    body.v4c-rz-flip #playlistrow > div {
-      float: right;
     }
     body.v4c-rz-y #videowrap .embed-responsive:not(:fullscreen) {
       height: var(--v4c-rz-height);
@@ -82,24 +77,21 @@
     return { left: left, width: box(row).right - parseFloat(css.paddingRight) - left };
   }
 
-  /* state.side: "left" or "right", where the video sits (null = CyTube's own layout)
-     state.video: the video column's share of the width
+  /* state.video: the video column's share of the width (null = CyTube's own width)
      state.height: video height as a share of the window height (null = 16:9) */
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     s = s || {};
-    var okX = (s.side === "left" || s.side === "right") && s.video > 0 && s.video < 1;
     return {
-      side: okX ? s.side : null,
-      video: okX ? s.video : null,
+      video: s.video > 0 && s.video < 1 ? s.video : null,
       height: s.height > 0 && s.height < 5 ? s.height : null
     };
   }
 
   function save() {
     try {
-      if (state.side || state.height) localStorage.setItem(KEY, JSON.stringify(state));
+      if (state.video || state.height) localStorage.setItem(KEY, JSON.stringify(state));
       else localStorage.removeItem(KEY);
     } catch (e) {}
   }
@@ -112,32 +104,27 @@
       !!document.querySelector("#main > #videowrap .embed-responsive");
   }
 
-  function videoIsFirst() {
-    return !!($id("videowrap").compareDocumentPosition($id("chatwrap")) &
-      Node.DOCUMENT_POSITION_FOLLOWING);
-  }
-
   function setClass(name, on) {
     // Only touch the class when it changes, because the observer below watches it
     if (body.classList.contains(name) !== !!on) body.classList.toggle(name, !!on);
   }
 
-  function maxShare(rowWidth) {
-    return Math.max(0.5, Math.min(MAX_VIDEO_SHARE, 1 - MIN_CHAT_PX / rowWidth));
+  /* Keeps both columns wide enough to use */
+  function limitShare(share, rowWidth) {
+    return clamp(share, MIN_VIDEO_PX / rowWidth, 1 - MIN_CHAT_PX / rowWidth);
   }
 
   function maxHeight() { return Math.max(MIN_HEIGHT, window.innerHeight - 110); }
 
   function apply() {
     active = usable();
-    var x = active && !!state.side;
+    var x = active && !!state.video;
     var y = active && !!state.height;
     if (x) {
-      var share = Math.min(state.video, maxShare(mainRow().width));
+      var share = limitShare(state.video, mainRow().width);
       root.style.setProperty("--v4c-rz-video", (share * 100).toFixed(3) + "%");
     }
     setClass("v4c-rz-x", x);
-    setClass("v4c-rz-flip", x && (state.side === "left") !== videoIsFirst());
     if (y) {
       var embed = document.querySelector("#videowrap .embed-responsive");
       var h = Math.round(clamp(state.height * window.innerHeight, MIN_HEIGHT, maxHeight()));
@@ -267,7 +254,7 @@
         startY: e.pageY,
         moved: false,
         edge: Math.min(chat.right, video.right) - main.left,
-        side: video.left < chat.left ? "left" : "right",
+        videoOnLeft: video.left < chat.left,
         height: box(document.querySelector("#videowrap .embed-responsive")).height
       };
       el.setPointerCapture(e.pointerId);
@@ -286,10 +273,7 @@
       if (doX) {
         var width = mainRow().width;
         var at = (drag.edge + dx) / width;
-        if (at < 0.5 - SWAP_SLACK) drag.side = "right";
-        if (at > 0.5 + SWAP_SLACK) drag.side = "left";
-        state.side = drag.side;
-        state.video = clamp(drag.side === "left" ? at : 1 - at, 0.5 - SWAP_SLACK, maxShare(width));
+        state.video = limitShare(drag.videoOnLeft ? at : 1 - at, width);
       }
       if (doY) {
         state.height = clamp(drag.height + dy, MIN_HEIGHT, maxHeight()) / window.innerHeight;
@@ -311,7 +295,7 @@
     el.addEventListener("lostpointercapture", stop);
 
     el.addEventListener("dblclick", function () {
-      if (doX) state.side = state.video = null;
+      if (doX) state.video = null;
       if (doY) state.height = null;
       refresh();
       save();
@@ -327,11 +311,11 @@
   // Once a viewer has dragged the columns, the + and - buttons nudge that width instead
   function onSizeButton(e) {
     var btn = e.target.closest && e.target.closest("#resize-video-larger, #resize-video-smaller");
-    if (!btn || !active || !state.side) return;
+    if (!btn || !active || !state.video) return;
     e.stopPropagation();
     e.preventDefault();
     var step = btn.id === "resize-video-larger" ? 1 / 12 : -1 / 12;
-    state.video = clamp(state.video + step, 0.5, maxShare(mainRow().width));
+    state.video = limitShare(state.video + step, mainRow().width);
     refresh();
     save();
   }
@@ -355,7 +339,7 @@
 
   window.V4CResize = {
     reset: function () {
-      state = { side: null, video: null, height: null };
+      state = { video: null, height: null };
       refresh();
       save();
     },
@@ -367,7 +351,7 @@
       window.removeEventListener("resize", schedule);
       layer.remove();
       style.remove();
-      body.classList.remove("v4c-rz-x", "v4c-rz-y", "v4c-rz-flip", "v4c-rz-dragging");
+      body.classList.remove("v4c-rz-x", "v4c-rz-y", "v4c-rz-dragging");
       delete window.V4CResize;
       if (typeof window.handleVideoResize === "function") window.handleVideoResize();
     }
