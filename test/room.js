@@ -339,6 +339,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/eye.js');
    line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
 
+/* === SEND KEY IN CHAT === */
+/* Makes Enter on a phone's keyboard send the chat message. Without this, Firefox for Android
+   sees the add video box after the chat box and makes the key mean "next box": it presses Tab,
+   which CyTube uses to complete names, so nothing is sent. Delete this section to undo it. */
+$("#chatline").attr("enterkeyhint", "send");
+
 /* === ADD VIDEO ON MOBILE === */
 /* Keeps the add video box open under the chat box on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/add.js');
