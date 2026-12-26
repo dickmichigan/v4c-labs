@@ -80,7 +80,7 @@
       width: 8px;
       height: 8px;
       margin: 5px auto 0;
-      border-radius: 50%;
+      border-radius: 50% !important; /* room.css squares off every corner */
       background: currentColor; /* whatever color the name has */
     }
     body.v4c-rz-dots:not(.synchtube) #userlist .user-dropdown { margin: 0 0 0 20px; }
