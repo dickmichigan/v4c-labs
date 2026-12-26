@@ -7,8 +7,8 @@
  *
  * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
  * opens that user's box over the messages. So does tapping a name in the chat. While a box
- * is open, a tap anywhere else only closes it. Otherwise, a tap outside the list, or on
- * the empty space in it, narrows it.
+ * is open, tapping another name in the list switches to it, and a tap anywhere else only
+ * closes it. Otherwise, a tap outside the list, or on the empty space in it, narrows it.
  * While typing, the strip is a column of dots instead, and none of these taps closes the
  * keyboard.
  *
@@ -16,7 +16,8 @@
  * buttons run the menu's own buttons, so the options are the same.
  *
  * The widths and looks are in the USER BOX and USER LIST ON MOBILE sections of room.css, and
- * the dots are in TYPING ON MOBILE. To remove this, delete those sections and the line in room.js that loads this file.
+ * the dots are in TYPING ON MOBILE. To remove this, delete those sections and the line in
+ * room.js that loads this file.
  */
 (function () {
   if (window.V4CUsers) window.V4CUsers.destroy();
@@ -275,7 +276,10 @@
       if (box) {
         if (box.contains(target)) return;
         swallow(e);
-        closeBox();
+        // Another name in the open list goes straight to that person's box
+        var other = isWide() && list.contains(target) && target.closest(".userlist_item");
+        if (other && other !== user.entry[0]) openBox($(other), true);
+        else closeBox();
         return;
       }
       if (list.contains(target)) {
