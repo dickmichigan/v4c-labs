@@ -5,10 +5,12 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-26-drag-resize` | Main room's code plus the drag-to-resize layout (`resize.js`) |
 | `2026-12-26-v4c-parity` | Exact copy of the main room's CSS and JavaScript |
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
-To restore a version, copy its two files over the ones in `test/`.
+To restore a version, copy its files over the ones in `test/`.
+`resize.js` is only used when the restored `room.js` has the line that loads it.
 
 Not included:
 
