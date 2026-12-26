@@ -709,6 +709,25 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   height: min(58vw / var(--v4c-typing-ratio, 1.7778), var(--v4c-typing-height) - 24px);
 }
 
+/* === AUTOPLAY ON MOBILE === */
+/* The "Tap for sound" and "Tap to play" button that autoplay.js puts on the video */
+#v4c-autoplay {
+  position: absolute;
+  left: 50%;
+  bottom: 56px; /* above the player's own controls */
+  z-index: 5;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 22px;
+  background: rgba(0, 0, 0, .8);
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
 /* Gregore message colors: [gregreen] / [gregred] */
 .gregreen { color: #28c840; }
 .gregred  { color: #ff5a4a; }
