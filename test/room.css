@@ -445,6 +445,63 @@ body #messagebuffer:hover, body #userlist:hover {
   scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
 }
 
+/* === POLL BANNER === */
+/* Lines the poll area up with the chat above it and the playlist beside it, and
+   fits the banner to that width. The v4c script picks the banner and sets it as
+   the background of #pollwrap. Delete this section to undo it. */
+#playlistrow #leftpane-inner {
+  margin: 0;
+  padding: 0;
+  container-type: inline-size; /* lets the heights below follow the column's width */
+}
+body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
+  margin-top: 1px; /* the playlist starts 1px down */
+  padding: 0 !important;
+  min-height: 33.25cqw !important; /* banners are 400 x 133 */
+  border-radius: 4px;
+  background-color: #14161a;
+  background-size: 100% auto;
+  background-position: center top !important;
+  background-attachment: local; /* scrolls with the polls */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+
+/* Polls fill the box, and the top one always covers the whole banner */
+#leftpane-inner #pollwrap > .well {
+  position: relative;
+  z-index: 1;
+  margin-right: 0;
+  background-color: rgba(20, 22, 26, 0.78);
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+}
+#leftpane-inner #pollwrap > .well:first-child { min-height: 33.25cqw; }
+#leftpane-inner #pollwrap > .well.active { opacity: 1; }
+
+/* Closed polls sit under the open one, separated by a line instead of a gap */
+#leftpane-inner #pollwrap > .well:not(:last-child) { margin-bottom: 0; }
+#leftpane-inner #pollwrap > .well + .well { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+
+/* Closed polls and the New Poll form get a darker panel. Closed polls fade their
+   text, not the panel, so the banner doesn't show through more. Polls that the
+   v4c script gives their own background are left alone. */
+#leftpane-inner #pollwrap > .well:not(.active):not([style*="background"]) {
+  opacity: 1;
+  background-color: rgba(20, 22, 26, 0.88);
+}
+#leftpane-inner #pollwrap > .well.muted:not([style*="background"]) > * { opacity: 0.6; }
+
+/* Behind a poll that is taller than the banner, fade out the banner's bottom edge */
+#leftpane-inner #pollwrap:has(> .well)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 37cqw;
+  background: linear-gradient(transparent 45%, #14161a 89%);
+}
+
 /* Gregore message colors: [gregreen] / [gregred] */
 .gregreen { color: #28c840; }
 .gregred  { color: #ff5a4a; }
