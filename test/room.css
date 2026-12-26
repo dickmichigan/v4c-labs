@@ -701,6 +701,7 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 #rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
 #rightpane #plmeta {
   padding: 4px 0;
+  border-top: 1px solid #4b4f55 !important;
   background-color: #222428 !important;
 }
 #rightpane #plcount { margin-left: 40px; } /* in line with the titles */
