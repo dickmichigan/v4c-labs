@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-26-before-sharing` | The add video box on phones (`add.js`) and everything before it, just before videos could be shared from phones |
 | `2026-12-26-fast-chat` | Less repeated work on new messages, user boxes and playlist changes, plus everything before it |
 | `2026-12-26-cinema-mode` | Cinema mode without the top bar, with a draggable chat edge and a ticket button in the chat box, plus everything before it |
 | `2026-12-26-user-box` | One box for a user's picture, bio and options, on hover and click on desktop and over the chat on phones (`users.js`), plus everything before it |
@@ -19,7 +20,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js` and `users.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js` and `add.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
