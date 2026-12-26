@@ -472,6 +472,7 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   position: relative;
   z-index: 1;
   margin-right: 0;
+  color: #eee;
   text-shadow: 0 1px 2px #000, 0 0 4px #000;
 }
 #leftpane-inner #pollwrap > .well:first-child { min-height: 33.25cqw; }
@@ -492,7 +493,7 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 #leftpane-inner #pollwrap > .well:not([style*="background"]):focus-within {
   background-color: rgb(28, 30, 34);
 }
-#leftpane-inner #pollwrap > .well.muted:not([style*="background"]):not(:hover) > * { opacity: 0.7; }
+#leftpane-inner #pollwrap > .well.muted:not([style*="background"]):not(:hover) > * { opacity: 0.8; }
 
 /* Behind a poll that is taller than the banner, fade out the banner's bottom edge */
 #leftpane-inner #pollwrap:has(> .well)::before {
