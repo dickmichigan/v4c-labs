@@ -243,6 +243,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/mobile.js');
 /* Starts the video by itself on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 
+/* === PLAYLIST BELLS === */
+/* A bell on each playlist item that pings you when it plays. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
+
 
 /* === MEMORY CLEANUP === */
 
