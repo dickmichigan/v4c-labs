@@ -605,20 +605,23 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 #mainpage #leftcontrols,
 #mainpage #rightcontrols {
   --v4c-bar-side: 0px; /* the column's own space on the left */
+  --v4c-bar-gap: 15px; /* and on the right */
   position: relative;
   isolation: isolate; /* keeps the bar below behind the buttons, not the page */
   margin-bottom: 15px;
-  padding: 1px 16px 1px calc(var(--v4c-bar-side) + 1px) !important;
+  padding: 1px calc(var(--v4c-bar-gap) + 1px) 1px calc(var(--v4c-bar-side) + 1px) !important;
 }
 #mainpage #rightcontrols { display: flex; flex-wrap: wrap; justify-content: space-between; }
 body.hd #mainpage #leftcontrols,
 body.hd #mainpage #rightcontrols { --v4c-bar-side: 15px; }
+body.classicv4c #mainpage #leftcontrols,
+body.classicv4c #mainpage #rightcontrols { --v4c-bar-gap: 0px; }
 #mainpage #leftcontrols::before,
 #mainpage #rightcontrols::before {
   content: "";
   position: absolute;
   top: 0;
-  right: 15px;
+  right: var(--v4c-bar-gap);
   bottom: 0;
   left: var(--v4c-bar-side);
   z-index: -1;
