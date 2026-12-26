@@ -11,7 +11,10 @@
  * The tone also runs while the video is playing with sound on the screen, because phones
  * may not let a page start playing once it has gone.
  *
- * If another app takes over the phone's sound, this stops early instead of fighting it.
+ * If another app takes over the phone's sound, the tone stops instead of fighting it. A
+ * second, muted copy then carries on, which is enough for Firefox to keep the connection.
+ * If the phone stops that too, this gives up early.
+ *
  * It mutes YouTube and raw videos. It does nothing on computers.
  *
  * A tab that should stay out of the room, such as an older one after the room is opened in
@@ -28,19 +31,26 @@
   var KEEP_FOR = 3 * 60 * 1000; // ms to stay connected after leaving
   var CHECK_EVERY = 1000; // ms
   var REPLY_WAIT = 8000; // ms to hear from the server before reconnecting. It usually speaks every 5s
+  // For testing: after each time away, a line in chat that only this viewer sees says what
+  // happened. Set to false to hide it.
+  var REPORT = true;
+  var REPORT_AFTER = 10000; // ms away before it is worth a line
   var TAPS = ["click", "touchend"];
 
   var away = null; // what to put back when the viewer returns, or null while they are here
   var resting = false; // away for longer than KEEP_FOR, or another app took over the sound
   var restTimer = 0;
   var replyTimer = 0;
+  var trail = null; // notes on the last time away, for the report
 
   // Kicked, or left on purpose, so don't come back
   function gone() { return KICKED || window.RoomLeft === true; }
 
   /* --- The tone --- */
 
+  var toneUrl = "";
   var tone = null;
+  var spare = null; // the muted copy
   var toneWanted = false; // tells our own pauses from the phone's
 
   // Ten seconds of a 40Hz tone. Browsers ignore true silence, and count anything above
@@ -65,33 +75,57 @@
     for (var i = 0; i < count; i++) {
       data.setInt16(44 + i * 2, Math.round(33 * Math.sin(2 * Math.PI * 40 * i / RATE)), true);
     }
-    var audio = new Audio(URL.createObjectURL(new Blob([data.buffer], { type: "audio/wav" })));
+    return URL.createObjectURL(new Blob([data.buffer], { type: "audio/wav" }));
+  }
+
+  function makePlayer() {
+    var audio = new Audio(toneUrl);
     audio.loop = true;
-    audio.addEventListener("pause", onTonePause);
-    audio.addEventListener("play", onTonePlay);
     return audio;
   }
 
-  function startTone() {
-    if (!tone) tone = makeTone();
-    if (toneWanted && !tone.paused) return;
-    toneWanted = true;
-    var promise = tone.play();
-    if (promise) promise.catch(function (e) {
-      if (e.name === "NotAllowedError") toneWanted = false; // the page hasn't been touched yet
-    });
+  function play(audio, refused) {
+    var promise = audio.play();
+    if (promise) promise.catch(function (e) { if (e.name === "NotAllowedError") refused(); });
   }
+
+  function startTone() {
+    if (!tone) {
+      toneUrl = makeTone();
+      tone = makePlayer();
+      tone.addEventListener("pause", onTonePause);
+      tone.addEventListener("play", onTonePlay);
+      // Firefox only counts it as playing if it could be heard at first, so it is muted later
+      spare = makePlayer();
+      spare.addEventListener("timeupdate", function () {
+        if (spare.currentTime > 2) spare.muted = true;
+      });
+    }
+    if (toneWanted && !tone.paused && !spare.paused) return;
+    toneWanted = true;
+    play(tone, function () { toneWanted = false; }); // the page hasn't been touched yet
+    play(spare, function () {});
+  }
+
+  function toneRunning() { return toneWanted || (!!spare && !spare.paused); }
 
   function stopTone() {
     toneWanted = false;
-    if (tone) tone.pause();
+    if (!tone) return;
+    tone.pause();
+    spare.pause();
   }
 
   // Paused by the phone: another app started playing, or the viewer used the notification
   function onTonePause() {
     if (!toneWanted || !tone.paused) return;
     toneWanted = false;
-    if (away) rest();
+    if (!away) return;
+    note("soundTaken");
+    var trip = away;
+    setTimeout(function () { // both can be paused at once, one just after the other
+      if (away === trip && !toneWanted && spare.paused) rest();
+    }, 300);
   }
 
   // Started again by the phone, such as after a call
@@ -100,9 +134,54 @@
     if (away && Date.now() < away.until) {
       toneWanted = true;
       resting = false;
+      if (spare.paused) play(spare, function () {});
     } else {
       stopTone();
     }
+  }
+
+  /* --- What happened while away, for testing --- */
+
+  // Remembers how many ms after leaving something first happened
+  function note(what) {
+    if (away && !(what in away.notes)) away.notes[what] = Date.now() - away.since;
+  }
+
+  function onDisconnect(reason) {
+    if (!trail) return;
+    trail.lost = Date.now() - trail.since;
+    trail.reason = reason;
+  }
+
+  // A page that isn't frozen gets here about once a second
+  function beat() {
+    if (!trail || trail.back) return;
+    var now = Date.now();
+    if (now - trail.beat > 5000) trail.frozen += now - trail.beat;
+    trail.beat = now;
+  }
+
+  function time(ms) {
+    var s = Math.round(ms / 1000);
+    return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+  }
+
+  function report(was) {
+    var mine = trail;
+    if (!REPORT || !mine || mine.back < REPORT_AFTER) return;
+    // Late enough to include a connection that turns out to be dead
+    setTimeout(function () {
+      if (trail !== mine) return;
+      var parts = ["away " + time(mine.back)];
+      parts.push(was.held ? "tone was playing" : "tone was not playing");
+      if ("soundTaken" in was.notes) parts.push("sound taken by the phone at " + time(was.notes.soundTaken));
+      if ("rested" in was.notes) parts.push("stopped holding at " + time(was.notes.rested));
+      parts.push(mine.frozen ? "page frozen for " + time(mine.frozen) : "page never frozen");
+      parts.push("lost" in mine ? "connection lost at " + time(mine.lost) + " (" + mine.reason + ")" : "connection kept");
+      $("<div/>").addClass("server-msg-reconnect").text("Background test: " + parts.join(", ") + ".")
+        .appendTo("#messagebuffer");
+      scrollChat();
+    }, REPLY_WAIT * 2 + 1000);
   }
 
   /* --- The two kinds of player --- */
@@ -216,7 +295,10 @@
     var kind = player && kindOf(player);
     var ready = !!kind && kind.ready(player);
     away = {
+      since: Date.now(),
       until: Date.now() + KEEP_FOR,
+      held: !!tone && !tone.paused,
+      notes: {},
       player: player,
       id: player && player.mediaId,
       volume: ready ? volumeOf(player) : VOLUME,
@@ -226,6 +308,7 @@
       hooks: [],
       stopped: null // the player that rest() paused
     };
+    trail = { since: away.since, beat: away.since, frozen: 0, back: 0 };
     hush(player);
     clearTimeout(restTimer);
     restTimer = setTimeout(rest, KEEP_FOR);
@@ -233,6 +316,7 @@
 
   function rest() {
     if (!away) return;
+    note("rested");
     resting = true;
     stopTone();
     var player = window.PLAYER;
@@ -249,10 +333,13 @@
     var rested = resting || Date.now() >= was.until;
     clearTimeout(restTimer);
     unhook();
+    beat();
+    trail.back = Date.now() - trail.since;
     away = null;
     resting = false;
 
     if (gone()) return;
+    report(was);
 
     var reload = bringSoundBack(was);
     if (reload) {
@@ -296,9 +383,10 @@
   /* --- While the page is on the screen --- */
 
   function warmUp() {
+    beat();
     if (gone()) {
       if (away && !resting) rest();
-      else if (toneWanted) stopTone();
+      else if (toneRunning()) stopTone();
       return;
     }
     if (document.hidden || away) return;
@@ -307,7 +395,7 @@
     var sounding = !!kind && kind.ready(player) && kind.playing(player) &&
       !kind.muted(player) && volumeOf(player) > 0;
     if (sounding) startTone();
-    else if (toneWanted) stopTone();
+    else if (toneRunning()) stopTone();
   }
 
   function onVisibility() {
@@ -334,6 +422,7 @@
     return result;
   }
 
+  socket.on("disconnect", onDisconnect);
   window.handleMediaUpdate = update;
   window.loadMediaPlayer = load;
   document.addEventListener("visibilitychange", onVisibility);
@@ -348,7 +437,9 @@
       clearInterval(timer);
       clearTimeout(replyTimer);
       stopTone();
-      if (tone) URL.revokeObjectURL(tone.src);
+      if (toneUrl) URL.revokeObjectURL(toneUrl);
+      trail = null;
+      socket.off("disconnect", onDisconnect);
       if (window.handleMediaUpdate === update) window.handleMediaUpdate = siteUpdate;
       if (window.loadMediaPlayer === load) window.loadMediaPlayer = siteLoad;
       document.removeEventListener("visibilitychange", onVisibility);
