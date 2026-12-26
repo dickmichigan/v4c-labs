@@ -707,6 +707,31 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 #rightpane #plcount { margin-left: 40px; } /* in line with the titles */
 #rightpane #pllength { margin-right: 6px; }
 
+/* === PLAYLIST BELLS === */
+/* The bell that bells.js puts in the bottom right corner of each item, under the name.
+   Faded until the mouse is over it, and solid once it is on.
+   Delete this section, and the line in room.js that loads bells.js, to undo it. */
+#queue .v4c-bell {
+  float: right;
+  clear: right; /* always under the name, even when a long title pushes that down */
+  margin: 0 -6px 0 0;
+  padding: 4px 7px 4px 8px; /* lines the bell up with the end of the time above it */
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.3;
+  transition: opacity 0.15s;
+}
+#queue > li:not(.pl-noheight)::after { content: ""; display: block; clear: both; } /* keeps the bell inside */
+#queue .v4c-bell .glyphicon { display: block; top: 0; filter: drop-shadow(0 0 1px #000); }
+#queue .v4c-bell[aria-pressed="true"],
+#queue .v4c-bell:focus-visible { opacity: 1; }
+@media (hover: hover) { #queue .v4c-bell:hover { opacity: 1; } } /* or it sticks after a tap */
+#queue > .queue_active > .v4c-bell { visibility: hidden; } /* it's already playing */
+@media (pointer: coarse) { #queue .v4c-bell { padding: 8px 7px 8px 24px; } } /* easier to tap */
+
 /* === PLAYLIST BACKGROUND === */
 /* One picture behind the whole playlist box: numbers, videos and item count. It is cropped
    to fit, without stretching, and stays put while the list scrolls. The v4c script puts it
