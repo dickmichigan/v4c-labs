@@ -340,7 +340,8 @@
 
   // Layout switches, fullscreen chat, and removing or restoring the video
   var onChange = new MutationObserver(function () {
-    if (usable() !== active || !drag) schedule();
+    if (usable() !== active) refresh(); // straight away, so no wrong frame is drawn
+    else if (!drag) schedule();
   });
   onChange.observe(body, { attributes: true, attributeFilter: ["class"] });
   if ($id("main")) onChange.observe($id("main"), { childList: true });
