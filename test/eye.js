@@ -31,12 +31,7 @@
   function setMuted(muted) {
     var player = window.PLAYER;
     if (!player) return;
-    var bunny = window.V4CBunny && V4CBunny.kindOf(player); // bunny.js
-    if (bunny) {
-      if (bunny.muted(player) === muted) return;
-      if (muted) bunny.mute(player);
-      else bunny.unmute(player);
-    } else if (window.YouTubePlayer && player instanceof YouTubePlayer) {
+    if (window.YouTubePlayer && player instanceof YouTubePlayer) {
       if (!player.yt || !player.yt.ready || player.yt.isMuted() === muted) return;
       if (muted) player.yt.mute();
       else player.yt.unMute();
