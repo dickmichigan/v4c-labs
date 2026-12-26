@@ -1,3 +1,15 @@
+/* === LABS SWITCH === */
+/* Opening the room with ?labs at the end of the address runs labs/labs.js instead of the rest
+   of this file. labs.js then loads this file again, and RoomLabs lets it through. The normal
+   link is not affected. If labs.js can't be loaded, the normal room loads.
+   To undo, delete this section and the "END OF LABS SWITCH" line at the bottom. */
+if (!window.RoomLabs && /[?&]labs(?:[=&]|$)/.test(location.search)) {
+  window.RoomLabs = true;
+  $.getScript('https://dickmichigan.github.io/v4c-labs/labs/labs.js').fail(function () {
+    $.getScript('https://dickmichigan.github.io/v4c-labs/test/room.js');
+  });
+} else {
+
 
 
 window.CHANNEL.bot = "v4cbot";
@@ -497,3 +509,5 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/users.js');
   USEROPTS.sort_afk = current;
   sortUserlist();
 })();
+
+} // END OF LABS SWITCH

@@ -1,0 +1,12 @@
+/* Labs version only. Loaded by labs.js, never on the normal room link. */
+
+/* === LABS LABEL === */
+/* A faint white beaker and "LABS" behind the chat messages. It stays put while they scroll.
+   The two numbers in "opacity='0.1'" and "min(60%, 210px)" set how faint and how big it is. */
+body #messagebuffer {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 64'%3E%3Cg opacity='0.1' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h46M10 6v44a8 8 0 0 0 8 8h20a8 8 0 0 0 8-8V6M10 32h36M36 16h10M36 24h10'/%3E%3Cpath d='M12.5 34.500h31V50a5.5 5.5 0 0 1-5.5 5.500H18a5.5 5.5 0 0 1-5.5-5.500z' fill='%23fff' stroke='none'/%3E%3Ctext x='64' y='54' textLength='142' lengthAdjust='spacingAndGlyphs' font-family='Arial, Helvetica, sans-serif' font-size='58' font-weight='700' fill='%23fff' stroke='none'%3ELABS%3C/text%3E%3C/g%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: min(60%, 210px) auto !important;
+  background-attachment: scroll !important;
+}
