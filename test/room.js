@@ -217,3 +217,7 @@ if (!window["cmg"]) {
     };
   }
 })();
+
+/* === DRAG-TO-RESIZE LAYOUT === */
+/* Lives in its own file. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/resize.js');
