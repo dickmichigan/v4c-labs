@@ -3,7 +3,8 @@
  *
  * Phone browsers block videos that start with sound before the page is touched. When
  * that happens, this starts the video muted, shows a "Tap for Sound" button, and turns
- * the sound on at the viewer's first tap. If even muted playback is blocked, such as in
+ * the sound on at the viewer's first tap. The button's crossed out speaker then turns into a
+ * regular one, and the button fades out. If even muted playback is blocked, such as in
  * an iPhone's Low Power Mode, the first tap starts the video instead.
  *
  * It only starts videos that have not played yet, so it never resumes one that someone
@@ -20,10 +21,12 @@
   var CHECK_EVERY = 1000; // ms
   var PATIENCE = 6; // checks before acting on a video that neither starts nor reports why
   var SOUND_CHECK = 800; // ms for a browser to pause a video that it won't allow sound on
+  var FADE = 300; // ms, the same as in room.css
   var IS_IPHONE = /iPhone|iPod/.test(navigator.userAgent);
   var TAPS = ["click", "touchend", "keydown"];
 
   var current = null; // the video being watched over
+  var confirming = null; // the video whose sound was just turned on, until the button is gone
   var roomPaused = false;
   var destroyed = false;
 
@@ -184,6 +187,7 @@
   /* --- The button and the first tap --- */
 
   function showButton() {
+    if (confirming && confirming === current) return; // it shows the regular speaker
     var box = document.querySelector("#videowrap .embed-responsive");
     var text = "";
     if (current && current.stage === "blocked") {
@@ -204,18 +208,30 @@
     var player = video.player;
     var kind = video.kind;
     kind.unmute(player);
+    if (confirming === video) return; // one tap can arrive as two events
+    confirming = video;
+    button.className = "v4c-sound-on";
     setTimeout(function () {
-      if (destroyed || video !== current || !video.quiet) return;
-      if (kind.muted(player)) return;
-      if (kind.playing(player) || roomPaused) {
-        restoreVolume(video);
-      } else {
-        // The browser stopped it instead. Carry on muted, and only retry from the button.
-        video.soundRefused = true;
-        kind.mute(player);
-        kind.play(player, function () {});
+      if (destroyed || confirming !== video) return;
+      var refused = video.quiet && !kind.playing(player) && !roomPaused;
+      if (video !== current || kind.muted(player) || refused) {
+        confirming = null;
+        if (video === current && refused && !kind.muted(player)) {
+          // The browser stopped it instead. Carry on muted, and only retry from the button.
+          video.soundRefused = true;
+          kind.mute(player);
+          kind.play(player, function () {});
+        }
+        showButton();
+        return;
       }
-      showButton();
+      if (video.quiet) restoreVolume(video);
+      button.classList.add("v4c-fading");
+      setTimeout(function () {
+        if (confirming !== video) return;
+        confirming = null;
+        if (!destroyed) showButton();
+      }, FADE);
     }, SOUND_CHECK);
   }
 
