@@ -30,10 +30,15 @@
   var CAN_HIDE = HIDE_ADDRESS_BAR && /Android/.test(navigator.userAgent) &&
     !!document.documentElement.requestFullscreen;
   var FULLSCREEN_SETTLE = 800; // ms for the keyboard and page to resize around it
+  // In fullscreen, Firefox for Android reports about 21px more room above the keyboard
+  // than there is, probably the phone's navigation strip. This much is always left free.
+  var FIREFOX_SPARE = 24;
+  var IS_FIREFOX = /Firefox\//.test(navigator.userAgent);
   var body = document.body;
   var root = document.documentElement;
   var tallest = {}; // tallest visible height seen at each page width, in and out of fullscreen
-  var fullscreen = { ours: false, since: 0, failed: false, declined: false, timer: 0 };
+  var fullscreen = { ours: false, since: 0, failed: false, declined: false, timer: 0,
+    keyboardTop: 0, spare: 0 };
   var typing = false;
   var scrollBefore = 0;
   var blurTimer = 0;
@@ -91,9 +96,24 @@
 
   /* ---- fullscreen, to hide the address bar ---- */
 
+  /* Where the keyboard starts on the phone's screen. Only Firefox lets a page work it out. */
+  function keyboardTop() {
+    return typeof window.mozInnerScreenY === "number" ? window.mozInnerScreenY + visibleHeight() : 0;
+  }
+
+  /* The keyboard doesn't move when the page goes fullscreen, so if Firefox now says it
+     starts lower than before, the difference is hidden behind it. */
+  function measureSpare() {
+    if (!IS_FIREFOX || !fullscreen.ours) return;
+    var hidden = fullscreen.keyboardTop ? Math.ceil(keyboardTop() - fullscreen.keyboardTop) : 0;
+    // More than 64px is taller than any navigation strip, so it's a bad reading
+    fullscreen.spare = hidden <= 64 ? Math.max(FIREFOX_SPARE, hidden) : FIREFOX_SPARE;
+  }
+
   function hideAddressBar() {
     if (!CAN_HIDE || !typing || document.fullscreenElement) return;
     if (fullscreen.failed || fullscreen.declined) return;
+    fullscreen.keyboardTop = keyboardTop();
     var request = root.requestFullscreen({ navigationUI: "hide" });
     // Refused when the tap was too long ago. The next tap in the chat box tries again.
     if (request && request.catch) request.catch(function () {});
@@ -109,6 +129,10 @@
     if (document.fullscreenElement === root && typing) {
       fullscreen.ours = true;
       fullscreen.since = Date.now();
+      fullscreen.spare = IS_FIREFOX ? FIREFOX_SPARE : 0;
+      // Measure again once the bars have finished sliding away
+      setTimeout(update, 300);
+      setTimeout(function () { measureSpare(); update(); }, FULLSCREEN_SETTLE + 100);
     } else if (fullscreen.ours && !document.fullscreenElement) {
       fullscreen.ours = false;
       fullscreen.declined = true; // the viewer left it, so wait for the next time they type
@@ -139,7 +163,7 @@
       }
     }
 
-    var height = visibleHeight();
+    var height = visibleHeight() - (document.fullscreenElement === root ? fullscreen.spare : 0);
     var ratio = videoRatio();
     var size = on ? root.clientWidth + "x" + height + "@" + ratio : "";
     var atBottom = chatAtBottom();
