@@ -138,10 +138,24 @@
     addFive.hidden = !document.getElementById("queue_five");
     if (addNext.hidden && addFive.hidden) return;
     held = true;
+    if (extras.classList.contains("v4c-open")) return;
+    var chat = document.getElementById("messagebuffer");
+    var atBottom = chat && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 30;
+    var top = panel.getBoundingClientRect().top;
     extras.classList.add("v4c-open");
+    // The messages and user list give up the row's height, so the box stays under the finger
+    var row = panel.getBoundingClientRect().top - top;
+    shrinking().forEach(function (el) { el.style.maxHeight = el.offsetHeight - row + "px"; });
+    if (atBottom) chat.scrollTop = chat.scrollHeight;
   }
 
-  function closeExtras() { extras.classList.remove("v4c-open"); }
+  function shrinking() { return $("#messagebuffer, #userlist").get(); }
+
+  function closeExtras() {
+    if (!extras.classList.contains("v4c-open")) return;
+    extras.classList.remove("v4c-open");
+    shrinking().forEach(function (el) { el.style.maxHeight = ""; });
+  }
 
   function moved(e) {
     return Math.abs(e.clientX - press.x) > STILL || Math.abs(e.clientY - press.y) > STILL;
@@ -173,7 +187,7 @@
     press = null;
   }
 
-  // The row pushes Add down, so letting go can land on a button in the row instead
+  // Letting go after the hold also counts as a click
   function onClick(e) {
     if (!held || !e.isTrusted) return;
     held = false;
@@ -225,6 +239,8 @@
   checkPermission();
 
   paste.addEventListener("mousedown", keepFocus);
+  // Nor does letting go after a hold close it
+  add.addEventListener("mousedown", function (e) { if (held) keepFocus(e); });
   add.addEventListener("contextmenu", onMenu);
   document.addEventListener("pointerdown", onDown, true);
   document.addEventListener("pointermove", onMove, true);

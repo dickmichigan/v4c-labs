@@ -952,13 +952,13 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
-  /* The row that opens when Add is held */
+  /* The row that opens when Add is held. add.js takes its height from the messages, so
+     nothing below it moves. */
   #v4c-add-extras {
     display: flex;
     height: 0;
     overflow: hidden;
     visibility: hidden;
-    transition: height .15s, margin .15s, visibility .15s;
   }
   #v4c-add-extras.v4c-open { height: 36px; margin-top: -1px; visibility: visible; }
   #v4c-add-extras .btn { flex: 1 1 0; min-width: 0; margin: 0; }
