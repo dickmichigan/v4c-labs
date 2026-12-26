@@ -778,10 +778,10 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 }
 
 /* === VIDEO CONTROLS ON MOBILE === */
-/* On phones, the rows under the chat go: the volume, the eye that covers the video, reload and
-   a larger Skip Vid, then the add video box, then Emotes, Poll, Throttle, Self Clear. They
+/* On phones, the rows under the chat go: the add video box, then the volume, the eye that
+   covers the video, reload and a larger Skip Vid, then Emotes, Poll, Throttle, Self Clear. They
    share four columns, so that their edges line up. The last one is as wide as Skip Vid, and
-   holds Skip Vid, Paste with Add, and Self Clear. The other three are equal: the volume takes
+   holds Paste with Add, Skip Vid, and Self Clear. The other three are equal: the volume takes
    two, and the eye and reload are in line with Throttle.
    The Cinema button only shows in cinema mode, as a way out. The hidden buttons still work for
    scripts that press them. Delete this section to undo it. */
@@ -827,8 +827,8 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
   #videocontrols > #voteskip > .glyphicon { font-size: 17px; }
 
   /* Neighboring rows share one line */
-  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #rightcontrols { margin-top: -1px; margin-bottom: 0; }
-  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { order: 2; margin-bottom: 15px; }
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #rightcontrols { margin-bottom: -1px; }
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { order: 1; margin-bottom: 15px; }
   body:not(.hd) #mainpage #leftcontrols { display: flex; flex-wrap: wrap; }
   body:not(.hd) #mainpage #leftcontrols > .btn { flex: 1 1 0; margin: 0; padding-right: 0; padding-left: 0; }
   body:not(.hd) #mainpage #leftcontrols > .btn:not(#emotelistbtn) { border-left: 1px solid #4b4f55; }
@@ -971,13 +971,13 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 }
 
 /* === ADD VIDEO ON MOBILE === */
-/* On phones, add.js keeps the "add video" box under the video controls, with a Paste and an Add
+/* On phones, add.js keeps the "add video" box right under the chat, with a Paste and an Add
    button. Holding Add opens a row above it with Add Next and Add to 5. The + button that
    opened the box is hidden, and so is the box for people who can't add videos. Delete this section, and the line in room.js that loads add.js, to undo it. */
 @media (max-width: 767px) {
   .v4c-add-open #showmediaurl { display: none !important; }
 
-  #controlsrow > #v4c-add { order: 1; padding-right: 15px; } /* the column's own space */
+  #controlsrow > #v4c-add { order: -1; padding-right: 15px; } /* the column's own space */
   .classicv4c #controlsrow > #v4c-add { padding-right: 0; }
   #v4c-add > #addfromurl {
     display: block !important; /* whichever panel is open under the video */
