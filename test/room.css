@@ -908,6 +908,61 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
   visibility: hidden;
 }
 
+/* === ADD VIDEO ON MOBILE === */
+/* On phones, add.js keeps the "add video" box under the chat box, with a Paste and an Add
+   button. The + button that opened it is hidden, and so is the box for people who can't add
+   videos. Delete this section, and the line in room.js that loads add.js, to undo it. */
+@media (max-width: 767px) {
+  .v4c-add-open #showmediaurl { display: none !important; }
+
+  #controlsrow > #v4c-add { order: -2; padding-right: 15px; } /* the column's own space */
+  .classicv4c #controlsrow > #v4c-add { padding-right: 0; }
+  #v4c-add > #addfromurl {
+    display: block !important; /* whichever panel is open under the video */
+    visibility: visible;
+    float: none;
+    height: auto !important;
+    padding: 0;
+    overflow: visible;
+    transition: none;
+  }
+  #v4c-add.v4c-cannot-add > #addfromurl { display: none !important; }
+  #v4c-add > #queuefail { float: none; padding: 0; }
+  #v4c-add > #addfromurl, #v4c-add > #queuefail { margin: 0 !important; min-height: 0; }
+  #v4c-add .vertical-spacer { display: none; }
+  #v4c-add .checkbox { margin: 0; }
+  #v4c-add .input-group { display: flex; width: 100%; margin: -1px 0; }
+  #v4c-add .input-group-btn:not(#v4c-add-buttons) { display: none; }
+  #v4c-add #mediaurl {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 36px;
+    border-color: #4b4f55;
+    font-size: 16px; /* iPhones zoom the page in on smaller text */
+  }
+  #v4c-add #addfromurl-title { padding: 6px 0; }
+  #v4c-add #addfromurl-title-val { font-size: 16px; }
+  #v4c-add #queueprogress { margin: 6px 0; }
+  #v4c-add-buttons { display: flex; flex: none; width: auto; font-size: 14px; }
+  #v4c-add-buttons .btn {
+    height: 36px;
+    margin: 0 0 0 -1px;
+    padding: 0 16px;
+    border: 1px solid #4b4f55;
+    background: #222428;
+    font-size: 14px;
+    text-shadow: none;
+  }
+  #v4c-add-buttons .btn:active { background: #3a3d42; }
+  #v4c-add-buttons .btn:focus:not(:focus-visible) { outline: none; }
+  #v4c-add-buttons #v4c-paste {
+    width: 36px;
+    padding: 0;
+    background: #222428 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M7 3.5H4v14h12v-14h-3'/%3E%3Cpath fill='white' d='M7 2h6v3.5H7z'/%3E%3Cpath stroke-linecap='round' d='M7 9.5h6M7 13h6'/%3E%3C/svg%3E") center / 20px no-repeat;
+  }
+}
+
 /* === SQUARE CORNERS === */
 /* No rounded corners anywhere on the page, except the video loading circle. Delete this section to undo it. */
 :not(.vjs-loading-spinner),
