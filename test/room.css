@@ -696,7 +696,7 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 #rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
 #rightpane #queue > li > .btn-group > .btn { border-radius: 0; }
 #rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
-#rightpane #queue > li > .btn-group .glyphicon:not(:only-child) { margin-right: 3px; }
+#rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
 #rightpane #plmeta {
   margin-top: 2px;
   padding: 3px 0;
