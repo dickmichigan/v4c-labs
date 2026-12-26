@@ -507,6 +507,44 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   background: linear-gradient(transparent 25cqw, #14161a 33cqw);
 }
 
+/* === MOBILE HEADER === */
+/* Phones and narrow windows, where CyTube swaps the menu for a button: puts the
+   button on the left, then the logo, in one row at the top of the page. Theme lights
+   hang behind that row instead of under it. Delete this section to undo it. */
+@media (max-width: 767px) {
+  body nav.navbar {
+    position: relative; /* keeps the row and the open menu in front of the lights */
+    min-height: 44px;
+    margin-bottom: 0;
+    border-bottom: 0;
+    background: none;
+  }
+  body .navbar .navbar-header { height: 44px; }
+  body .navbar .navbar-toggle {
+    float: left;
+    margin: 5px 0 5px 15px; /* lines up with the left edge of the chat */
+    background-color: rgba(28, 30, 34, 0.85); /* so the lights don't show through */
+  }
+  body .navbar .navbar-toggle:hover,
+  body .navbar .navbar-toggle:focus { background-color: #5d6368; }
+  body #nav-collapsible { background-color: rgba(28, 30, 34, 0.85); }
+  body #lights {
+    position: absolute; /* stays at the top when the menu opens */
+    top: 0;
+    left: 0;
+    margin-top: 0;
+    pointer-events: none;
+  }
+}
+
+/* === VIDEO FIRST ON MOBILE === */
+/* Where CyTube stacks the columns, the video always goes above the chat, whichever
+   layout the viewer has set. Delete this section to undo it. */
+@media (max-width: 991px) {
+  body:not(.fw) #main { display: flex; flex-direction: column; }
+  body:not(.fw) #main > #videowrap { order: -1; }
+}
+
 /* Gregore message colors: [gregreen] / [gregred] */
 .gregreen { color: #28c840; }
 .gregred  { color: #ff5a4a; }
