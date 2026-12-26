@@ -818,6 +818,7 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
     order: 3;
     flex: 0 0 var(--v4c-last);
     border-left: 1px solid #4b4f55;
+    padding: 0 8px;
     font-size: 11px; /* the votes, which go under the label when there are any */
     line-height: 1.2;
     white-space: normal;
@@ -825,6 +826,8 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
   #videocontrols > #voteskip::before,
   #videocontrols > #voteskip > .glyphicon { font-size: 17px; }
 
+  /* Neighboring rows share one line */
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { margin-top: -1px; }
   body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #rightcontrols { margin-bottom: -1px; }
   body:not(.hd) #mainpage #leftcontrols { display: flex; flex-wrap: wrap; }
   body:not(.hd) #mainpage #leftcontrols > .btn { flex: 1 1 0; margin: 0; padding-right: 0; padding-left: 0; }
