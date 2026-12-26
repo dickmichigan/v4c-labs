@@ -212,8 +212,11 @@
 
     var x = video.left < chat.left ? gap(video.right, chat.left, 10) : gap(chat.right, video.left, 10);
     var mainEnd = Math.max(video.bottom, form.bottom);
+    // Lets each button row touch the box above it when one column ends higher up
+    root.style.setProperty("--v4c-lift-video", (mainEnd - video.bottom).toFixed(2) + "px");
+    root.style.setProperty("--v4c-lift-chat", (mainEnd - form.bottom).toFixed(2) + "px");
     var ys = [
-      gap(mainEnd, Math.max(mainEnd, controls.top), 10),
+      gap(mainEnd, Math.max(mainEnd, controls.top), 8), // no gap here, so keep it thin
       gap(lowestEdge($id("controlsrow")), bottom.top, 10)
     ];
     var end = Math.max(bottom.bottom, ys[1][0] + ys[1][1]);
@@ -338,6 +341,8 @@
       window.removeEventListener("resize", schedule);
       layer.remove();
       style.remove();
+      root.style.removeProperty("--v4c-lift-video");
+      root.style.removeProperty("--v4c-lift-chat");
       body.classList.remove("v4c-rz-x", "v4c-rz-y", "v4c-rz-dragging");
       delete window.V4CResize;
       if (typeof window.handleVideoResize === "function") window.handleVideoResize();
