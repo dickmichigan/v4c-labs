@@ -365,9 +365,14 @@ $("#chatline").attr("enterkeyhint", "send");
     .on("click", function () { $(chat).trigger($.Event("keydown", { which: 13, keyCode: 13 })); })
     .insertAfter(chat);
 
-  // CyTube hides the chat box until you have a name
-  function match() { button.prop("hidden", chat.style.display === "none"); }
-  new MutationObserver(match).observe(chat, { attributes: true, attributeFilter: ["style"] });
+  // CyTube hides the chat box until you have a name, and cinema mode moves it out of the chat
+  function match() {
+    button.prop("hidden", chat.style.display === "none");
+    if (chat.nextElementSibling !== button[0]) button.insertAfter(chat);
+  }
+  var changes = new MutationObserver(match);
+  changes.observe(chat, { attributes: true, attributeFilter: ["style"] });
+  changes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   match();
 })();
 
