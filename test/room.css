@@ -910,8 +910,8 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 
 /* === ADD VIDEO ON MOBILE === */
 /* On phones, add.js keeps the "add video" box under the chat box, with a Paste and an Add
-   button. The + button that opened it is hidden, and so is the box for people who can't add
-   videos. Delete this section, and the line in room.js that loads add.js, to undo it. */
+   button. Holding Add opens a row above it with Add Next and Add to 5. The + button that
+   opened the box is hidden, and so is the box for people who can't add videos. Delete this section, and the line in room.js that loads add.js, to undo it. */
 @media (max-width: 767px) {
   .v4c-add-open #showmediaurl { display: none !important; }
 
@@ -945,17 +945,36 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
   #v4c-add #addfromurl-title-val { font-size: 16px; }
   #v4c-add #queueprogress { margin: 6px 0; }
   #v4c-add-buttons { display: flex; flex: none; width: auto; font-size: 14px; }
-  #v4c-add-buttons .btn {
+  #v4c-add-buttons .btn { margin: 0 0 0 -1px; }
+  #v4c-add-video {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* The row that opens when Add is held */
+  #v4c-add-extras {
+    display: flex;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: height .15s, margin .15s, visibility .15s;
+  }
+  #v4c-add-extras.v4c-open { height: 36px; margin-top: -1px; visibility: visible; }
+  #v4c-add-extras .btn { flex: 1 1 0; min-width: 0; margin: 0; }
+  #v4c-add-extras .btn[hidden] { display: none; }
+  #v4c-add-extras .btn:not([hidden]) + .btn { margin-left: -1px; }
+  #v4c-add-buttons .btn, #v4c-add-extras .btn {
     height: 36px;
-    margin: 0 0 0 -1px;
     padding: 0 16px;
     border: 1px solid #4b4f55;
     background: #222428;
     font-size: 14px;
     text-shadow: none;
   }
-  #v4c-add-buttons .btn:active { background: #3a3d42; }
-  #v4c-add-buttons .btn:focus:not(:focus-visible) { outline: none; }
+  #v4c-add-buttons .btn:active, #v4c-add-extras .btn:active { background: #3a3d42; }
+  #v4c-add-buttons .btn:focus:not(:focus-visible),
+  #v4c-add-extras .btn:focus:not(:focus-visible) { outline: none; }
   #v4c-add-buttons #v4c-paste {
     width: 36px;
     padding: 0;
