@@ -1,17 +1,18 @@
 /*
- * The user list on phones: a narrow strip that widens when tapped, and one box over the
- * chat with a user's picture, bio and options.
+ * One box with a user's picture, bio and options, and the narrow user list on phones.
  *
- * The first tap on the list widens it. Tapping a name then opens that user's box, and so
- * does tapping a name in the chat. While a box is open, a tap anywhere else only closes it.
- * Otherwise, a tap outside the list narrows it again.
+ * On desktop, pointing at a name in the user list shows the box beside it. Clicking the
+ * name locks the box there until a click outside it.
  *
- * The box replaces two popups that overlapped on phones: CyTube's menu and its profile card
- * for a mouse pointer. Its buttons run the menu's own buttons, so the options are the same.
+ * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
+ * opens that user's box over the messages. So does tapping a name in the chat. While a box
+ * is open, a tap anywhere else only closes it. Otherwise, a tap outside the list narrows it.
  *
- * The widths and looks are in the USER LIST ON MOBILE section of room.css, which hides those
- * two popups on phones. To remove this, delete that section and the line in room.js that
- * loads this file.
+ * The box replaces two popups that overlapped: CyTube's menu and its profile card. Its
+ * buttons run the menu's own buttons, so the options are the same.
+ *
+ * The widths and looks are in the USER BOX and USER LIST ON MOBILE sections of room.css. To
+ * remove this, delete those sections and the line in room.js that loads this file.
  */
 (function () {
   if (window.V4CUsers) window.V4CUsers.destroy();
@@ -22,9 +23,14 @@
   if (!list || !chat || !messages) return;
 
   var WIDE = "v4c-users-open"; // on the body while the list is widened
+  var READY = "v4c-users"; // on the body so that room.css hides the two old popups
   var phone = window.matchMedia("(max-width: 767px)");
+  var COLUMN = 110; // desktop width of one column of options
+  var MIN_COLUMN = 96;
+  var MAX_COLUMNS = 4;
+  var NAME_MIDDLE = 18; // from the top of the box to the middle of the name in it
   var box = null; // the open user box
-  var user = null; // { entry, name, menu, options, expanded } for the open box
+  var user = null; // { entry, name, menu, options, expanded, locked, top } for the open box
 
   function isWide() { return document.body.classList.contains(WIDE); }
 
@@ -47,7 +53,10 @@
     if (image && (!window.trustAvatar || trustAvatar(image))) {
       var picture = make("img");
       picture.alt = "";
-      picture.onerror = function () { $(picture).remove(); };
+      picture.onerror = function () {
+        $(picture).remove();
+        place();
+      };
       picture.src = image;
       header.appendChild(picture);
     }
@@ -73,7 +82,7 @@
     bio.addEventListener("click", function (e) {
       if (e.target.closest("a")) return;
       user.expanded = !user.expanded;
-      fitBio();
+      place();
     });
     return bio;
   }
@@ -112,7 +121,6 @@
     var bio = buildBio(entry);
     if (bio) box.appendChild(bio);
     box.appendChild(buildOptions());
-    fitBio();
   }
 
   function fitBio() {
@@ -136,12 +144,12 @@
     if (menu === user.menu && optionLabels(menu) === user.options) return;
     var scrolled = box.scrollTop;
     fill();
+    place();
     box.scrollTop = scrolled;
   }
 
   /* --- Opening and closing --- */
 
-  // Covers the messages exactly, up to the edge of the list
   function place() {
     if (!box) return;
     var area = messages.getBoundingClientRect();
@@ -149,20 +157,46 @@
     var from = chat.getBoundingClientRect();
     var left = area.left;
     var right = area.right;
+    var listOnRight = users.left > area.left;
     if (users.width) {
-      if (users.left > area.left) right = Math.min(right, users.left);
+      if (listOnRight) right = Math.min(right, users.left);
       else left = Math.max(left, users.right);
     }
-    box.style.left = left - from.left + "px";
-    box.style.top = area.top - from.top + "px";
-    box.style.width = right - left + "px";
-    box.style.height = area.height + "px";
-    fitBio();
+    if (phone.matches) {
+      // Covers the messages exactly, up to the edge of the list
+      setBox(left, area.top, right - left, area.height + "px", 2);
+    } else {
+      // Beside the list, level with the name. If the options don't all fit in the height of
+      // the chat, they get more columns. The box only scrolls if that isn't enough.
+      var columns = 2;
+      var width;
+      do {
+        width = Math.min(right - left, columns * COLUMN + 20);
+        setBox(listOnRight ? right - width : left, area.top, width, "auto", columns);
+      } while (box.offsetHeight > area.height && ++columns <= MAX_COLUMNS &&
+        columns * MIN_COLUMN + 20 <= right - left);
+      box.style.maxHeight = area.height + "px";
+      var lowest = area.bottom - from.top - box.offsetHeight;
+      box.style.top = Math.max(area.top - from.top, Math.min(user.top, lowest)) + "px";
+    }
+
+    function setBox(x, y, w, h, columns) {
+      box.style.left = x - from.left + "px";
+      box.style.top = y - from.top + "px";
+      box.style.width = w + "px";
+      box.style.height = h;
+      box.style.maxHeight = "";
+      box.style.setProperty("--v4c-columns", columns);
+      box.classList.toggle("v4c-pairs", columns === 2);
+      fitBio();
+    }
   }
 
-  function openBox(entry) {
+  function openBox(entry, locked) {
     closeBox();
-    user = { entry: entry, name: entry.data("name"), expanded: false };
+    var row = entry[0].getBoundingClientRect();
+    user = { entry: entry, name: entry.data("name"), expanded: false,
+      top: row.top + row.height / 2 - NAME_MIDDLE - chat.getBoundingClientRect().top };
     box = make("div");
     box.id = "v4c-user";
     box.addEventListener("touchmove", onSwipe, { passive: false });
@@ -170,6 +204,13 @@
     document.body.classList.add("v4c-user-shown");
     fill();
     place();
+    if (locked) lockBox();
+  }
+
+  // Until it is locked, the box only shows while the mouse is on the name
+  function lockBox() {
+    user.locked = true;
+    box.classList.add("v4c-locked");
   }
 
   function closeBox() {
@@ -193,8 +234,12 @@
   }
 
   function onTap(e) {
-    if (!phone.matches || !e.isTrusted) return;
+    if (!e.isTrusted) return;
     var target = e.target;
+    if (!phone.matches) {
+      onDesktopClick(e);
+      return;
+    }
     if (box) {
       if (box.contains(target)) return;
       swallow(e);
@@ -208,7 +253,7 @@
         return;
       }
       var item = target.closest(".userlist_item");
-      if (item) openBox($(item));
+      if (item) openBox($(item), true);
       return;
     }
     // A long press on a name in the chat mentions them, so only a tap opens the box
@@ -216,8 +261,48 @@
       var entry = findUserlistItem(target.closest(".user-link").textContent);
       if (!entry) return;
       swallow(e);
-      openBox(entry);
+      openBox(entry, true);
     }
+  }
+
+  function onDesktopClick(e) {
+    if (box && box.contains(e.target)) return;
+    var item = list.contains(e.target) && e.target.closest(".userlist_item");
+    // Holding Shift gets the browser's own menu, as it does in CyTube
+    if (!item || e.shiftKey) {
+      closeBox();
+      return;
+    }
+    swallow(e); // keeps CyTube's own menu closed
+    var same = box && user.entry[0] === item;
+    if (same && user.locked) closeBox();
+    else if (same) lockBox();
+    else openBox($(item), true);
+  }
+
+  // Desktop: shows the box for the name under the mouse, unless one is locked
+  function onHover(e) {
+    if (phone.matches || e.pointerType !== "mouse" || e.buttons || (box && user.locked)) return;
+    var item = e.target.closest(".userlist_item");
+    if (!item) closeBox();
+    else if (!box || user.entry[0] !== item) openBox($(item));
+  }
+
+  function endHover() {
+    if (box && !user.locked) closeBox();
+  }
+
+  // Clicking the video leaves the page for its player. On desktop, so does switching
+  // windows, which shouldn't close a locked box.
+  function onLeave() {
+    if (phone.matches) {
+      closeAll();
+      return;
+    }
+    endHover();
+    setTimeout(function () {
+      if (document.activeElement && document.activeElement.tagName === "IFRAME") closeBox();
+    });
   }
 
   // Stops the tap that closes the box from also putting the cursor in the chat box
@@ -226,6 +311,7 @@
   }
 
   function onTouch(e) {
+    if (!phone.matches) return;
     if (!box && isWide() && !list.contains(e.target)) closeAll();
   }
 
@@ -236,7 +322,6 @@
     if (area.scrollHeight <= area.clientHeight && e.cancelable) e.preventDefault();
   }
 
-  function onScreenChange() { if (!phone.matches) closeAll(); }
 
   var listChanges = new MutationObserver(refresh);
   listChanges.observe(list, { childList: true, subtree: true });
@@ -248,8 +333,12 @@
   document.addEventListener("mousedown", onPress, true);
   document.addEventListener("pointerdown", onTouch, true);
   list.addEventListener("touchmove", onSwipe, { passive: false });
-  window.addEventListener("blur", closeAll); // tapping the video leaves the page for its player
-  phone.addEventListener("change", onScreenChange);
+  list.addEventListener("pointerover", onHover);
+  list.addEventListener("pointerleave", endHover);
+  list.addEventListener("scroll", endHover);
+  window.addEventListener("blur", onLeave);
+  phone.addEventListener("change", closeAll);
+  document.body.classList.add(READY);
 
   window.V4CUsers = {
     destroy: function () {
@@ -261,8 +350,12 @@
       document.removeEventListener("mousedown", onPress, true);
       document.removeEventListener("pointerdown", onTouch, true);
       list.removeEventListener("touchmove", onSwipe);
-      window.removeEventListener("blur", closeAll);
-      phone.removeEventListener("change", onScreenChange);
+      list.removeEventListener("pointerover", onHover);
+      list.removeEventListener("pointerleave", endHover);
+      list.removeEventListener("scroll", endHover);
+      window.removeEventListener("blur", onLeave);
+      phone.removeEventListener("change", closeAll);
+      document.body.classList.remove(READY);
       delete window.V4CUsers;
     }
   };

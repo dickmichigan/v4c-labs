@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-26-user-box` | One box for a user's picture, bio and options, on hover and click on desktop and over the chat on phones (`users.js`), plus everything before it |
 | `2026-12-26-userlist-resize` | Everything up to the narrow mobile user list and the MOTD changes, plus the draggable user list with fading names and dots |
 | `2026-12-26-playlist-bells` | Flush playlist with a filled background, square corners, and bells that ping you when an item plays (`bells.js`) |
 | `2026-12-26-flat-boxes` | Flat button rows docked to the video and chat, boxed playlist numbers, plus mobile autoplay (`autoplay.js`) |
@@ -16,7 +17,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js` and `titles.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js` and `users.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
