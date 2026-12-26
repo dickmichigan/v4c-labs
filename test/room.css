@@ -472,24 +472,27 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   position: relative;
   z-index: 1;
   margin-right: 0;
-  background-color: rgba(20, 22, 26, 0.78);
   text-shadow: 0 1px 2px #000, 0 0 4px #000;
 }
 #leftpane-inner #pollwrap > .well:first-child { min-height: 33.25cqw; }
-#leftpane-inner #pollwrap > .well.active { opacity: 1; }
 
 /* Closed polls sit under the open one, separated by a line instead of a gap */
 #leftpane-inner #pollwrap > .well:not(:last-child) { margin-bottom: 0; }
 #leftpane-inner #pollwrap > .well + .well { border-top: 1px solid rgba(255, 255, 255, 0.1); }
 
-/* Closed polls and the New Poll form get a darker panel. Closed polls fade their
-   text, not the panel, so the banner doesn't show through more. Polls that the
-   v4c script gives their own background are left alone. */
-#leftpane-inner #pollwrap > .well:not(.active):not([style*="background"]) {
+/* See-through so the banner shows, then solid while the mouse is over the poll or
+   someone is typing in it. Only the panel is see-through, so the text stays clear.
+   Polls that the v4c script gives their own background are left alone. */
+#leftpane-inner #pollwrap > .well:not([style*="background"]) {
   opacity: 1;
-  background-color: rgba(20, 22, 26, 0.88);
+  background-color: rgba(28, 30, 34, 0.6);
+  transition: background-color 0.15s;
 }
-#leftpane-inner #pollwrap > .well.muted:not([style*="background"]) > * { opacity: 0.6; }
+#leftpane-inner #pollwrap > .well:not([style*="background"]):hover,
+#leftpane-inner #pollwrap > .well:not([style*="background"]):focus-within {
+  background-color: rgb(28, 30, 34);
+}
+#leftpane-inner #pollwrap > .well.muted:not([style*="background"]):not(:hover) > * { opacity: 0.7; }
 
 /* Behind a poll that is taller than the banner, fade out the banner's bottom edge */
 #leftpane-inner #pollwrap:has(> .well)::before {
@@ -500,7 +503,7 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   right: 0;
   height: 37cqw;
   max-height: 100%; /* or it adds a scrollbar to short polls */
-  background: linear-gradient(transparent 16cqw, #14161a 33cqw);
+  background: linear-gradient(transparent 25cqw, #14161a 33cqw);
 }
 
 /* Gregore message colors: [gregreen] / [gregred] */
