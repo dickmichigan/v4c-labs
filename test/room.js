@@ -334,6 +334,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 /* Keeps the add video box open under the chat box on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/add.js');
 
+/* === SHARED VIDEOS === */
+/* Puts a link shared from a phone in the add video box. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/share.js');
+
 /* === PLAYLIST BELLS === */
 /* A bell on each playlist item that pings you when it plays. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
