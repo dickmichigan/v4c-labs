@@ -62,11 +62,20 @@ if (!window.v4cStylesheet) { // ONLY LOAD ONCE
 if (!window.v4cScript) { // ONLY LOAD ONCE
   console.log('Loading script...');
 
-  $.getScript('https://v4c.xyz/v4c/v4c-script/v4c-script-release.js', function ()
-  {
-    new V4cScript();
-    $.getScript('https://v4c.xyz/v4c/v4c-script/v4c-script-legacy-release.js');
-  });
+  // $.getScript never reuses a downloaded copy. This reuses one for up to an hour,
+  // and fetches the second file while the first is still loading.
+  (function () {
+    var base = 'https://v4c.xyz/v4c/v4c-script/';
+    var version = '?_=' + Math.floor(Date.now() / 3600000);
+    var main = base + 'v4c-script-release.js' + version;
+    var legacy = base + 'v4c-script-legacy-release.js' + version;
+
+    $('<link/>', { rel: 'preload', as: 'script', href: legacy }).appendTo('head');
+    $.ajax({ url: main, dataType: 'script', cache: true }).done(function () {
+      new V4cScript();
+      $.ajax({ url: legacy, dataType: 'script', cache: true });
+    });
+  })();
 
 }
 
@@ -221,3 +230,46 @@ if (!window["cmg"]) {
 /* === DRAG-TO-RESIZE LAYOUT === */
 /* Lives in its own file. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/resize.js');
+
+
+/* === MEMORY CLEANUP === */
+
+(function () {
+  var M = window.RoomMemory = window.RoomMemory || {};
+
+  // CyTube and the v4c script delete old chat lines without telling jQuery, which
+  // then keeps every line and its emotes in memory. This makes jQuery let go of them.
+  var buffer = document.getElementById("messagebuffer");
+  if (M.observer) M.observer.disconnect();
+  if (buffer && window.MutationObserver) {
+    M.observer = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        Array.prototype.forEach.call(record.removedNodes, function (node) {
+          if (node.nodeType === 1 && !document.contains(node)) $(node).remove();
+        });
+      });
+    });
+    M.observer.observe(buffer, { childList: true });
+  }
+
+  // CyTube never shuts down a YouTube player when it swaps in a new one. This does,
+  // but only once the old player has left the page.
+  if (window.YouTubePlayer && !M.youtube) {
+    M.youtube = true;
+    YouTubePlayer.prototype.destroy = function () {
+      var yt = this.yt;
+      var tries = 0;
+      if (!yt || typeof yt.destroy !== "function") return;
+      (function shutDown() {
+        setTimeout(function () {
+          var frame = yt.getIframe && yt.getIframe();
+          if (frame && document.contains(frame)) {
+            if (++tries < 5) shutDown();
+            return;
+          }
+          try { yt.destroy(); } catch (e) {}
+        }, 2000);
+      })();
+    };
+  }
+})();
