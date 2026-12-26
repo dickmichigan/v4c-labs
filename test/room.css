@@ -778,9 +778,11 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 }
 
 /* === VIDEO CONTROLS ON MOBILE === */
-/* On phones, the row under the chat's buttons only has the volume, the eye that covers the
-   video, the reload button and a larger Skip Vid in its own box on the right. The hidden
-   buttons still work for scripts that press them. Delete this section to undo it. */
+/* On phones, the row under the chat's buttons has three boxes: the volume on the left, the eye
+   that covers the video and the reload button in the middle, and a larger Skip Vid on the
+   right. The row above it goes Emotes, Poll, Throttle, Self Clear, and the Cinema button only
+   shows in cinema mode, as a way out. The hidden buttons still work for scripts that press
+   them. Delete this section to undo it. */
 @media (max-width: 767px) {
   body:not(.hd) #mainpage #plcontrol,
   #videocontrols > #fullscreenbtn,
@@ -802,17 +804,23 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
     font-size: 15px;
   }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonIndicator { flex-basis: 48px; font-size: 14px; }
-  #videocontrols > #curtaintoggle { order: 1; }
-  #videocontrols > #mediarefresh { order: 2; }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 1px solid #4b4f55; }
+  body:not(.hd) #mainpage #videocontrols > #curtaintoggle { order: 1; margin-left: auto; }
+  body:not(.hd) #mainpage #videocontrols > #mediarefresh { order: 2; margin-right: auto; }
   body:not(.hd) #mainpage #videocontrols > #voteskip {
     order: 3;
     flex: none;
-    margin-left: auto;
     padding: 0 14px;
     border-left: 1px solid #4b4f55;
     font-size: 17px;
     white-space: nowrap;
   }
+
+  body:not(.hd) #mainpage #leftcontrols { display: flex; flex-wrap: wrap; }
+  #leftcontrols > #emotelistbtn { order: -3; }
+  #leftcontrols > #newpollbtn { order: -2; }
+  #leftcontrols > #checkitout { order: -1; } /* Throttle */
+  body:not(.fw) #leftcontrols > #fw-leftcontrols-toggle { display: none !important; } /* Cinema */
 }
 
 /* === PLAYLIST BOXES === */
