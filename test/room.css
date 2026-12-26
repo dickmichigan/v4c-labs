@@ -602,6 +602,7 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 /* The box with a user's picture, bio and options, made by users.js. It replaces CyTube's own
    menu and profile card, which are only hidden once users.js is running. Delete this section,
    and the line in room.js that loads users.js, to undo it. */
+:root { --v4c-user-box: 1; } /* tells users.js that these styles are here */
 .v4c-users #userlist .user-dropdown, .v4c-users #userlist .profile-box { display: none !important; }
 #v4c-user {
   position: absolute;
