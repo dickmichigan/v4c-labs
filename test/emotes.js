@@ -21,6 +21,14 @@
   var PER_PAGE = 16; // 4 rows of 4, which room.css lays out
   var CHANGES = ["emoteList", "updateEmote", "renameEmote", "removeEmote"];
   var phone = window.matchMedia("(max-width: 767px)");
+  var view = window.visualViewport;
+  var FIT_TIME = 1500; // ms for the keyboard to open
+  var ROW = 78; // px, a row of emotes and its lines in room.css
+  var EDGE = 4; // px between that row and the keyboard
+  var scrollBefore = 0;
+  var fitting = false;
+  var fitTimer = 0;
+  var fitEnd = 0;
   var button = document.getElementById("emotelistbtn");
   var controls = document.getElementById("controlsrow");
   if (!button || !controls) return;
@@ -154,12 +162,52 @@
     if (e.key === "Enter") search.blur(); // closes the keyboard to show the results
   }
 
+  /* --- Searching with the keyboard open --- */
+
+  // By itself, the browser only makes sure that the search box is above the keyboard. This moves
+  // the page just far enough to show the first row of emotes too. The keyboard opens in steps,
+  // so it waits for them, and stops at the first touch so it never fights a scroll.
+  function onFocus() {
+    fitting = true;
+    scrollBefore = window.pageYOffset;
+    clearTimeout(fitEnd);
+    fitEnd = setTimeout(stopFitting, FIT_TIME);
+    fitSoon();
+  }
+
+  function stopFitting() {
+    fitting = false;
+    clearTimeout(fitTimer);
+    clearTimeout(fitEnd);
+  }
+
+  function fitSoon() {
+    clearTimeout(fitTimer);
+    if (fitting) fitTimer = setTimeout(fit, 150);
+  }
+
+  function fit() {
+    if (box.hidden || document.activeElement !== search) return;
+    var top = view ? view.offsetTop : 0;
+    var bottom = top + (view ? view.height : window.innerHeight);
+    var rowEnd = grid.getBoundingClientRect().top + ROW + EDGE;
+    var y = window.pageYOffset;
+    // Never further up than the page already was, nor so far down that the search box is hidden
+    var target = Math.max(scrollBefore, y + rowEnd - bottom);
+    target = Math.min(target, y + box.getBoundingClientRect().top - top);
+    if (Math.abs(target - y) >= 1) window.scrollTo(0, target);
+  }
+
   function onWidth() {
     if (!phone.matches && !box.hidden) setOpen(false);
   }
 
   search.addEventListener("input", onSearch);
   search.addEventListener("keydown", onKey);
+  search.addEventListener("focus", onFocus);
+  search.addEventListener("blur", stopFitting);
+  if (view) view.addEventListener("resize", fitSoon);
+  document.addEventListener("touchstart", stopFitting, { passive: true, capture: true });
   document.addEventListener("click", onClick, true);
   phone.addEventListener("change", onWidth);
   CHANGES.forEach(function (name) { socket.on(name, show); });
@@ -168,6 +216,9 @@
   window.V4CEmotes = {
     destroy: function () {
       setOpen(false);
+      stopFitting();
+      if (view) view.removeEventListener("resize", fitSoon);
+      document.removeEventListener("touchstart", stopFitting, true);
       document.removeEventListener("click", onClick, true);
       phone.removeEventListener("change", onWidth);
       CHANGES.forEach(function (name) { socket.removeListener(name, show); });
