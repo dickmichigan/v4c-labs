@@ -780,6 +780,23 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 #queue > .queue_active > .v4c-bell { visibility: hidden; } /* it's already playing */
 @media (pointer: coarse) { #queue .v4c-bell { padding: 8px 7px 8px 24px; } } /* easier to tap */
 
+/* === SCROLLING TITLES === */
+/* Titles too long for the playlist and the other lists fade out instead of ending in "...".
+   titles.js adds the class to them, and scrolls them while the mouse is over them. The site
+   icon moves from the title's padding to its border, because the scrolling text is cut off
+   at the border and would otherwise run over the icon.
+   Delete this section, and the line in room.js that loads titles.js, to undo it. */
+#rightpane .qe_title { max-width: min(60em, 100%); } /* 60em alone runs past a narrow list */
+#rightpane .v4c-long-title {
+  padding-left: 0;
+  border-left: 2em solid transparent;
+  background-origin: border-box !important;
+  background-clip: border-box !important;
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+}
+
 /* === PLAYLIST BACKGROUND === */
 /* One picture behind the whole playlist box: numbers, videos and item count. It is cropped
    to fit, without stretching, and stays put while the list scrolls. The v4c script puts it

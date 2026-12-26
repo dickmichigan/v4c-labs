@@ -286,6 +286,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 /* A bell on each playlist item that pings you when it plays. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 
+/* === SCROLLING TITLES === */
+/* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
+
 
 /* === CHAT CLOCKS === */
 /* Shrinks every chat timestamp to a clock icon. Clicking any clock shows all the times, and
