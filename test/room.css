@@ -542,15 +542,16 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   body .navbar .navbar-toggle {
     float: left;
     margin: 5px 0 5px 15px; /* lines up with the left edge of the chat */
-    background-color: rgba(28, 30, 34, 0.85); /* so the lights don't show through */
+    background-color: #1c1e22; /* solid, so the lights don't show through */
   }
   body .navbar .navbar-toggle:hover,
   body .navbar .navbar-toggle:focus { background-color: #5d6368; }
-  body #nav-collapsible { background-color: rgba(28, 30, 34, 0.85); }
+  body #nav-collapsible { background-color: #1c1e22; }
   body #lights {
     position: absolute; /* stays at the top when the menu opens */
     top: 0;
     left: 0;
+    z-index: -1; /* behind everything except the snow */
     margin-top: 0;
     pointer-events: none;
   }
