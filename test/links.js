@@ -101,7 +101,12 @@
   }
 
   function drawPlaying() {
-    if (current && isLink(current.textContent) && isPlayingHidden()) current.textContent = "Raw video";
+    if (!current || !isLink(current.textContent) || !isPlayingHidden()) return;
+    current.textContent = "Raw video";
+    // The browser tab has the title too. CyTube puts PAGETITLE back there after a chat alert.
+    var title = $("#queue > .queue_active").data("media").title;
+    PAGETITLE = PAGETITLE.replace(title, function () { return "Raw video"; });
+    document.title = document.title.replace(title, function () { return "Raw video"; });
   }
 
   if (current) new MutationObserver(drawPlaying).observe(current, { childList: true });
