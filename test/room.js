@@ -59,6 +59,45 @@ if (!window.v4cStylesheet) { // ONLY LOAD ONCE
     $.getStylesheet('https://v4c.xyz/v4c/v4c-script/v4c-script-release.css')
 }
   
+/* === MOTD FOR NEW VIEWERS === */
+/* Opens "Channel Info & Rules" once for people signed in to an account who are new to this
+   room. After that they can open it from the menu. The viewer's browser remembers it, so it
+   shows again on another device or if they clear their browser data. room.css hides the
+   MOTD at the top of the page for them. Delete this section to turn it off. */
+
+(function () {
+  if (window.RoomMotd) return;
+  window.RoomMotd = true;
+
+  var KEY = CHANNEL.name + "_motdSeen"; // "0" until it has been shown, then "1"
+  var seen;
+  try {
+    seen = localStorage.getItem(KEY);
+    if (seen === null) {
+      // Room settings saved by an earlier visit mean they aren't new. This has to run
+      // before the rest of this file, which saves some.
+      seen = Object.keys(localStorage).some(function (key) {
+        return key.indexOf(CHANNEL.name + "_") === 0;
+      }) ? "1" : "0";
+      localStorage.setItem(KEY, seen);
+    }
+  } catch (e) {
+    return; // nothing can be saved, so it would show on every visit
+  }
+  if (seen === "1" || !document.getElementById("logoutform")) return;
+
+  // The v4c script makes the window and moves the MOTD into it
+  var tries = 0;
+  var timer = setInterval(function () {
+    var ready = $("#motd_modal #motd").length && CHANNEL.motd;
+    if (!ready && ++tries < 60) return;
+    clearInterval(timer);
+    if (!ready) return;
+    $("#motd_modal").modal();
+    localStorage.setItem(KEY, "1");
+  }, 500);
+})();
+
 if (!window.v4cScript) { // ONLY LOAD ONCE
   console.log('Loading script...');
 

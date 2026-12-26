@@ -2,7 +2,7 @@
  * Starts the room's video by itself on phones and tablets.
  *
  * Phone browsers block videos that start with sound before the page is touched. When
- * that happens, this starts the video muted, shows a "Tap for sound" button, and turns
+ * that happens, this starts the video muted, shows a "Tap for Sound" button, and turns
  * the sound on at the viewer's first tap. If even muted playback is blocked, such as in
  * an iPhone's Low Power Mode, the first tap starts the video instead.
  *
@@ -187,15 +187,16 @@
     var box = document.querySelector("#videowrap .embed-responsive");
     var text = "";
     if (current && current.stage === "blocked") {
-      text = roomPaused ? "" : "Tap to play";
+      text = roomPaused ? "" : "Tap to Play";
     } else if (current && current.quiet && current.kind.playing(current.player)) {
-      text = "Tap for sound";
+      text = "Tap for Sound";
     }
     if (!box || !text) {
       if (button.parentNode) button.parentNode.removeChild(button);
       return;
     }
     if (button.textContent !== text) button.textContent = text;
+    button.className = text === "Tap for Sound" ? "v4c-muted" : ""; // adds the icon
     if (button.parentNode !== box) box.appendChild(button);
   }
 

@@ -781,6 +781,14 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 :not(.vjs-loading-spinner)::before,
 :not(.vjs-loading-spinner)::after { border-radius: 0 !important; }
 
+/* === NO MOTD ON LOAD WHEN SIGNED IN === */
+/* The v4c script moves the MOTD into "Channel Info & Rules" in the menu, but until then it
+   shows at the top of the page. This hides it there for anyone signed in to an account,
+   whose page has a log out form. room.js opens it once for those new to the room.
+   Delete this section to undo it. */
+body:has(#logoutform) #mainpage #motdrow { display: none; }
+#motd_modal #motdwrap { display: block; } /* the v4c styles hide it on phones */
+
 /* === EMOJI IN THE VIDEO TITLE === */
 /* Sizes emoji and channel emotes to the title text and centers them on its capital
    letters (0.72em tall), at any title size. room.js puts the v4c-emoji span around emoji.
@@ -914,22 +922,35 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
 }
 
 /* === AUTOPLAY ON MOBILE === */
-/* The "Tap for sound" and "Tap to play" button that autoplay.js puts on the video */
+/* The "Tap for Sound" and "Tap to Play" button that autoplay.js puts on the video */
 #v4c-autoplay {
   position: absolute;
+  top: 50%;
   left: 50%;
-  bottom: 56px; /* above the player's own controls */
   z-index: 5;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 44px;
+  margin: 0;
   padding: 0 20px;
   border: 1px solid rgba(255, 255, 255, .35);
-  border-radius: 22px;
   background: rgba(0, 0, 0, .8);
   color: #fff;
   font-size: 15px;
   font-weight: bold;
+  line-height: 20px;
   white-space: nowrap;
+}
+/* A crossed out speaker */
+#v4c-autoplay.v4c-muted::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='white' d='M2 7.5h3l4.5-4v13L5 12.5H2z'/%3E%3Cpath d='M13 7.5l5 5m0-5l-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* Gregore message colors: [gregreen] / [gregred] */
