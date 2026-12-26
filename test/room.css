@@ -592,6 +592,12 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   }
 }
 
+/* === NO USER LIST ARROW === */
+/* Hides the arrow that hid the user list. users.js stops the user count from doing the same.
+   Delete this section to bring the arrow back. */
+#userlisttoggle { display: none !important; }
+.v4c-users #usercount { cursor: default; } /* it no longer does anything when clicked */
+
 /* === USER BOX === */
 /* The box with a user's picture, bio and options, made by users.js. It replaces CyTube's own
    menu and profile card, which are only hidden once users.js is running. Delete this section,
