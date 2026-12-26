@@ -281,3 +281,37 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/mobile.js');
     };
   }
 })();
+
+
+/* === AFK USERS LAST === */
+/* Puts AFK users at the bottom of the user list for everyone, unless they turn off
+   "Sort AFKers to bottom" in Options > Chat while in this room. CyTube shares its saved
+   options between all rooms, so this room's choice is saved separately. */
+
+(function () {
+  if (window.RoomAfkSort) return;
+  window.RoomAfkSort = true;
+
+  var KEY = CHANNEL.name + "_sort_afk";
+  var current = getOrDefault(KEY, true);
+  var siteStoreOpts = window.storeOpts;
+
+  window.storeOpts = function () {
+    var chosen = USEROPTS.sort_afk;
+    // Write back the site-wide value unchanged, so other rooms keep their own order.
+    USEROPTS.sort_afk = getOrDefault("sort_afk", false);
+    try {
+      siteStoreOpts();
+    } finally {
+      USEROPTS.sort_afk = chosen;
+    }
+    if (chosen !== current) {
+      current = chosen;
+      setOpt(KEY, chosen);
+      sortUserlist();
+    }
+  };
+
+  USEROPTS.sort_afk = current;
+  sortUserlist();
+})();
