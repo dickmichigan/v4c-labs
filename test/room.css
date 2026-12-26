@@ -1410,6 +1410,34 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   height: min(58vw / var(--v4c-typing-ratio, 1.7778), var(--v4c-typing-height) - 24px);
 }
 
+/* === SEND BUTTON ON MOBILE === */
+/* The square button from room.js at the right end of the chat box, inside its outline.
+   Delete this section, and the one in room.js, to undo it. */
+#v4c-send { display: none; }
+@media (max-width: 767px), (any-pointer: coarse) and (max-width: 991px) {
+  #chatwrap > form { position: relative; }
+  #chatwrap > form > #chatline#chatline { padding-right: 46px; } /* text stops before it */
+  #v4c-send:not([hidden]) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px; /* the chat box's height */
+    height: 38px;
+    padding: 0;
+    border: 1px solid #4b4f55;
+    background: #222428;
+    color: #ddd;
+    touch-action: manipulation; /* quick taps don't zoom in */
+  }
+  #v4c-send:active { background: #3a3d42; color: #fff; }
+  #v4c-send:focus:not(:focus-visible) { outline: none; }
+  #chatline:disabled + #v4c-send { opacity: 0.5; pointer-events: none; }
+}
+
 /* === CINEMA MODE === */
 /* The v4c script adds the "fw" class to the body in cinema mode, and moves the top bar under
    the video. This hides the top bar and its lights instead. The playlist and the rest of the
