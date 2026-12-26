@@ -94,7 +94,6 @@ $('body').addClass("halloween");
 
 
 
-/* CHRISTMAS THEME OFF: remove this line and the matching END line to turn it back on
 if ($('.christmas').length <= 0) {
   $(`
   <div id="xmas_bg"></div>
@@ -105,7 +104,6 @@ if ($('.christmas').length <= 0) {
 
 
  if ($('#lights').length <= 0) $('<div id="lights"></div>').prependTo('#mainpage');
-END CHRISTMAS THEME OFF */
 
 
 CLIENT.CustomBackgrounds = {
