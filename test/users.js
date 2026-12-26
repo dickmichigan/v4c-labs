@@ -1,8 +1,9 @@
 /*
  * One box with a user's picture, bio and options, and the narrow user list on phones.
  *
- * On desktop, pointing at a name in the user list shows the box beside it. Clicking the
- * name locks the box there until a click outside it.
+ * On desktop, pointing at a name in the user list shows the box beside it, and it stays
+ * while the mouse is on or near the list or the box. Clicking the name locks the box there
+ * until a click outside it.
  *
  * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
  * opens that user's box over the messages. So does tapping a name in the chat. While a box
@@ -43,8 +44,11 @@
     var COLUMN = 110; // desktop width of one column of options
     var MIN_COLUMN = 96;
     var MAX_COLUMNS = 4;
+    var GRACE = 16; // px around the list and the box where the mouse still keeps it open
+    var SWITCH_DELAY = 150; // ms on another name before the box switches to it
     var NAME_MIDDLE = 18; // from the top of the box to the middle of the name in it
     var box = null; // the open user box
+    var switching = 0; // timer
     var user = null; // { entry, name, menu, options, expanded, locked, top } for the open box
 
     function isWide() { return document.body.classList.contains(WIDE); }
@@ -222,7 +226,7 @@
       if (locked) lockBox();
     }
 
-    // Until it is locked, the box only shows while the mouse is on the name
+    // Until it is locked, the box only shows while the mouse is on or near it or the list
     function lockBox() {
       user.locked = true;
       box.classList.add("v4c-locked");
@@ -288,6 +292,7 @@
         closeBox();
         return;
       }
+      clearTimeout(switching);
       swallow(e); // keeps CyTube's own menu closed
       var same = box && user.entry[0] === item;
       if (same && user.locked) closeBox();
@@ -295,15 +300,37 @@
       else openBox($(item), true);
     }
 
-    // Desktop: shows the box for the name under the mouse, unless one is locked
+    // Desktop: shows the box for the name under the mouse, unless one is locked. With a box
+    // already open, the mouse has to stay on another name for a moment to switch to it, so
+    // names on the way to the box don't count.
     function onHover(e) {
+      clearTimeout(switching);
       if (phone.matches || e.pointerType !== "mouse" || e.buttons || (box && user.locked)) return;
       var item = e.target.closest(".userlist_item");
-      if (!item) closeBox();
-      else if (!box || user.entry[0] !== item) openBox($(item));
+      if (!item || (box && user.entry[0] === item)) return;
+      if (!box) openBox($(item));
+      else switching = setTimeout(function () {
+        if (box && !user.locked && list.contains(item)) openBox($(item));
+      }, SWITCH_DELAY);
     }
 
+    function isNear(el, e) {
+      var area = el.getBoundingClientRect();
+      return e.clientX >= area.left - GRACE && e.clientX <= area.right + GRACE &&
+        e.clientY >= area.top - GRACE && e.clientY <= area.bottom + GRACE;
+    }
+
+    // Keeps the box open while the mouse is on or near the list or the box. The page can't
+    // follow the mouse inside a video player's frame, so entering one closes the box.
+    function followMouse(e) {
+      if (!box || user.locked || phone.matches || e.pointerType !== "mouse" || e.buttons) return;
+      if (e.target.tagName === "IFRAME" || !(isNear(list, e) || isNear(box, e))) endHover();
+    }
+
+    function stopSwitch() { clearTimeout(switching); }
+
     function endHover() {
+      stopSwitch();
       if (box && !user.locked) closeBox();
     }
 
@@ -349,8 +376,10 @@
     document.addEventListener("pointerdown", onTouch, true);
     list.addEventListener("touchmove", onSwipe, { passive: false });
     list.addEventListener("pointerover", onHover);
-    list.addEventListener("pointerleave", endHover);
-    list.addEventListener("scroll", endHover);
+    list.addEventListener("pointerleave", stopSwitch);
+    document.addEventListener("pointermove", followMouse, true);
+    document.addEventListener("pointerover", followMouse, true);
+    document.documentElement.addEventListener("pointerleave", endHover); // out of the window
     window.addEventListener("blur", onLeave);
     phone.addEventListener("change", closeAll);
     document.body.classList.add(READY);
@@ -372,8 +401,10 @@
         document.removeEventListener("pointerdown", onTouch, true);
         list.removeEventListener("touchmove", onSwipe);
         list.removeEventListener("pointerover", onHover);
-        list.removeEventListener("pointerleave", endHover);
-        list.removeEventListener("scroll", endHover);
+        list.removeEventListener("pointerleave", stopSwitch);
+        document.removeEventListener("pointermove", followMouse, true);
+        document.removeEventListener("pointerover", followMouse, true);
+        document.documentElement.removeEventListener("pointerleave", endHover);
         window.removeEventListener("blur", onLeave);
         phone.removeEventListener("change", closeAll);
         document.body.classList.remove(READY);
