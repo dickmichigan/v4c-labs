@@ -69,9 +69,10 @@
   /* --- The buttons --- */
 
   function onAdd() {
+    var wasOpen = extras.classList.contains("v4c-open");
     closeExtras();
     if (input.value.trim()) $("#queue_end").triggerHandler("click");
-    else input.focus();
+    else if (!wasOpen) input.focus(); // otherwise the tap was only to close the row
   }
 
   // A real click, because the v4c script listens for these on the whole page
@@ -132,11 +133,17 @@
   /* --- Holding Add --- */
 
   // "Queue next" is disabled without permission, and "Add to 5" is only there for moderators
-  function openExtras() {
+  function checkExtras() {
     var next = document.getElementById("queue_next");
     addNext.hidden = !next || next.disabled;
     addFive.hidden = !document.getElementById("queue_five");
-    if (addNext.hidden && addFive.hidden) return;
+    var any = !addNext.hidden || !addFive.hidden;
+    add.classList.toggle("v4c-has-extras", any); // adds the triangle
+    return any;
+  }
+
+  function openExtras() {
+    if (!checkExtras()) return;
     held = true;
     if (extras.classList.contains("v4c-open")) return;
     var chat = document.getElementById("messagebuffer");
@@ -237,6 +244,11 @@
   var permission = new MutationObserver(checkPermission);
   permission.observe(opener, { attributes: true, attributeFilter: ["style"] });
   checkPermission();
+  // Permissions can change, and the v4c script adds its button after this file loads
+  var extrasAllowed = new MutationObserver(checkExtras);
+  extrasAllowed.observe(panel.querySelector(".input-group"),
+    { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled"] });
+  checkExtras();
 
   paste.addEventListener("mousedown", keepFocus);
   // Nor does letting go after a hold close it
@@ -262,6 +274,7 @@
       phone.removeEventListener("change", place);
       strays.disconnect();
       permission.disconnect();
+      extrasAllowed.disconnect();
       clearTimeout(hintTimer);
       clearTimeout(holdTimer);
       input.placeholder = placeholder;
