@@ -602,71 +602,62 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
    faint outline and square corners, sitting right against the box above. resize.js sets
    the two lift values when the video and chat don't end at the same height.
    Delete this section to undo it. */
-#controlsrow {
-  --v4c-bar: #222428;
-  --v4c-bar-hover: #3a3d42;
-  --v4c-bar-line: #4b4f55;
+#mainpage #leftcontrols,
+#mainpage #rightcontrols {
+  --v4c-bar-side: 0px; /* the column's own space on the left */
+  position: relative;
+  isolation: isolate; /* keeps the bar below behind the buttons, not the page */
+  margin-bottom: 15px;
+  padding: 1px 16px 1px calc(var(--v4c-bar-side) + 1px) !important;
 }
-#controlsrow .btn {
+#mainpage #rightcontrols { display: flex; flex-wrap: wrap; justify-content: space-between; }
+body.hd #mainpage #leftcontrols,
+body.hd #mainpage #rightcontrols { --v4c-bar-side: 15px; }
+#mainpage #leftcontrols::before,
+#mainpage #rightcontrols::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 15px;
+  bottom: 0;
+  left: var(--v4c-bar-side);
+  z-index: -1;
+  border: 1px solid #4b4f55;
+  background-color: #222428;
+}
+#mainpage #leftcontrols::after,
+#mainpage #rightcontrols::after { content: none; }
+#mainpage #plcontrol,
+#mainpage #videocontrols { margin-bottom: 0; }
+
+#mainpage #leftcontrols .btn,
+#mainpage #rightcontrols .btn {
   margin-bottom: 0;
   border-radius: 0;
   background-image: none;
   text-shadow: none;
 }
-#controlsrow .btn-default { background-color: transparent; }
-#controlsrow .btn-default:hover,
-#controlsrow .btn-default:focus,
-#controlsrow .btn-default.active { background-color: var(--v4c-bar-hover); }
-#controlsrow .btn-default[disabled] { background-color: transparent; }
-
-/* Under the video: the two groups join into one bar */
-#controlsrow > #rightcontrols { display: flex; flex-wrap: wrap; }
-#controlsrow #plcontrol,
-#controlsrow #videocontrols {
-  display: flex;
-  flex-wrap: wrap;
-  border: 1px solid var(--v4c-bar-line);
-  background-color: var(--v4c-bar);
-}
-#controlsrow #plcontrol { flex: 1 0 auto; border-right: 0; }
-#controlsrow #videocontrols { border-left: 0; }
-
-/* Under the chat: the buttons sit straight in the column, so the bar is drawn behind them */
-#controlsrow > #leftcontrols {
-  isolation: isolate;
-  margin-bottom: 15px;
-  padding-top: 1px !important;
-  padding-bottom: 1px;
-  padding-left: 1px;
-}
-#controlsrow > #leftcontrols::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 15px; /* the gap between the columns */
-  bottom: 0;
-  left: 0;
-  z-index: -1;
-  border: 1px solid var(--v4c-bar-line);
-  background-color: var(--v4c-bar);
-}
-body.classicv4c #controlsrow > #leftcontrols::before { right: 0; }
+#mainpage #leftcontrols .btn-default,
+#mainpage #rightcontrols .btn-default { background-color: transparent; }
+#mainpage #leftcontrols .btn-default:not([disabled]):is(:hover, :focus, .active),
+#mainpage #rightcontrols .btn-default:not([disabled]):is(:hover, :focus, .active) { background-color: #3a3d42; }
 
 /* The chat box gets the same outline and corners */
 body:not(.fw) #chatline,
 body:not(.fw) #guestlogin > * { border-color: #4b4f55; border-radius: 0; }
 
-/* No gap above the rows. Where the columns stack, only the chat has its row under it. */
+/* No gap above the rows */
 body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !important; }
 @media (min-width: 992px) {
   body:not(.fw):not(.hd):not(.chatOnly) #main > #videowrap { margin-bottom: 0 !important; }
-  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #rightcontrols {
-    margin-top: calc(-1 * var(--v4c-lift-video, 0px));
-    padding-top: 0 !important;
-  }
-  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols {
-    margin-top: calc(-1 * var(--v4c-lift-chat, 2px));
-  }
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #rightcontrols { margin-top: calc(-1 * var(--v4c-lift-video, 0px)); }
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { margin-top: calc(-1 * var(--v4c-lift-chat, 2px)); }
+}
+/* Where the columns stack, both rows join under the chat, with the chat's row first */
+@media (max-width: 991px) {
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow { display: flex; flex-direction: column; }
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { order: -1; margin-bottom: -1px; }
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > div { float: none; width: 100%; }
 }
 
 /* === EMOJI IN THE VIDEO TITLE === */
