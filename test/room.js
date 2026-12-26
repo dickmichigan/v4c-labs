@@ -405,6 +405,17 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
     if (!list.contains(e.target)) close();
   }, true);
   window.addEventListener("blur", close); // tapping the video leaves the page for its player
+
+  // A menu stays where it opened, so it would no longer be beside its name
+  list.addEventListener("scroll", function () {
+    if (document.body.classList.contains(OPEN)) $(list).find(".user-dropdown").hide();
+  });
+  // When every name already fits, a swipe would scroll the page instead
+  list.addEventListener("touchmove", function (e) {
+    var fits = list.scrollHeight <= list.clientHeight;
+    var inMenu = $(e.target).closest(".user-dropdown").length;
+    if (fits && !inMenu && e.cancelable && document.body.classList.contains(OPEN)) e.preventDefault();
+  }, { passive: false });
 })();
 
 
