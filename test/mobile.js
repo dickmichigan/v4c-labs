@@ -66,6 +66,13 @@
       !!document.querySelector("#mainpage #chatwrap");
   }
 
+  /* The shape of a raw video, so its box has no black bars. YouTube doesn't say. */
+  function videoRatio() {
+    var video = document.querySelector("#videowrap video");
+    var ratio = video && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9;
+    return Math.max(1, Math.min(3, ratio)).toFixed(4);
+  }
+
   function chatAtBottom() {
     var chat = document.getElementById("messagebuffer");
     return !chat || chat.scrollHeight - chat.scrollTop - chat.clientHeight < 30;
@@ -77,12 +84,14 @@
     if (!on && !typing) return;
 
     var height = visibleHeight();
-    var size = on ? root.clientWidth + "x" + height : "";
+    var ratio = videoRatio();
+    var size = on ? root.clientWidth + "x" + height + "@" + ratio : "";
     var atBottom = chatAtBottom();
 
     if (on) {
       root.style.setProperty("--v4c-typing-top", Math.round(view.offsetTop) + "px");
       root.style.setProperty("--v4c-typing-height", height + "px");
+      root.style.setProperty("--v4c-typing-ratio", ratio);
       // Too short to stack, such as a phone on its side: put the chat beside the video
       body.classList.toggle("v4c-typing-side", height < 300 && root.clientWidth > height * 1.5);
     } else {
@@ -137,6 +146,7 @@
   });
   document.addEventListener("focusin", onFocus);
   document.addEventListener("focusout", onBlur);
+  document.addEventListener("loadedmetadata", onResize, true); // the next raw video
   view.addEventListener("resize", onResize);
   view.addEventListener("scroll", settle);
   window.addEventListener("resize", onResize);
@@ -151,12 +161,14 @@
       });
       document.removeEventListener("focusin", onFocus);
       document.removeEventListener("focusout", onBlur);
+      document.removeEventListener("loadedmetadata", onResize, true);
       view.removeEventListener("resize", onResize);
       view.removeEventListener("scroll", settle);
       window.removeEventListener("resize", onResize);
       body.classList.remove("v4c-typing", "v4c-typing-side");
       root.style.removeProperty("--v4c-typing-top");
       root.style.removeProperty("--v4c-typing-height");
+      root.style.removeProperty("--v4c-typing-ratio");
       delete window.V4CTyping;
       if (typing && typeof window.handleVideoResize === "function") window.handleVideoResize();
     }
