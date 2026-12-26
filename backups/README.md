@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-26-mobile` | Mobile layout: menu button on the lights, video first, and only the video and chat while typing (`mobile.js`) |
 | `2026-12-26-before-mobile` | Everything up to the aligned, see-through poll banner, before the mobile layout changes |
 | `2026-12-26-memory-fixes` | Drag-to-resize version plus the chat and YouTube memory fixes and faster script loading |
 | `2026-12-26-drag-resize` | Main room's code plus the drag-to-resize layout (`resize.js`) |
@@ -12,7 +13,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`.
-`resize.js` is only used when the restored `room.js` has the line that loads it.
+`resize.js` and `mobile.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 

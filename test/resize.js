@@ -308,18 +308,6 @@
 
   /* ---- keep up with the rest of the page ---- */
 
-  // Once a viewer has dragged the columns, the + and - buttons nudge that width instead
-  function onSizeButton(e) {
-    var btn = e.target.closest && e.target.closest("#resize-video-larger, #resize-video-smaller");
-    if (!btn || !active || !state.video) return;
-    e.stopPropagation();
-    e.preventDefault();
-    var step = btn.id === "resize-video-larger" ? 1 / 12 : -1 / 12;
-    state.video = limitShare(state.video + step, mainRow().width);
-    refresh();
-    save();
-  }
-  document.addEventListener("click", onSizeButton, true);
   window.addEventListener("resize", schedule);
 
   // Layout switches, fullscreen chat, and removing or restoring the video
@@ -347,7 +335,6 @@
       cancelAnimationFrame(frame);
       onChange.disconnect();
       onMove.disconnect();
-      document.removeEventListener("click", onSizeButton, true);
       window.removeEventListener("resize", schedule);
       layer.remove();
       style.remove();
