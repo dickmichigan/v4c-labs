@@ -666,7 +666,12 @@ body.v4c-typing #messagebuffer {
   min-height: 0;
   height: auto !important; /* CyTube sets a height to match the video */
   max-height: none !important;
+  touch-action: pan-y;
+  overscroll-behavior: contain; /* the page doesn't move at the end of the messages */
 }
+/* Only the messages scroll */
+body.v4c-typing #videowrap { touch-action: none; }
+body.v4c-typing #chatwrap > form { touch-action: pan-x; }
 body.v4c-typing #chatwrap > form { flex: none; margin: 0; }
 body.v4c-typing #newmessages-indicator { padding: 0; }
 body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the keyboard */
