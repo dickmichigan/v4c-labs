@@ -1098,6 +1098,58 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   height: min(58vw / var(--v4c-typing-ratio, 1.7778), var(--v4c-typing-height) - 24px);
 }
 
+/* === CINEMA MODE === */
+/* The v4c script adds the "fw" class to the body in cinema mode, and moves the top bar under
+   the video. This hides the top bar and its lights instead. The playlist and the rest of the
+   page are still there when scrolling down. It also puts the ticket button from room.js inside
+   the chat box, and lets resize.js change the chat's width, which is normally 500px.
+   Delete this section, and the CINEMA MODE TICKET section of room.js, to undo it. */
+#v4c-cinema-exit { display: none; }
+html body.fw {
+  --v4c-cinema-width: min(var(--v4c-cinema-chat, 500px), 100vw);
+  --v4c-cinema-line: 38px; /* the chat box's height */
+}
+html body.fw nav.navbar,
+html body.fw #lights { display: none !important; }
+html body.fw > #controlsrow { margin-top: 100vh; } /* the hidden top bar kept this space for the video */
+
+/* The chat, and everything that lines up with its edge */
+html body.fw .fw-chat-panel { left: calc(-1 * var(--v4c-cinema-width)); width: var(--v4c-cinema-width); }
+html body.fw #chatline,
+html body.fw #guestlogin { width: var(--v4c-cinema-width); height: var(--v4c-cinema-line); }
+html body.fw.fw-chat-open:not(.fw-chat-right) .fw-chat-controls { left: var(--v4c-cinema-width); }
+html body.fw.fw-chat-open.fw-chat-right .fw-chat-controls { right: var(--v4c-cinema-width); }
+body.fw.fw-chat-open:not(.fw-overlay):not(.fw-chat-right) :is(.embed-responsive-item, #ytapiplayer[src]) {
+  padding-left: var(--v4c-cinema-width) !important;
+}
+body.fw.fw-chat-open.fw-chat-right:not(.fw-overlay) :is(.embed-responsive-item, #ytapiplayer[src]) {
+  padding-right: var(--v4c-cinema-width) !important;
+}
+
+/* The ticket, just inside the chat box's 2px outline */
+html body.fw #chatline,
+html body.fw #guestname { padding-right: calc(var(--v4c-cinema-line) + 6px); } /* text stops before it */
+body.fw #v4c-cinema-exit {
+  position: absolute;
+  bottom: 47px; /* the chat box is 45px up while the chat is closed or over the video */
+  left: calc(var(--v4c-cinema-width) - var(--v4c-cinema-line) + 2px);
+  z-index: 991; /* the chat box is 990 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--v4c-cinema-line) - 4px);
+  height: calc(var(--v4c-cinema-line) - 4px);
+  padding: 0;
+  border: 0;
+  background: #3a3d42;
+  color: #ddd;
+  font-size: 16px;
+  line-height: 1;
+}
+body.fw.fw-chat-open:not(.fw-overlay) #v4c-cinema-exit { bottom: 2px; }
+body.fw.fw-chat-right #v4c-cinema-exit { right: 2px; left: auto; }
+body.fw #v4c-cinema-exit:is(:hover, :focus-visible) { background: #5d6368; color: #fff; }
+
 /* === AUTOPLAY ON MOBILE === */
 /* The "Tap for Sound" and "Tap to Play" button that autoplay.js puts on the video */
 #v4c-autoplay {

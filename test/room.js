@@ -325,6 +325,23 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 
 
+/* === CINEMA MODE TICKET === */
+/* The ticket button at the right end of the chat box in cinema mode, which leaves cinema
+   mode. room.css shows it only there. Delete this section, and the CINEMA MODE section of
+   room.css, to undo it. */
+
+(function () {
+  if (document.getElementById("v4c-cinema-exit")) return;
+  $('<button type="button" id="v4c-cinema-exit" title="Exit Cinema Mode" aria-label="Exit Cinema Mode">' +
+    '<i class="fa fa-ticket"></i></button>')
+    .on("click", function () {
+      this.blur();
+      $("#fw-leftcontrols-toggle").trigger("click"); // the v4c script's own Cinema button
+    })
+    .appendTo("body");
+})();
+
+
 /* === CHAT CLOCKS === */
 /* Shrinks every chat timestamp to a clock icon. Clicking any clock shows all the times, and
    clicking any time shrinks them all again. The icon is in room.css, which only applies
