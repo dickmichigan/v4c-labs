@@ -597,6 +597,23 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
    Delete this section to undo it. */
 #resize-video-smaller, #resize-video-larger { display: none !important; }
 
+/* === EMOJI IN THE VIDEO TITLE === */
+/* Sizes emoji and channel emotes to the title text and centers them on its capital
+   letters (0.72em tall), at any title size. room.js puts the v4c-emoji span around emoji.
+   Delete this section to undo it. */
+#videowrap #currenttitle img {
+  position: static;
+  height: 1.1em !important;
+  width: auto !important;
+  max-height: none;
+  vertical-align: calc((0.72em - 1.1em) / 2);
+}
+#videowrap #currenttitle .v4c-emoji {
+  font-size: 0.85em;
+  line-height: 0; /* never makes the title line taller */
+  vertical-align: 0.06em;
+}
+
 /* === TYPING ON MOBILE === */
 /* mobile.js adds v4c-typing to the body while the keyboard is open for the chat box.
    Only the title, video, messages and chat box stay, sized to fit above the keyboard.
@@ -689,8 +706,11 @@ body.v4c-typing #chatline {
   border-radius: 0;
 }
 /* Keeps the title and username clear of a phone's rounded corners */
-body.v4c-typing #videowrap-header { padding: 0 22px; }
-body.v4c-typing #currenttitle { font-size: 15px; } /* leaves space above and below it */
+body.v4c-typing #videowrap-header { padding: 0 22px 0 18px; }
+body.v4c-typing #currenttitle {
+  font-size: 15px; /* leaves space above and below it */
+  padding-left: 0; /* the v4c styles add 5px */
+}
 body.v4c-typing #currentblame { margin-right: 0; }
 body.v4c-typing #newmessages-indicator { padding: 0; }
 body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the keyboard */
