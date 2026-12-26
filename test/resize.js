@@ -64,6 +64,11 @@
     body.v4c-rz-users.synchtube #userlist .userlist_item .user-dropdown {
       right: calc(var(--v4c-rz-users) + 16px);
     }
+    /* No line between the dots and the messages. The drag line still shows on hover. */
+    body.v4c-rz-dots:not(.synchtube) #chatwrap #userlist,
+    body.v4c-rz-dots.synchtube #chatwrap #messagebuffer { border-right-color: transparent !important; }
+    body.v4c-rz-dots:not(.synchtube) #chatwrap #messagebuffer,
+    body.v4c-rz-dots.synchtube #chatwrap #userlist { border-left-color: transparent !important; }
     body.v4c-rz-dots #chatwrap #userlist { scrollbar-width: none; }
     body.v4c-rz-dots #chatwrap #userlist::-webkit-scrollbar { display: none; }
     body.v4c-rz-dots #userlist .userlist_item > span:first-child { display: none; }
