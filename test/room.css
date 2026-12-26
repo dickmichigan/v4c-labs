@@ -970,6 +970,14 @@ body:has(#logoutform) #mainpage #motdrow { display: none; }
 /* With no text height, this is measured from the bottom of the letters */
 .v4c-chat-clocks #messagebuffer .timestamp::after { inset: -15px 1px -7px -6px; }
 
+/* === NO BLUE LINES ON HOVER === */
+/* The v4c script turns all of a person's messages blue while the mouse is over one of them.
+   This hides that. Messages that mention you keep the v4c stylesheet's own highlight, which
+   the blue would otherwise replace. Delete this section to undo it. */
+#messagebuffer .nick-hover { background-color: transparent !important; }
+#messagebuffer .nick-hover.nick-highlight { background-color: rgba(144, 44, 44, 0.6) !important; }
+html.lightsout #messagebuffer .nick-hover.nick-highlight { background-color: rgba(234, 78, 128, 0.35) !important; }
+
 /* === TYPING ON MOBILE === */
 /* mobile.js adds v4c-typing to the body while the keyboard is open for the chat box.
    Only the title, video, messages and chat box stay, sized to fit above the keyboard.
