@@ -2,12 +2,13 @@
  * Opens the emotes in a box under the button rows on phones.
  *
  * The Emotes button opens and closes it, and the playlist moves down to make room. It shows 16
- * emotes at a time, newest first, with a search box and arrows for the other pages. Tapping an
+ * emotes at a time, oldest to newest, with a search box and arrows for the other pages. It opens
+ * on the last page, where the newest are, and a search starts on its last page too. Tapping an
  * emote does the same as in CyTube's own emote window, which wider screens, the HD layout and
  * cinema mode still use.
  *
  * CyTube doesn't save when an emote was added, but it puts new ones at the end of its list, so
- * newest first is that list backwards. Changing an emote's name or picture keeps its place.
+ * this keeps the list's own order. Changing an emote's name or picture keeps its place.
  * Importing a list replaces the order with the imported one.
  *
  * The looks are in the EMOTES ON MOBILE section of room.css. To remove this, delete that
@@ -23,7 +24,8 @@
   var controls = document.getElementById("controlsrow");
   if (!button || !controls) return;
 
-  var page = 0;
+  var LAST = Infinity; // show() turns this into the number of the last page
+  var page = LAST;
   var shown = ""; // the emotes on the page now, so that the same ones aren't loaded again
 
   var box = document.createElement("div");
@@ -69,7 +71,7 @@
     var text = search.value.trim().toLowerCase();
     return (CHANNEL.emotes || []).filter(function (emote) {
       return emote.name.toLowerCase().indexOf(text) >= 0;
-    }).reverse();
+    });
   }
 
   function show() {
@@ -117,7 +119,7 @@
     button.classList.toggle("active", open);
     button.setAttribute("aria-expanded", open);
     if (!open) return;
-    page = 0;
+    page = LAST;
     search.value = "";
     show();
     // Only moves the page if part of the box is below the screen
@@ -133,7 +135,7 @@
   }
 
   function onSearch() {
-    page = 0;
+    page = LAST;
     show();
   }
 
