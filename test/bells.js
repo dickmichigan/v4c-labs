@@ -58,7 +58,8 @@
         if (isOn(id)) turnOff(id);
         else save(load().concat(id));
       });
-      item.appendChild(bell);
+      // Before the item's own buttons, so that they share a row
+      $(bell).insertAfter($(item).children(".qe_clear"));
     }
     var on = ids.indexOf(idOf(media)) !== -1;
     var label = on ? "You'll be pinged when this plays. Click to cancel." : "Ping me when this plays";
