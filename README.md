@@ -4,7 +4,6 @@ CSS and JavaScript for the v4c.fun CyTube room, served by GitHub Pages.
 
 - `test/` is loaded by the private test room. It starts as an exact copy of the main room's CSS and JavaScript, taken on 2026-12-26.
 - `test/resize.js` is the drag-to-resize layout, including the user list. `test/room.js` loads it with one line, so deleting that line turns it off.
-- `supabase/functions/bunny/` is the service that signs links to bunny.net videos for `test/bunny.js`. It runs on Supabase, and its keys are kept there.
 - `labs/` is the temporary labs version of the test room, seen only by opening the room with `?labs` at the end of its address. The LABS SWITCH in `labs/drop-in.js`, also at the top of `test/room.js`, loads it.
 - `backups/` holds restore points for the test room.
 

@@ -330,11 +330,6 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/mobile.js');
 /* Starts the video by itself on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 
-/* === BUNNY.NET VIDEOS === */
-/* Plays videos from the bunny.net library in its encrypted player, with links that expire.
-   Delete this line, and the BUNNY.NET VIDEOS section of room.css, to turn it off. */
-$.getScript('https://dickmichigan.github.io/v4c-labs/test/bunny.js');
-
 /* === EYE BUTTON ON MOBILE === */
 /* The eye mutes the video as well as covering it. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/eye.js');

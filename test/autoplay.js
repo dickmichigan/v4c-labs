@@ -92,8 +92,6 @@
   };
 
   function kindOf(player) {
-    var bunny = window.V4CBunny && V4CBunny.kindOf(player); // bunny.js
-    if (bunny) return bunny;
     if (window.YouTubePlayer && player instanceof YouTubePlayer) return youtube;
     if (window.VideoJSPlayer && player instanceof VideoJSPlayer) return raw;
     return null;
