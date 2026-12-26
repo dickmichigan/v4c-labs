@@ -11,6 +11,10 @@
  * The view only moves when the keyboard opens, closes or changes size, and never
  * during a touch, so scrolling the messages can't shake it.
  *
+ * The keyboard takes several steps to open, and the page would be drawn at a wrong size in
+ * between. So this remembers the size it ended up with last time, and uses that from the
+ * moment the chat box is tapped. The real size takes over once it has settled.
+ *
  * On Android it also goes fullscreen while typing, the only way a page can hide
  * the address bar. To turn off just that, set HIDE_ADDRESS_BAR to false.
  *
@@ -34,11 +38,21 @@
   // than there is, probably the phone's navigation strip. This much is always left free.
   var FIREFOX_SPARE = 24;
   var IS_FIREFOX = /Firefox\//.test(navigator.userAgent);
+  var SAVED = "v4c_typingSizes"; // in the browser's storage
+  var KEYBOARD_WAIT = 700; // ms for the keyboard to open
+  var STEADY = 200; // ms without a change that count as settled
   var body = document.body;
   var root = document.documentElement;
   var tallest = {}; // tallest visible height seen at each page width, in and out of fullscreen
   var fullscreen = { ours: false, since: 0, failed: false, declined: false, timer: 0,
-    keyboardTop: 0, spare: 0 };
+    keyboardTop: 0, heightBefore: 0, spare: 0 };
+  var sizes = readSizes(); // the height used last time, by width, in and out of fullscreen
+  var expected = null; // { height, width, hold } while waiting for the real size
+  var expectTimer = 0;
+  var steadyTimer = 0;
+  var saveTimer = 0;
+  var saving = ""; // the size waiting to be saved
+  var keyboardSeen = false; // since typing began
   var typing = false;
   var scrollBefore = 0;
   var blurTimer = 0;
@@ -54,6 +68,22 @@
     viewport.content = viewportBefore + ", interactive-widget=resizes-content";
   }
 
+  function readSizes() {
+    try {
+      return JSON.parse(localStorage.getItem(SAVED)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveSizes() {
+    try { localStorage.setItem(SAVED, JSON.stringify(sizes)); } catch (e) { /* storage is off */ }
+  }
+
+  function sizeKey() {
+    return root.clientWidth + (document.fullscreenElement === root ? " fullscreen" : "");
+  }
+
   function visibleHeight() { return Math.round(view.height * view.scale); }
 
   function inChatBox() {
@@ -65,13 +95,15 @@
     var width = root.clientWidth;
     var height = visibleHeight();
     var full = document.fullscreenElement === root;
-    var key = width + (full ? " fullscreen" : "");
+    var key = sizeKey();
     var known = tallest[key];
     // Turned sideways while typing: this width hasn't been seen without the keyboard
     if (!known && inChatBox()) {
       var sides = [screen.width, screen.height].sort(function (a, b) { return a - b; });
       known = (width > sides[0] ? sides[0] : sides[1]) * (full ? 1 : 0.85);
     }
+    // While the bars slide away for fullscreen, the page is taller than it can normally be
+    if (known && expected && expected.hold) return known - height > MIN_KEYBOARD;
     tallest[key] = Math.max(known || 0, root.clientHeight, height);
     return tallest[key] - height > MIN_KEYBOARD;
   }
@@ -94,6 +126,66 @@
     return !chat || chat.scrollHeight - chat.scrollTop - chat.clientHeight < 30;
   }
 
+  /* ---- the size to use until the keyboard and page have settled ---- */
+
+  /* With hold, keeps that size whatever happens, until the next call or the time is up */
+  function expect(height, time, hold) {
+    clearTimeout(expectTimer);
+    clearTimeout(steadyTimer);
+    expected = height ? { height: height, width: root.clientWidth, hold: !!hold } : null;
+    if (expected) expectTimer = setTimeout(stopExpecting, time);
+  }
+
+  function stopExpecting() {
+    if (!expected) return;
+    // The keyboard never came, such as with a real one attached, so don't count on it next time
+    if (!keyboardSeen && !keyboardOpen()) {
+      delete sizes[sizeKey()];
+      saveSizes();
+    }
+    expect(null);
+    update();
+  }
+
+  /* Ends the wait early, once the real size matches or has stopped changing */
+  function checkExpected(open, height) {
+    if (!expected) return;
+    if (expected.width !== root.clientWidth || !inChatBox()) {
+      expect(null);
+    } else if (open && !expected.hold) {
+      clearTimeout(steadyTimer);
+      if (Math.abs(height - expected.height) <= 1) expect(null);
+      else steadyTimer = setTimeout(stopExpecting, STEADY);
+    }
+  }
+
+  function rememberSize(height) {
+    var key = sizeKey();
+    if (saving === key + height) return;
+    saving = key + height;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      saving = "";
+      if (!typing || expected || key !== sizeKey() || !keyboardOpen()) return;
+      sizes[key] = height;
+      if (fullscreen.ours) {
+        sizes.spare = fullscreen.spare;
+        sizes[root.clientWidth] = sizeBeforeFullscreen();
+      }
+      saveSizes();
+    }, 600);
+  }
+
+  /* Fullscreen starts before the first size has settled, and the keyboard may still have been
+     opening. If so, work it out from the height of the keyboard. */
+  function sizeBeforeFullscreen() {
+    var width = root.clientWidth;
+    var keyboard = tallest[width + " fullscreen"] - visibleHeight();
+    var worked = tallest[width] - keyboard;
+    var seen = fullscreen.heightBefore;
+    return !worked || Math.abs(seen - worked) <= 64 ? seen : worked;
+  }
+
   /* ---- fullscreen, to hide the address bar ---- */
 
   /* Where the keyboard starts on the phone's screen. Only Firefox lets a page work it out. */
@@ -111,12 +203,15 @@
   }
 
   function hideAddressBar() {
-    if (!CAN_HIDE || !typing || document.fullscreenElement) return;
+    if (!CAN_HIDE || !typing || !keyboardSeen || document.fullscreenElement) return;
     if (fullscreen.failed || fullscreen.declined) return;
     fullscreen.keyboardTop = keyboardTop();
     var request = root.requestFullscreen({ navigationUI: "hide" });
+    // One change of size when it's done, instead of following the bars as they slide away
+    fullscreen.heightBefore = visibleHeight();
+    expect(expected ? expected.height : visibleHeight(), FULLSCREEN_SETTLE, true);
     // Refused when the tap was too long ago. The next tap in the chat box tries again.
-    if (request && request.catch) request.catch(function () {});
+    if (request && request.catch) request.catch(function () { expect(null); update(); });
   }
 
   function showAddressBar() {
@@ -129,24 +224,36 @@
     if (document.fullscreenElement === root && typing) {
       fullscreen.ours = true;
       fullscreen.since = Date.now();
-      fullscreen.spare = IS_FIREFOX ? FIREFOX_SPARE : 0;
+      fullscreen.spare = IS_FIREFOX ? sizes.spare || FIREFOX_SPARE : 0;
+      expect(sizes[sizeKey()], FULLSCREEN_SETTLE + 150);
       // Measure again once the bars have finished sliding away
       setTimeout(update, 300);
       setTimeout(function () { measureSpare(); update(); }, FULLSCREEN_SETTLE + 100);
     } else if (fullscreen.ours && !document.fullscreenElement) {
       fullscreen.ours = false;
       fullscreen.declined = true; // the viewer left it, so wait for the next time they type
+      expect(null);
     }
     update();
   }
 
   function onTap(e) {
-    if (e.target.id === "chatline") hideAddressBar();
+    if (e.target.id !== "chatline") return;
+    if (typing) {
+      hideAddressBar();
+    } else if (e.isTrusted && inChatBox() && usable() && sizes[sizeKey()]) {
+      // The keyboard is about to open, so change to the size it left room for last time
+      scrollBefore = window.pageYOffset;
+      expect(sizes[sizeKey()], KEYBOARD_WAIT);
+      update();
+    }
   }
 
   function update() {
     var open = keyboardOpen(); // always measured, so the full height stays known
-    var on = open && inChatBox() && usable();
+    var height = visibleHeight() - (document.fullscreenElement === root ? fullscreen.spare : 0);
+    checkExpected(open, height);
+    var on = (open || !!expected) && inChatBox() && usable();
     if (!on && !typing) return;
 
     if (!on && fullscreen.ours && inChatBox()) {
@@ -163,7 +270,7 @@
       }
     }
 
-    var height = visibleHeight() - (document.fullscreenElement === root ? fullscreen.spare : 0);
+    if (expected) height = expected.height;
     var ratio = videoRatio();
     var size = on ? root.clientWidth + "x" + height + "@" + ratio : "";
     var atBottom = chatAtBottom();
@@ -180,15 +287,19 @@
     if (on !== typing) {
       typing = on;
       body.classList.toggle("v4c-typing", on);
-      if (on) {
-        hideAddressBar();
-      } else {
+      if (!on) {
+        keyboardSeen = false;
         fullscreen.declined = false;
         // Lost the chat box right after going fullscreen: the browser did it, so stop trying
-        if (fullscreen.ours && Date.now() - fullscreen.since < FULLSCREEN_SETTLE) fullscreen.failed = true;
+        if (fullscreen.ours && Date.now() - fullscreen.since < FULLSCREEN_SETTLE + 300) fullscreen.failed = true;
         showAddressBar();
       }
     }
+    if (on && open && !keyboardSeen) {
+      keyboardSeen = true;
+      hideAddressBar();
+    }
+    if (on && open && !expected) rememberSize(height);
 
     if (size === lastSize) return; // only moved, not resized
     lastSize = size;
@@ -245,6 +356,8 @@
     destroy: function () {
       clearTimeout(blurTimer);
       clearTimeout(settleTimer);
+      clearTimeout(saveTimer);
+      expect(null);
       if (viewport) viewport.content = viewportBefore;
       ["touchstart", "touchend", "touchcancel"].forEach(function (type) {
         document.removeEventListener(type, onTouch, passive);
