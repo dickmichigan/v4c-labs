@@ -365,8 +365,11 @@ $("#chatline").attr("enterkeyhint", "send");
     .on("click", function () { $(chat).trigger($.Event("keydown", { which: 13, keyCode: 13 })); })
     .insertAfter(chat);
 
-  // CyTube hides the chat box until you have a name, and cinema mode moves it out of the chat
+  // CyTube hides the chat box until you have a name. Cinema mode moves it out of the chat, and
+  // afterwards puts it back beside the form it came from, instead of in it.
+  var form = chat.closest("form");
   function match() {
+    if (form && chat.parentNode.id === "chatwrap") form.prepend(chat);
     button.prop("hidden", chat.style.display === "none");
     if (chat.nextElementSibling !== button[0]) button.insertAfter(chat);
   }
