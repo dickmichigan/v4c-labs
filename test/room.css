@@ -1447,9 +1447,15 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
     right: 0;
     width: 32px;
     height: 100%;
+    color: #ddd;
     font-size: 20px;
     line-height: 1;
+    text-shadow: none;
+    opacity: 0.8;
   }
+  /* The v4c script's button that deletes the conversation, only shown in an open window */
+  #pmbar > .pm-panel > .panel-heading > .close + .close { display: none; right: 40px; }
+  #pmbar > .pm-panel > .panel-heading > .close + .close > .glyphicon { margin: 0 !important; }
 
   /* Open */
   #pmbar > .pm-panel-placeholder { display: none; }
@@ -1460,7 +1466,13 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
     order: -1;
     max-width: none;
   }
-  #pmbar > .pm-panel:has(+ .pm-panel-placeholder) > .panel-heading { height: 36px; font-size: 14px; line-height: 34px; }
+  #pmbar > .pm-panel:has(+ .pm-panel-placeholder) > .panel-heading {
+    height: 36px;
+    padding-right: 76px;
+    font-size: 14px;
+    line-height: 34px;
+  }
+  #pmbar > .pm-panel:has(+ .pm-panel-placeholder) > .panel-heading > .close + .close { display: block; }
   #pmbar .pm-buffer { height: min(200px, 30vh); }
   #pmbar .pm-input { font-size: 16px; } /* iPhones zoom the page in on smaller text */
 
