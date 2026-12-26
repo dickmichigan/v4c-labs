@@ -1,0 +1,128 @@
+/*
+ * Keeps the video and chat onscreen while typing on a phone or tablet.
+ *
+ * While the on-screen keyboard is open for the chat box, the body gets the
+ * class "v4c-typing". The TYPING ON MOBILE section of room.css then shows only
+ * the title, video, messages and chat box, sized to the space above the keyboard.
+ *
+ * Browsers don't report the keyboard itself, so this compares the visible height
+ * with the tallest it has been at the same width.
+ *
+ * To remove it, delete the line in room.js that loads this file.
+ */
+(function () {
+  if (window.V4CTyping) window.V4CTyping.destroy();
+
+  var view = window.visualViewport;
+  if (!view) return;
+
+  var STACKED = "(max-width: 991px)"; // CyTube stacks the columns at this width
+  var TOUCH = "(any-pointer: coarse)";
+  var MIN_KEYBOARD = 150; // taller than a browser's address bar, shorter than a keyboard
+  var body = document.body;
+  var root = document.documentElement;
+  var tallest = {}; // tallest visible height seen at each page width
+  var typing = false;
+  var scrollBefore = 0;
+  var blurTimer = 0;
+  var lastSize = "";
+
+  function visibleHeight() { return Math.round(view.height * view.scale); }
+
+  function inChatBox() {
+    var el = document.activeElement;
+    return !!el && el.id === "chatline";
+  }
+
+  function keyboardOpen() {
+    var width = root.clientWidth;
+    var height = visibleHeight();
+    var known = tallest[width];
+    // Turned sideways while typing: this width hasn't been seen without the keyboard
+    if (!known && inChatBox()) {
+      var sides = [screen.width, screen.height].sort(function (a, b) { return a - b; });
+      known = (width > sides[0] ? sides[0] : sides[1]) * 0.85;
+    }
+    tallest[width] = Math.max(known || 0, root.clientHeight, height);
+    return tallest[width] - height > MIN_KEYBOARD;
+  }
+
+  function usable() {
+    return window.matchMedia(STACKED).matches && window.matchMedia(TOUCH).matches &&
+      !/(^|\s)(fw|chatOnly)(\s|$)/.test(body.className) &&
+      !!document.querySelector("#mainpage #chatwrap");
+  }
+
+  function chatAtBottom() {
+    var chat = document.getElementById("messagebuffer");
+    return !chat || chat.scrollHeight - chat.scrollTop - chat.clientHeight < 30;
+  }
+
+  function update() {
+    var open = keyboardOpen(); // always measured, so the full height stays known
+    var on = open && inChatBox() && usable();
+    if (!on && !typing) return;
+
+    var height = visibleHeight();
+    var size = on ? root.clientWidth + "x" + height : "";
+    var atBottom = chatAtBottom();
+
+    if (on) {
+      root.style.setProperty("--v4c-typing-top", Math.round(view.offsetTop) + "px");
+      root.style.setProperty("--v4c-typing-height", height + "px");
+      // Too short to stack, such as a phone on its side: put the chat beside the video
+      body.classList.toggle("v4c-typing-side", height < 300 && root.clientWidth > height * 1.5);
+    } else {
+      body.classList.remove("v4c-typing-side");
+    }
+    if (on !== typing) {
+      typing = on;
+      body.classList.toggle("v4c-typing", on);
+      if (!on) window.scrollTo(0, scrollBefore);
+    }
+
+    if (size === lastSize) return; // only moved, not resized
+    lastSize = size;
+    if (typeof window.handleVideoResize === "function") window.handleVideoResize();
+    var chat = document.getElementById("messagebuffer");
+    if (chat && atBottom) chat.scrollTop = chat.scrollHeight;
+  }
+
+  function onFocus(e) {
+    if (e.target.id !== "chatline") return;
+    clearTimeout(blurTimer);
+    if (!typing) scrollBefore = window.pageYOffset;
+    update();
+  }
+
+  // Waits a moment, because some buttons take the focus and give it straight back
+  function onBlur(e) {
+    if (e.target.id !== "chatline") return;
+    clearTimeout(blurTimer);
+    blurTimer = setTimeout(update, 100);
+  }
+
+  document.addEventListener("focusin", onFocus);
+  document.addEventListener("focusout", onBlur);
+  view.addEventListener("resize", update);
+  view.addEventListener("scroll", update);
+  window.addEventListener("resize", update);
+
+  window.V4CTyping = {
+    destroy: function () {
+      clearTimeout(blurTimer);
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("focusout", onBlur);
+      view.removeEventListener("resize", update);
+      view.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      body.classList.remove("v4c-typing", "v4c-typing-side");
+      root.style.removeProperty("--v4c-typing-top");
+      root.style.removeProperty("--v4c-typing-height");
+      delete window.V4CTyping;
+      if (typing && typeof window.handleVideoResize === "function") window.handleVideoResize();
+    }
+  };
+
+  update();
+})();

@@ -545,6 +545,120 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   body:not(.fw) #main > #videowrap { order: -1; }
 }
 
+/* === ONE-LINE TITLE ON MOBILE === */
+/* Long video titles fade out at the end instead of wrapping, and the "via username"
+   credit is smaller. Delete this section to undo it. */
+@media (max-width: 991px) {
+  body:not(.fw) #videowrap-header { display: flex; align-items: center; }
+  body:not(.fw) #videowrap-header::before,
+  body:not(.fw) #videowrap-header::after { content: none; }
+  body:not(.fw) #currenttitle {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+  }
+  body:not(.fw) #currentblame {
+    flex: 0 1 auto;
+    max-width: 40%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    opacity: 0.75;
+  }
+}
+
+/* === NO VIDEO SIZE BUTTONS === */
+/* Hides the + and - above the video, now that the gaps can be dragged instead.
+   Delete this section to undo it. */
+#resize-video-smaller, #resize-video-larger { display: none !important; }
+
+/* === TYPING ON MOBILE === */
+/* mobile.js adds v4c-typing to the body while the keyboard is open for the chat box.
+   Only the title, video, messages and chat box stay, sized to fit above the keyboard.
+   Delete this section, and the line in room.js that loads mobile.js, to undo it. */
+@media (any-pointer: coarse) and (max-width: 991px) {
+  #chatline, #guestname { font-size: 16px; } /* iPhones zoom the page in on smaller text */
+}
+body.v4c-typing { overflow: hidden; }
+body.v4c-typing nav.navbar,
+body.v4c-typing #lights,
+body.v4c-typing #footer,
+body.v4c-typing #pmbar,
+body.v4c-typing #mainpage > [class^="container"] > *,
+body.v4c-typing #mainpage > [class^="container"] > .row > *,
+body.v4c-typing #chatheader,
+body.v4c-typing #userlist { display: none !important; }
+
+body.v4c-typing #mainpage > [class^="container"] {
+  position: fixed;
+  top: var(--v4c-typing-top);
+  left: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: var(--v4c-typing-height);
+  margin: 0;
+  padding: 0;
+}
+body.v4c-typing #mainpage > [class^="container"]::before,
+body.v4c-typing #mainpage > [class^="container"]::after,
+body.v4c-typing #mainpage > [class^="container"] > .row::before,
+body.v4c-typing #mainpage > [class^="container"] > .row::after { content: none; }
+
+/* The rows step aside, so the video and chat share the space in every layout */
+body.v4c-typing #mainpage > [class^="container"] > .row:has(> #videowrap),
+body.v4c-typing #mainpage > [class^="container"] > .row:has(> #chatwrap) {
+  display: contents !important;
+}
+body.v4c-typing #mainpage > [class^="container"] > .row > #videowrap {
+  display: block !important;
+  order: -1;
+  flex: none;
+  float: none;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0;
+}
+body.v4c-typing #videowrap .embed-responsive:not(:fullscreen) {
+  height: min(56.25vw, var(--v4c-typing-height) * 0.5);
+  padding-bottom: 0;
+}
+body.v4c-typing #mainpage > [class^="container"] > .row > #chatwrap {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1 1 0;
+  float: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0;
+}
+body.v4c-typing #messagebuffer {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto !important; /* CyTube sets a height to match the video */
+  max-height: none !important;
+}
+body.v4c-typing #chatwrap > form { flex: none; margin: 0; }
+body.v4c-typing #newmessages-indicator { padding: 0; }
+body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the keyboard */
+
+/* A phone on its side: chat beside the video */
+body.v4c-typing-side #mainpage > [class^="container"] { flex-direction: row; }
+body.v4c-typing-side #mainpage > [class^="container"] > .row > #videowrap { width: 50%; }
+body.v4c-typing-side #mainpage > [class^="container"] > .row > #chatwrap { width: 50%; }
+body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
+  height: min(28.125vw, var(--v4c-typing-height) - 28px);
+}
+
 /* Gregore message colors: [gregreen] / [gregred] */
 .gregreen { color: #28c840; }
 .gregred  { color: #ff5a4a; }

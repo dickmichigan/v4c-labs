@@ -62,6 +62,10 @@ if (!window.v4cStylesheet) { // ONLY LOAD ONCE
 if (!window.v4cScript) { // ONLY LOAD ONCE
   console.log('Loading script...');
 
+  // The + and - video size buttons are hidden, so forget any width saved with them.
+  // Otherwise the v4c script would keep applying it.
+  try { localStorage.setItem(CHANNEL.name + '_vidWidthSetting', '0'); } catch (e) {}
+
   // $.getScript never reuses a downloaded copy. This reuses one for up to an hour,
   // and fetches the second file while the first is still loading.
   (function () {
@@ -230,6 +234,10 @@ if (!window["cmg"]) {
 /* === DRAG-TO-RESIZE LAYOUT === */
 /* Lives in its own file. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/resize.js');
+
+/* === TYPING ON MOBILE === */
+/* Keeps the video and chat above the keyboard. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/mobile.js');
 
 
 /* === MEMORY CLEANUP === */
