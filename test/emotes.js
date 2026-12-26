@@ -1,0 +1,166 @@
+/*
+ * Opens the emotes in a box under the button rows on phones.
+ *
+ * The Emotes button opens and closes it, and the playlist moves down to make room. It shows 16
+ * emotes at a time, newest first, with a search box and arrows for the other pages. Tapping an
+ * emote does the same as in CyTube's own emote window, which wider screens, the HD layout and
+ * cinema mode still use.
+ *
+ * CyTube doesn't save when an emote was added, but it puts new ones at the end of its list, so
+ * newest first is that list backwards. Changing an emote's name or picture keeps its place.
+ * Importing a list replaces the order with the imported one.
+ *
+ * The looks are in the EMOTES ON MOBILE section of room.css. To remove this, delete that
+ * section and the line in room.js that loads this file.
+ */
+(function () {
+  if (window.V4CEmotes) window.V4CEmotes.destroy();
+
+  var PER_PAGE = 16; // 4 rows of 4, which room.css lays out
+  var CHANGES = ["emoteList", "updateEmote", "renameEmote", "removeEmote"];
+  var phone = window.matchMedia("(max-width: 767px)");
+  var button = document.getElementById("emotelistbtn");
+  var controls = document.getElementById("controlsrow");
+  if (!button || !controls) return;
+
+  var page = 0;
+  var shown = ""; // the emotes on the page now, so that the same ones aren't loaded again
+
+  var box = document.createElement("div");
+  box.id = "v4c-emotes";
+  box.hidden = true;
+
+  var bar = document.createElement("div");
+  bar.id = "v4c-emotes-bar";
+  var search = document.createElement("input");
+  search.type = "text";
+  search.className = "form-control";
+  search.placeholder = "Search emotes";
+  search.setAttribute("aria-label", "Search emotes");
+  search.autocomplete = "off";
+  search.setAttribute("autocapitalize", "none");
+  search.spellcheck = false;
+  search.enterKeyHint = "search";
+  bar.append(search);
+  var previous = makeArrow("left", "Previous emotes", -1);
+  var next = makeArrow("right", "Next emotes", 1);
+
+  var grid = document.createElement("div");
+  grid.id = "v4c-emotes-grid";
+  box.append(bar, grid);
+
+  function makeArrow(side, label, step) {
+    var arrow = document.createElement("button");
+    arrow.type = "button";
+    arrow.className = "btn btn-default";
+    arrow.setAttribute("aria-label", label);
+    arrow.innerHTML = '<span class="glyphicon glyphicon-chevron-' + side + '"></span>';
+    arrow.addEventListener("click", function () {
+      page += step;
+      show();
+    });
+    bar.append(arrow);
+    return arrow;
+  }
+
+  /* --- The emotes --- */
+
+  function matching() {
+    var text = search.value.trim().toLowerCase();
+    return (CHANNEL.emotes || []).filter(function (emote) {
+      return emote.name.toLowerCase().indexOf(text) >= 0;
+    }).reverse();
+  }
+
+  function show() {
+    if (box.hidden) return;
+    var emotes = matching();
+    var last = Math.max(0, Math.ceil(emotes.length / PER_PAGE) - 1);
+    page = Math.max(0, Math.min(page, last));
+    previous.disabled = page === 0;
+    next.disabled = page === last;
+
+    var here = emotes.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
+    var key = JSON.stringify(here.map(function (emote) { return [emote.name, emote.image]; }));
+    if (key === shown) return;
+    shown = key;
+    // New pictures each time, or the old ones would stay until the next ones have loaded
+    grid.replaceChildren.apply(grid, here.map(makeEmote));
+    if (!here.length) {
+      var none = document.createElement("p");
+      none.textContent = "No emotes found";
+      grid.append(none);
+    }
+  }
+
+  function makeEmote(emote) {
+    var cell = document.createElement("button");
+    cell.type = "button";
+    cell.title = emote.name;
+    var img = document.createElement("img");
+    img.alt = emote.name;
+    img.src = emote.image;
+    cell.append(img);
+    cell.addEventListener("click", function () { onEmoteClicked(emote); }); // CyTube's own
+    return cell;
+  }
+
+  /* --- Opening and closing --- */
+
+  function usable() {
+    return phone.matches && !/(^|\s)(fw|hd|chatOnly)(\s|$)/.test(document.body.className);
+  }
+
+  function setOpen(open) {
+    box.hidden = !open;
+    controls.classList.toggle("v4c-emotes-open", open);
+    button.classList.toggle("active", open);
+    button.setAttribute("aria-expanded", open);
+    if (!open) return;
+    page = 0;
+    search.value = "";
+    show();
+    // Only moves the page if part of the box is below the screen
+    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  // Runs before CyTube's own click handler, and keeps its window from opening
+  function onClick(e) {
+    if (!button.contains(e.target) || !usable()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setOpen(box.hidden);
+  }
+
+  function onSearch() {
+    page = 0;
+    show();
+  }
+
+  function onKey(e) {
+    if (e.key === "Enter") search.blur(); // closes the keyboard to show the results
+  }
+
+  function onWidth() {
+    if (!phone.matches && !box.hidden) setOpen(false);
+  }
+
+  search.addEventListener("input", onSearch);
+  search.addEventListener("keydown", onKey);
+  document.addEventListener("click", onClick, true);
+  phone.addEventListener("change", onWidth);
+  CHANGES.forEach(function (name) { socket.on(name, show); });
+  controls.append(box);
+
+  window.V4CEmotes = {
+    destroy: function () {
+      setOpen(false);
+      document.removeEventListener("click", onClick, true);
+      phone.removeEventListener("change", onWidth);
+      CHANGES.forEach(function (name) { socket.removeListener(name, show); });
+      button.removeAttribute("aria-expanded");
+      box.remove();
+      delete window.V4CEmotes;
+    }
+  };
+})();

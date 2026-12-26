@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-26-emote-box` | Emotes open in a box under the buttons on phones (`emotes.js`), flat playlist items and taking back a skip vote (`skip.js`), plus everything before it |
 | `2026-12-26-before-sharing` | The add video box on phones (`add.js`) and everything before it, just before videos could be shared from phones |
 | `2026-12-26-stay-connected` | Phones stay connected and muted for 3 minutes in the background (`background.js`), plus the mobile add video box and the `?labs` switch, plus everything before it |
 | `2026-12-26-fast-chat` | Less repeated work on new messages, user boxes and playlist changes, plus everything before it |
@@ -21,7 +22,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js` and `skip.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js` and `emotes.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
