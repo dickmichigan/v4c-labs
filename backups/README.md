@@ -6,6 +6,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | Folder | What it is |
 | --- | --- |
 | `2026-12-26-before-sharing` | The add video box on phones (`add.js`) and everything before it, just before videos could be shared from phones |
+| `2026-12-26-stay-connected` | Phones stay connected and muted for 3 minutes in the background (`background.js`), plus the mobile add video box and the `?labs` switch, plus everything before it |
 | `2026-12-26-fast-chat` | Less repeated work on new messages, user boxes and playlist changes, plus everything before it |
 | `2026-12-26-cinema-mode` | Cinema mode without the top bar, with a draggable chat edge and a ticket button in the chat box, plus everything before it |
 | `2026-12-26-user-box` | One box for a user's picture, bio and options, on hover and click on desktop and over the chat on phones (`users.js`), plus everything before it |
