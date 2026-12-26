@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-26-memory-fixes` | Drag-to-resize version plus the chat and YouTube memory fixes and faster script loading |
 | `2026-12-26-drag-resize` | Main room's code plus the drag-to-resize layout (`resize.js`) |
 | `2026-12-26-v4c-parity` | Exact copy of the main room's CSS and JavaScript |
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
