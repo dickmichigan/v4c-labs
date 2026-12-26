@@ -343,6 +343,37 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
 /* Keeps the add video box open under the chat box on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/add.js');
 
+/* === YOUTUBE LINKS FROM PHONES === */
+/* CyTube only knows youtube.com and youtu.be, and refuses m.youtube.com, music.youtube.com and
+   live links. This turns them into ones that it knows, whichever way a video is added.
+   share.js uses it too. Delete this section to undo it. */
+
+(function () {
+  if (window.RoomYoutubeLink) return;
+
+  // Returns any other link as it is
+  window.RoomYoutubeLink = function (link) {
+    if (typeof link !== "string") return link;
+    var url;
+    try {
+      // The start can be missing, such as in m.youtube.com/watch?v=...
+      url = new URL(link.trim().replace(/^(?=([a-z]+\.)?(youtube\.com|youtu\.be)\/)/i, "https://"));
+    } catch (e) {
+      return link;
+    }
+    if (url.hostname === "youtu.be") return url.href;
+    if (!/^((www|m|music)\.)?youtube\.com$/.test(url.hostname)) return link;
+    var path = /^\/(?:live|shorts)\/([\w-]+)/.exec(url.pathname);
+    var id = path ? path[1] : url.pathname === "/watch" && url.searchParams.get("v");
+    if (id) return "https://youtu.be/" + id;
+    url.hostname = "www.youtube.com";
+    return url.href;
+  };
+
+  var parse = window.parseMediaLink;
+  window.parseMediaLink = function (link) { return parse(RoomYoutubeLink(link)); };
+})();
+
 /* === SHARED VIDEOS === */
 /* Puts a link shared from a phone in the add video box. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/share.js');
