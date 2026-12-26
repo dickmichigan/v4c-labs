@@ -345,6 +345,40 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
    which CyTube uses to complete names, so nothing is sent. Delete this section to undo it. */
 $("#chatline").attr("enterkeyhint", "send");
 
+/* === SEND BUTTON ON MOBILE === */
+/* A square button with an arrow at the right end of the chat box, which does the same as Enter.
+   room.css shows it only on phones and tablets. Delete this section, and the SEND BUTTON ON
+   MOBILE section of room.css, to undo it. */
+
+(function () {
+  var chat = document.getElementById("chatline");
+  if (!chat || document.getElementById("v4c-send")) return;
+
+  var button = $('<button type="button" id="v4c-send" title="Send" aria-label="Send">' +
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">' +
+    '<path d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg></button>');
+
+  button
+    // Keeps the keyboard as it is, open or closed
+    .on("mousedown", function (e) { e.preventDefault(); })
+    // The key that CyTube and the v4c script listen for, so their commands and limits still work
+    .on("click", function () { $(chat).trigger($.Event("keydown", { which: 13, keyCode: 13 })); })
+    .insertAfter(chat);
+
+  // CyTube hides the chat box until you have a name. Cinema mode moves it out of the chat, and
+  // afterwards puts it back beside the form it came from, instead of in it.
+  var form = chat.closest("form");
+  function match() {
+    if (form && chat.parentNode.id === "chatwrap") form.prepend(chat);
+    button.prop("hidden", chat.style.display === "none");
+    if (chat.nextElementSibling !== button[0]) button.insertAfter(chat);
+  }
+  var changes = new MutationObserver(match);
+  changes.observe(chat, { attributes: true, attributeFilter: ["style"] });
+  changes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  match();
+})();
+
 /* === ADD VIDEO ON MOBILE === */
 /* Keeps the add video box open under the chat box on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/add.js');
