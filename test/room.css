@@ -840,7 +840,8 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 }
 
 /* === YOUR SKIP VOTE === */
-/* Skip Vid is green while your vote is in, and another click takes it back (skip.js). Delete
+/* Skip Vid is green while your vote is in, and another click takes it back (skip.js). It is dim
+   for people who can't vote. Delete
    this section, and the line in room.js that loads skip.js, to undo it. */
 html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script's own hover styles */
   background: #2f7d3a none !important;
@@ -848,6 +849,8 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   animation: none;
 }
 @media (hover: hover) { html #voteskip#voteskip.v4c-voted:hover { background-color: #38924a !important; } } /* or it sticks after a tap */
+
+#voteskip.v4c-cannot-vote { opacity: 0.5; } /* pressing it says why */
 
 /* === PLAYLIST BOXES === */
 /* Playlist numbers centered in a dark grey column, in line with the left of the video,
