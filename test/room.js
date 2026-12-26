@@ -403,9 +403,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 })();
 
 
-/* === USER LIST ON MOBILE === */
-/* The narrow user list on phones, and the box that opens from a name. Delete this line and
-   the USER LIST ON MOBILE section of room.css to turn it off. */
+/* === USER BOX AND MOBILE USER LIST === */
+/* The box that opens from a name, and the narrow user list on phones. Delete this line, and
+   the USER BOX and USER LIST ON MOBILE sections of room.css, to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/users.js');
 
 
