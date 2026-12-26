@@ -615,14 +615,29 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   }
 
   /* The negative margin keeps the messages where they are */
-  .v4c-users-open #chatwrap #userlist { width: 104px; margin-right: -54px; }
-  .v4c-users-open.synchtube #chatwrap #userlist { margin-right: 0; margin-left: -54px; }
+  .v4c-users-open #chatwrap #userlist {
+    width: 112px;
+    margin-right: -62px;
+    overscroll-behavior: contain; /* the page doesn't move at the end of the list */
+    touch-action: pan-y;
+  }
+  .v4c-users-open.synchtube #chatwrap #userlist { margin-right: 0; margin-left: -62px; }
   html body.v4c-users-open #main #chatwrap #userlist { background: #111316 !important; }
   /* Puts the messages behind the list. Positioning the list instead would cut off the
      menu that opens from a name. */
   .v4c-users-open #chatwrap { isolation: isolate; }
   .v4c-users-open #messagebuffer { position: relative; z-index: -1; }
-  .synchtube #userlist .userlist_item .user-dropdown { right: 120px; }
+  .synchtube #userlist .userlist_item .user-dropdown { right: 128px; }
+
+  /* Boxes around the names, big enough to tap */
+  .v4c-users-open #userlist .userlist_item {
+    align-items: center;
+    margin: 1px;
+    padding: 8px 6px;
+    border: 1px solid rgba(160, 160, 160, 0.3);
+  }
+  .v4c-users-open #userlist .userlist_item > span { font-size: 13px; line-height: 18px; }
+  .v4c-users-open #userlist .userlist_item > span:first-child:not(:empty) { margin-right: 4px; }
 }
 
 /* === NO VIDEO SIZE BUTTONS === */
