@@ -562,7 +562,7 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
     mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
   }
   body:not(.fw) #currentblame {
-    flex: 0 1 auto;
+    flex: none;
     max-width: 40%;
     overflow: hidden;
     white-space: nowrap;
