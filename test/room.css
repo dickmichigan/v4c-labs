@@ -1084,8 +1084,8 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 }
 
 /* === EMOTES ON MOBILE === */
-/* On phones, the Emotes button opens this box from emotes.js under the three rows, as part of
-   the same block. The arrows are as wide as Self Clear above them. Every row has a set height,
+/* On phones, the Emotes button opens this box from emotes.js under the three rows, with the
+   same gap as between the other boxes. The arrows are as wide as Self Clear above them. Every row has a set height,
    so the box stays the same size on every page. Delete this section, and the line in room.js
    that loads emotes.js, to undo it. */
 #v4c-emotes { display: none; }
@@ -1093,12 +1093,11 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #v4c-emotes:not([hidden]) {
     display: block;
     order: 2;
-    margin-bottom: 15px; /* the space that is under the three rows while this is closed */
+    margin: 1px 0 15px; /* 16px above it, with the 15px under the rows, and the usual space below */
     padding-right: 15px; /* the column's own space */
     scroll-margin-bottom: 8px;
   }
   body.classicv4c #controlsrow > #v4c-emotes#v4c-emotes { padding-right: 0; }
-  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow.v4c-emotes-open > #leftcontrols { margin-bottom: -1px; }
 
   #v4c-emotes > #v4c-emotes-bar { display: flex; height: 40px; margin: 0; } /* the v4c styles leave a gap under it */
   #v4c-emotes-bar > .form-control {

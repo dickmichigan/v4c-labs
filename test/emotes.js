@@ -4,8 +4,9 @@
  * The Emotes button opens and closes it, and the playlist moves down to make room. It shows 16
  * emotes at a time, oldest to newest, with a search box and arrows for the other pages. It opens
  * on the last page, where the newest are, and a search starts on its last page too. Tapping an
- * emote does the same as in CyTube's own emote window, which wider screens, the HD layout and
- * cinema mode still use.
+ * emote types it in the chat box without opening the keyboard, with spaces around it, so several
+ * can be tapped in a row. Wider screens, the HD layout and cinema mode still use CyTube's own
+ * emote window.
  *
  * CyTube doesn't save when an emote was added, but it puts new ones at the end of its list, so
  * this keeps the list's own order. Changing an emote's name or picture keeps its place.
@@ -103,8 +104,19 @@
     img.alt = emote.name;
     img.src = emote.image;
     cell.append(img);
-    cell.addEventListener("click", function () { onEmoteClicked(emote); }); // CyTube's own
+    cell.addEventListener("click", function () { type(emote.name); });
     return cell;
+  }
+
+  // CyTube's own version also moves to the chat box, which opens the keyboard
+  function type(name) {
+    var chat = document.getElementById("chatline");
+    var text = chat.value;
+    if (text && !/\s$/.test(text)) text += " ";
+    text += name;
+    if (chat.maxLength > 0 && text.length > chat.maxLength) return; // it would be cut off
+    chat.value = text + " "; // so that words typed after it don't join on to it
+    chat.scrollLeft = chat.scrollWidth; // shows the end of a long message
   }
 
   /* --- Opening and closing --- */
@@ -115,7 +127,6 @@
 
   function setOpen(open) {
     box.hidden = !open;
-    controls.classList.toggle("v4c-emotes-open", open);
     button.classList.toggle("active", open);
     button.setAttribute("aria-expanded", open);
     if (!open) return;
