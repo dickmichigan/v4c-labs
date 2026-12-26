@@ -778,12 +778,19 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 }
 
 /* === VIDEO CONTROLS ON MOBILE === */
-/* On phones, the first row under the chat has three boxes: the volume on the left, the eye
-   that covers the video and the reload button in the middle, and a larger Skip Vid on the
-   right. The row below it is spread evenly and goes Emotes, Poll, Throttle, Self Clear, and the Cinema button only
-   shows in cinema mode, as a way out. The hidden buttons still work for scripts that press
-   them. Delete this section to undo it. */
+/* On phones, the rows under the chat go: Emotes, Poll, Throttle, Self Clear, then the volume,
+   the eye that covers the video, reload and a larger Skip Vid, then the add video box. They
+   share four columns, so that their edges line up. The last one is as wide as Skip Vid, and
+   holds Self Clear, Skip Vid, and Paste with Add. The other three are equal: the volume takes
+   two, and the eye and reload are under Throttle.
+   The Cinema button only shows in cinema mode, as a way out. The hidden buttons still work for
+   scripts that press them. Delete this section to undo it. */
 @media (max-width: 767px) {
+  #controlsrow {
+    --v4c-last: 112px;
+    --v4c-column: (100% - var(--v4c-last)) / 3; /* for use inside calc() */
+  }
+
   body:not(.hd) #mainpage #plcontrol,
   #videocontrols > #fullscreenbtn,
   #videocontrols > #getplaylist,
@@ -796,33 +803,39 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
     height: 40px; /* the Skip box, which the other buttons follow */
   }
   body:not(.hd) #mainpage #videocontrols > .btn {
-    flex: 0 1 42px;
+    flex: 0 0 calc(var(--v4c-column) * 2 / 3); /* the three volume buttons */
     min-width: 0;
     height: 100%;
     margin: 0;
     padding: 0;
     font-size: 15px;
   }
-  body:not(.hd) #mainpage #videocontrols > #volumeButtonIndicator { flex-basis: 48px; font-size: 14px; }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonIndicator { font-size: 14px; }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 1px solid #4b4f55; }
-  body:not(.hd) #mainpage #videocontrols > #curtaintoggle { order: 1; margin-left: auto; }
-  body:not(.hd) #mainpage #videocontrols > #mediarefresh { order: 2; margin-right: auto; }
+  body:not(.hd) #mainpage #videocontrols > #curtaintoggle { order: 1; flex: 1 1 0; }
+  body:not(.hd) #mainpage #videocontrols > #mediarefresh { order: 2; flex: 1 1 0; }
   body:not(.hd) #mainpage #videocontrols > #voteskip {
     order: 3;
-    flex: none;
-    padding: 0 14px;
+    flex: 0 0 var(--v4c-last);
     border-left: 1px solid #4b4f55;
-    font-size: 17px;
-    white-space: nowrap;
+    padding: 0 8px;
+    font-size: 11px; /* the votes, which go under the label when there are any */
+    line-height: 1.2;
+    white-space: normal;
   }
+  #videocontrols > #voteskip::before,
+  #videocontrols > #voteskip > .glyphicon { font-size: 17px; }
 
+  /* Neighboring rows share one line */
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { margin-top: -1px; }
   body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #rightcontrols { margin-bottom: -1px; }
-  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { order: 1; margin-bottom: 15px; }
   body:not(.hd) #mainpage #leftcontrols { display: flex; flex-wrap: wrap; }
-  body:not(.hd) #mainpage #leftcontrols > .btn { flex: 1 1 auto; margin: 0; }
+  body:not(.hd) #mainpage #leftcontrols > .btn { flex: 1 1 0; margin: 0; padding-right: 0; padding-left: 0; }
+  body:not(.hd) #mainpage #leftcontrols > .btn:not(#emotelistbtn) { border-left: 1px solid #4b4f55; }
+  body:not(.hd) #mainpage #leftcontrols > #checkitout { order: -1; flex: 0 0 calc(var(--v4c-column)); } /* Throttle */
+  body:not(.hd) #mainpage #leftcontrols > #selfClearbtn { flex: 0 0 var(--v4c-last); }
   #leftcontrols > #emotelistbtn { order: -3; }
   #leftcontrols > #newpollbtn { order: -2; }
-  #leftcontrols > #checkitout { order: -1; } /* Throttle */
   body:not(.fw) #leftcontrols > #fw-leftcontrols-toggle { display: none !important; } /* Cinema */
 }
 
@@ -958,13 +971,13 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 }
 
 /* === ADD VIDEO ON MOBILE === */
-/* On phones, add.js keeps the "add video" box under the chat box, with a Paste and an Add
+/* On phones, add.js keeps the "add video" box under the buttons, with a Paste and an Add
    button. Holding Add opens a row above it with Add Next and Add to 5. The + button that
    opened the box is hidden, and so is the box for people who can't add videos. Delete this section, and the line in room.js that loads add.js, to undo it. */
 @media (max-width: 767px) {
   .v4c-add-open #showmediaurl { display: none !important; }
 
-  #controlsrow > #v4c-add { order: -2; padding-right: 15px; } /* the column's own space */
+  #controlsrow > #v4c-add { order: 1; margin-bottom: 15px; padding-right: 15px; } /* the column's own space */
   .classicv4c #controlsrow > #v4c-add { padding-right: 0; }
   #v4c-add > #addfromurl {
     display: block !important; /* whichever panel is open under the video */
@@ -993,8 +1006,9 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
   #v4c-add #addfromurl-title { padding: 6px 0; }
   #v4c-add #addfromurl-title-val { font-size: 16px; }
   #v4c-add #queueprogress { margin: 6px 0; }
-  #v4c-add-buttons { display: flex; flex: none; width: auto; font-size: 14px; }
+  #v4c-add-buttons { display: flex; flex: none; width: var(--v4c-last); font-size: 14px; }
   #v4c-add-buttons .btn { margin: 0 0 0 -1px; }
+  #v4c-add-buttons #v4c-add-video { flex: 1; min-width: 0; padding: 0; }
   #v4c-add-video {
     touch-action: manipulation;
     user-select: none;
@@ -1026,6 +1040,8 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
   #v4c-add-extras .btn { flex: 1 1 0; min-width: 0; margin: 0; }
   #v4c-add-extras .btn[hidden] { display: none; }
   #v4c-add-extras .btn:not([hidden]) + .btn { margin-left: -1px; }
+  /* Its left edge is in line with the one after the volume */
+  #v4c-add-extras .btn:not([hidden]) + #v4c-add-five { flex: 0 0 calc((100% - 2px - var(--v4c-last)) / 3 + var(--v4c-last) + 2px); }
   #v4c-add-buttons .btn, #v4c-add-extras .btn {
     height: 36px;
     padding: 0 16px;
