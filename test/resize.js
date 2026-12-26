@@ -8,11 +8,13 @@
  * - Drag the edge between the user list and the messages to change how wide the
  *   list is. Long names fade out. Dragged all the way in, each name becomes a dot
  *   in that name's color.
+ * - In cinema mode, drag the edge between the chat and the video to change how wide
+ *   the chat is. This is saved separately from the normal layout. The user list's
+ *   edge works there too.
  * - Double-click a line or corner to put it back to normal.
  *
  * Each viewer's layout is saved in their own browser. It is off on narrow
- * windows, where CyTube stacks the columns, and in the HD, chat-only and
- * fullscreen-chat layouts.
+ * windows, where CyTube stacks the columns, and in the HD and chat-only layouts.
  *
  * To remove it, delete the line in room.js that loads this file.
  */
@@ -32,6 +34,7 @@
   var USERS_SNAP = 44; // narrower than this, the names turn into dots
   var USERS_DOTS = 20;
   var MIN_MESSAGES_PX = 140;
+  var CINEMA_WIDTH = 500; // the v4c script's normal chat width in cinema mode
 
   var CSS = `
     body.v4c-rz-x #chatwrap, body.v4c-rz-x #leftcontrols, body.v4c-rz-x #leftpane {
@@ -91,6 +94,7 @@
     body.v4c-rz-dots:not(.synchtube) #userlist .user-dropdown { margin: 0 0 0 20px; }
 
     #v4c-rz { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 20; }
+    body.fw #v4c-rz { z-index: 1000; } /* in front of the cinema mode chat */
     #v4c-rz[hidden] { display: none; }
     #v4c-rz div[hidden] { display: none; }
     #v4c-rz div { position: absolute; touch-action: none; user-select: none; }
@@ -115,7 +119,7 @@
   var state = load();
   var drag = null;
   var frame = 0;
-  var active = false;
+  var active = ""; // "page" for the normal layout, "cinema" for cinema mode, "" when off
 
   function $id(id) { return document.getElementById(id); }
   function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
@@ -131,7 +135,8 @@
 
   /* state.video: the video column's share of the width (null = CyTube's own width)
      state.height: video height as a share of the window height (null = 16:9)
-     state.users: the user list's width in pixels (null = CyTube's own width) */
+     state.users: the user list's width in pixels (null = CyTube's own width)
+     state.cinema: the chat's width in cinema mode in pixels (null = the v4c script's own width) */
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -139,23 +144,28 @@
     return {
       video: s.video > 0 && s.video < 1 ? s.video : null,
       height: s.height > 0 && s.height < 5 ? s.height : null,
-      users: s.users >= USERS_DOTS && s.users <= USERS_MAX ? s.users : null
+      users: s.users >= USERS_DOTS && s.users <= USERS_MAX ? s.users : null,
+      cinema: s.cinema >= MIN_CHAT_PX && s.cinema < 10000 ? s.cinema : null
     };
   }
 
   function save() {
     try {
-      if (state.video || state.height || state.users) localStorage.setItem(KEY, JSON.stringify(state));
+      if (state.video || state.height || state.users || state.cinema) localStorage.setItem(KEY, JSON.stringify(state));
       else localStorage.removeItem(KEY);
     } catch (e) {}
   }
 
+  /* Which layout can be dragged now. See `active`. */
   function usable() {
-    return window.matchMedia(DESKTOP).matches &&
-      !/(^|\s)(fw|hd|chatOnly)(\s|$)/.test(body.className) &&
-      !!$id("controlsrow") && !!$id("leftpane") && !!$id("rightpane") &&
-      !!document.querySelector("#main > #chatwrap") &&
-      !!document.querySelector("#main > #videowrap .embed-responsive");
+    if (!window.matchMedia(DESKTOP).matches || body.classList.contains("chatOnly")) return "";
+    if (body.classList.contains("fw")) { // the class the v4c script uses for cinema mode
+      return document.querySelector(".fw-chat-panel #chatwrap") ? "cinema" : "";
+    }
+    return !body.classList.contains("hd") &&
+      $id("controlsrow") && $id("leftpane") && $id("rightpane") &&
+      document.querySelector("#main > #chatwrap") &&
+      document.querySelector("#main > #videowrap .embed-responsive") ? "page" : "";
   }
 
   function setClass(name, on) {
@@ -166,6 +176,10 @@
   /* Keeps both columns wide enough to use */
   function limitShare(share, rowWidth) {
     return clamp(share, MIN_VIDEO_PX / rowWidth, 1 - MIN_CHAT_PX / rowWidth);
+  }
+
+  function limitCinema(width) {
+    return Math.round(clamp(width, MIN_CHAT_PX, root.clientWidth - MIN_VIDEO_PX));
   }
 
   /* The user list's width, or the dot width once it is too narrow for names */
@@ -179,8 +193,13 @@
 
   function apply() {
     active = usable();
-    var x = active && !!state.video;
-    var y = active && !!state.height;
+    var x = active === "page" && !!state.video;
+    var y = active === "page" && !!state.height;
+    if (active === "cinema") {
+      root.style.setProperty("--v4c-cinema-chat", limitCinema(state.cinema || CINEMA_WIDTH) + "px");
+    } else {
+      root.style.removeProperty("--v4c-cinema-chat");
+    }
     if (x) {
       var share = limitShare(state.video, mainRow().width);
       root.style.setProperty("--v4c-rz-video", (share * 100).toFixed(3) + "%");
@@ -198,7 +217,7 @@
     setClass("v4c-rz-y", y);
     var users = active ? limitUsers(state.users || USERS_WIDTH) : 0;
     if (active) root.style.setProperty("--v4c-rz-users", users + "px");
-    setClass("v4c-rz-users", active);
+    setClass("v4c-rz-users", !!active);
     setClass("v4c-rz-dots", users === USERS_DOTS);
     place();
   }
@@ -270,6 +289,30 @@
     if (layer.hidden !== !active) layer.hidden = !active;
     if (!active) return;
     var o = box(layer);
+    var cinema = active === "cinema";
+    var chatShown = !cinema || body.classList.contains("fw-chat-open");
+    gripX.hidden = lineX.hidden = !chatShown;
+    // The video fills the height of the window in cinema mode, so nothing drags up or down
+    gripsY.concat(gripsXY, lines).forEach(function (el) { el.hidden = cinema; });
+    if (cinema) placeCinema(o);
+    else placePage(o);
+
+    var users = box($id("userlist")); // no size while it is hidden
+    var edge = usersOnRight() ? users.left : users.right;
+    gripU.hidden = lineU.hidden = !users.width || !chatShown;
+    // Mostly right of the edge, because the scrollbar of the box on the left ends there
+    put(gripU, edge - 2 - o.left, users.top - o.top, 8, users.height);
+    put(lineU, edge - 1 - o.left, users.top - o.top, 6, users.height);
+  }
+
+  function placeCinema(o) {
+    var panel = box(document.querySelector(".fw-chat-panel"));
+    var edge = cinemaOnRight() ? panel.left : panel.right;
+    put(gripX, edge - 5 - o.left, panel.top - o.top, 10, panel.height);
+    put(lineX, edge - 3 - o.left, panel.top - o.top, 6, panel.height);
+  }
+
+  function placePage(o) {
     var video = box(document.querySelector("#videowrap .embed-responsive"));
     var chat = box($id("chatheader"));
     var form = box(document.querySelector("#chatwrap form"));
@@ -297,14 +340,9 @@
       put(lines[i], left - o.left, y[0] + y[1] / 2 - 3 - o.top, width, 6);
       put(gripsXY[i], x[0] - 4 - o.left, y[0] - o.top, x[1] + 8, y[1]);
     });
-
-    var users = box($id("userlist")); // no size while it is hidden
-    var edge = usersOnRight() ? users.left : users.right;
-    gripU.hidden = lineU.hidden = !users.width;
-    // Mostly right of the edge, because the scrollbar of the box on the left ends there
-    put(gripU, edge - 2 - o.left, users.top - o.top, 8, users.height);
-    put(lineU, edge - 1 - o.left, users.top - o.top, 6, users.height);
   }
+
+  function cinemaOnRight() { return body.classList.contains("fw-chat-right"); }
 
   function usersOnRight() {
     return box($id("userlist")).left > box($id("messagebuffer")).left;
@@ -338,6 +376,7 @@
         edge: Math.min(chat.right, video.right) - main.left,
         videoOnLeft: video.left < chat.left,
         height: box(document.querySelector("#videowrap .embed-responsive")).height,
+        chat: chat.width,
         users: box($id("userlist")).width,
         usersOnRight: usersOnRight()
       };
@@ -354,7 +393,9 @@
       // Ignore the small jitter of a click, so a double-click doesn't also drag
       if (!drag.moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
       drag.moved = true;
-      if (doX) {
+      if (doX && active === "cinema") {
+        state.cinema = limitCinema(drag.chat + (cinemaOnRight() ? -dx : dx));
+      } else if (doX) {
         var width = mainRow().width;
         var at = (drag.edge + dx) / width;
         state.video = limitShare(drag.videoOnLeft ? at : 1 - at, width);
@@ -380,7 +421,8 @@
     el.addEventListener("lostpointercapture", stop);
 
     el.addEventListener("dblclick", function () {
-      if (doX) state.video = null;
+      if (doX && active === "cinema") state.cinema = null;
+      else if (doX) state.video = null;
       if (doY) state.height = null;
       if (doUsers) state.users = null;
       refresh();
@@ -414,7 +456,7 @@
 
   window.V4CResize = {
     reset: function () {
-      state = { video: null, height: null, users: null };
+      state = { video: null, height: null, users: null, cinema: null };
       refresh();
       save();
     },
@@ -428,6 +470,7 @@
       root.style.removeProperty("--v4c-lift-video");
       root.style.removeProperty("--v4c-lift-chat");
       root.style.removeProperty("--v4c-rz-users");
+      root.style.removeProperty("--v4c-cinema-chat");
       body.classList.remove("v4c-rz-x", "v4c-rz-y", "v4c-rz-users", "v4c-rz-dots", "v4c-rz-dragging");
       delete window.V4CResize;
       if (typeof window.handleVideoResize === "function") window.handleVideoResize();
