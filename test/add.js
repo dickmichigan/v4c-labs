@@ -23,6 +23,8 @@
 
   var HINT_TIME = 4000; // ms
   var HOLD_TIME = 450; // ms
+  var TOO_FAST = 700; // ms for a viewer to refuse a paste
+  var SETTLE = 400; // ms for the page and keyboard to stop moving
   var STILL = 10; // px a finger can move and still count as a tap or hold
   var phone = window.matchMedia("(max-width: 767px)");
   var placeholder = input.placeholder;
@@ -88,26 +90,42 @@
       pasteByHand();
       return;
     }
+    readClipboard(true);
+  }
+
+  // Firefox shows its own small "Paste" button to confirm, and other browsers may ask too.
+  // Anything that moves on the page can make Firefox drop that button, so a refusal that comes
+  // too fast to be the viewer's gets one more try, once the page has settled.
+  function readClipboard(retry) {
+    var start = Date.now();
+    var asking = setTimeout(function () { hint("Confirm to paste"); }, 300);
     navigator.clipboard.readText().then(function (text) {
+      clearTimeout(asking);
       text = text.trim();
-      if (!text) {
-        hint("Nothing to paste");
-        return;
-      }
+      hint(text ? "" : "Nothing to paste");
+      if (!text) return;
       input.value = text;
       // CyTube checks the link when a key is released, and asks for a title for raw files
       $(input).trigger($.Event("keyup", { keyCode: 0 }));
-    }).catch(pasteByHand); // the browser or the viewer said no
+    }).catch(function () {
+      clearTimeout(asking);
+      if (retry && Date.now() - start < TOO_FAST) {
+        setTimeout(function () { readClipboard(false); }, SETTLE);
+      } else {
+        pasteByHand();
+      }
+    });
   }
 
-  function pasteByHand() {
-    input.focus();
-    hint("Hold here to paste");
-  }
+  function pasteByHand() { hint("Hold here to paste"); }
+
+  // Keeps the keyboard as it is. If it closed, the page would move, and Firefox would drop its
+  // "Paste" button before it could be tapped.
+  function keepFocus(e) { e.preventDefault(); }
 
   function hint(text) {
     clearTimeout(hintTimer);
-    input.placeholder = text;
+    input.placeholder = text || placeholder;
     hintTimer = setTimeout(function () { input.placeholder = placeholder; }, HINT_TIME);
   }
 
@@ -206,6 +224,7 @@
   permission.observe(opener, { attributes: true, attributeFilter: ["style"] });
   checkPermission();
 
+  paste.addEventListener("mousedown", keepFocus);
   add.addEventListener("contextmenu", onMenu);
   document.addEventListener("pointerdown", onDown, true);
   document.addEventListener("pointermove", onMove, true);
