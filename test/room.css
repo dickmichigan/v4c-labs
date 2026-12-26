@@ -861,11 +861,12 @@ body:has(#logoutform) #mainpage #motdrow { display: none; }
 #messagebuffer .timestamp {
   position: relative;
   cursor: pointer;
-  transition: filter 0.1s;
+  opacity: 0.7;
+  transition: opacity 0.1s;
 }
 /* Pointing at one lights them all up, because they open and close together */
 @media (hover: hover) {
-  #messagebuffer:has(.timestamp:hover) .timestamp { filter: brightness(1.4); }
+  #messagebuffer:has(.timestamp:hover) .timestamp { opacity: 1; }
 }
 .v4c-chat-clocks #messagebuffer .timestamp { font-size: 0 !important; }
 .v4c-chat-clocks #messagebuffer .timestamp::before {
