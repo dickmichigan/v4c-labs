@@ -777,6 +777,44 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
   body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > div { float: none; width: 100%; }
 }
 
+/* === VIDEO CONTROLS ON MOBILE === */
+/* On phones, the row under the chat's buttons only has the volume, the eye that covers the
+   video, the reload button and a larger Skip Vid in its own box on the right. The hidden
+   buttons still work for scripts that press them. Delete this section to undo it. */
+@media (max-width: 767px) {
+  body:not(.hd) #mainpage #plcontrol,
+  #videocontrols > #fullscreenbtn,
+  #videocontrols > #getplaylist,
+  #videocontrols > #plctrlsHideVid { display: none !important; }
+
+  body:not(.hd) #mainpage #videocontrols {
+    display: flex;
+    float: none !important;
+    width: 100%;
+    height: 40px; /* the Skip box, which the other buttons follow */
+  }
+  body:not(.hd) #mainpage #videocontrols > .btn {
+    flex: 0 1 42px;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+  }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonIndicator { flex-basis: 48px; font-size: 14px; }
+  #videocontrols > #curtaintoggle { order: 1; }
+  #videocontrols > #mediarefresh { order: 2; }
+  body:not(.hd) #mainpage #videocontrols > #voteskip {
+    order: 3;
+    flex: none;
+    margin-left: auto;
+    padding: 0 14px;
+    border-left: 1px solid #4b4f55;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+}
+
 /* === PLAYLIST BOXES === */
 /* Playlist numbers centered in a dark grey column, in line with the left of the video,
    with the item count and total time in a matching bar. Everything is flush, with a 1px
