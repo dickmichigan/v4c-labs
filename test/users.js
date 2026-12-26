@@ -7,7 +7,8 @@
  *
  * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
  * opens that user's box over the messages. So does tapping a name in the chat. While a box
- * is open, a tap anywhere else only closes it. Otherwise, a tap outside the list narrows it.
+ * is open, a tap anywhere else only closes it. Otherwise, a tap outside the list, or on
+ * the empty space in it, narrows it.
  * While typing, the strip is a column of dots instead, and none of these taps closes the
  * keyboard.
  *
@@ -285,6 +286,7 @@
         }
         var item = target.closest(".userlist_item");
         if (item) openBox($(item), true);
+        else if (e.type === "click" && isBelowNames(e)) closeAll();
         return;
       }
       // A long press on a name in the chat mentions them, so only a tap opens the box
@@ -294,6 +296,13 @@
         swallow(e);
         openBox(entry, true);
       }
+    }
+
+    // The thin gaps between names don't count as empty space, so a tap that just misses a name
+    // doesn't narrow the list
+    function isBelowNames(e) {
+      var last = list.lastElementChild;
+      return !last || e.clientY > last.getBoundingClientRect().bottom + 2;
     }
 
     function onDesktopClick(e) {
