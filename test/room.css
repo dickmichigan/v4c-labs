@@ -196,9 +196,7 @@ body.christmas {
   background-color: black!important;
 }
 
-/* CHRISTMAS THEME OFF: uncomment to put the snow back in the chat box
 #chatline {background-image: url('https://anax.feralhosting.com/tetr4/v4c-assets/etc/snow.gif');}
-*/
 
 .mirror-x .mirror-y .emote-xmashat, .mirror-y .mirror-x .emote-xmashat {
     top: 18px;
