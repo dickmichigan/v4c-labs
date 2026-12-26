@@ -330,6 +330,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/mobile.js');
 /* Starts the video by itself on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 
+/* === STAY CONNECTED ON MOBILE === */
+/* Mutes the video and keeps phones connected for 3 minutes after leaving the page. Delete this
+   line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
+
 /* === ADD VIDEO ON MOBILE === */
 /* Keeps the add video box open under the chat box on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/add.js');
