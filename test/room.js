@@ -330,6 +330,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/mobile.js');
 /* Starts the video by itself on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 
+/* === ADD VIDEO ON MOBILE === */
+/* Keeps the add video box open under the chat box on phones. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/add.js');
+
 /* === PLAYLIST BELLS === */
 /* A bell on each playlist item that pings you when it plays. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
