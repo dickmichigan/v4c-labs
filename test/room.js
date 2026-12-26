@@ -434,6 +434,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 
+/* === HIDDEN VIDEO LINKS === */
+/* Hides the links of raw videos of 10 minutes or longer from regular viewers. Delete this line
+   to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/links.js');
+
 
 /* === CINEMA MODE TICKET === */
 /* The ticket button at the right end of the chat box in cinema mode, which leaves cinema

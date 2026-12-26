@@ -941,6 +941,11 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
 }
 
+/* === HIDDEN VIDEO LINKS === */
+/* Titles whose link links.js has taken away no longer look clickable. Delete this section, and
+   the line in room.js that loads links.js, to undo it. */
+#rightpane .qe_title:not([href]) { cursor: default; text-decoration: none; }
+
 /* === FLAT PLAYLIST ITEMS === */
 /* Removes the colored fade that the v4c script puts at the left of each video, such as red
    for YouTube and brown for raw videos. Delete this section to undo it. */
