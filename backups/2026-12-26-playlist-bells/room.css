@@ -733,18 +733,33 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 @media (pointer: coarse) { #queue .v4c-bell { padding: 8px 7px 8px 24px; } } /* easier to tap */
 
 /* === PLAYLIST BACKGROUND === */
-/* The picture that the v4c script puts behind the playlist fills the box beside the
-   numbers and is cropped to fit, without stretching. It stays put while the list scrolls.
-   The inner shadow is a flat tint between the picture and the items, which halves the
-   picture's strength. Delete this section to undo it. */
+/* One picture behind the whole playlist box: numbers, videos and item count. It is cropped
+   to fit, without stretching, and stays put while the list scrolls. The v4c script puts it
+   on the list, so the list gets an empty bottom border for the item count bar to sit on.
+   The inner shadow is a flat tint between the picture and the videos. For a fainter picture,
+   raise its last number, and the bar's below to match. Delete this section to undo it. */
 #rightpane #queue {
   background-position: center;
   background-size: cover;
-  background-origin: content-box;
-  background-clip: content-box;
+  background-origin: border-box;
+  background-clip: border-box;
   background-repeat: no-repeat;
   background-attachment: scroll;
-  box-shadow: inset 0 0 0 9999px rgba(20, 22, 26, 0.5);
+  box-shadow: inset 0 0 0 9999px rgba(20, 22, 26, 0.65);
+}
+#rightpane #queue > li::before { background-color: rgba(34, 36, 40, 0.81); } /* as see-through as the videos */
+#rightpane #plmeta { background-color: rgba(34, 36, 40, 0.93) !important; } /* the shadow doesn't reach here */
+
+/* The playlist filter draws its own borders, so the bar goes back under the list */
+#playlistrow:not(.filter-active) #rightpane #queue {
+  box-sizing: content-box; /* the border doesn't use up the list's height limit */
+  border-bottom: 28px solid transparent !important;
+}
+#playlistrow:not(.filter-active) #rightpane #plmeta {
+  position: relative;
+  box-sizing: border-box;
+  height: 28px;
+  margin-top: -28px;
 }
 
 /* === NO "ADD AS TEMPORARY" === */
