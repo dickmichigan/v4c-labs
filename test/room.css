@@ -985,7 +985,8 @@ html.lightsout #messagebuffer .nick-hover.nick-highlight { background-color: rgb
 
 /* === TYPING ON MOBILE === */
 /* mobile.js adds v4c-typing to the body while the keyboard is open for the chat box.
-   Only the title, video, messages and chat box stay, sized to fit above the keyboard.
+   Only the title, video, messages and chat box stay, sized to fit above the keyboard. On
+   phones the user list stays too, as a column of dots.
    Delete this section, and the line in room.js that loads mobile.js, to undo it. */
 @media (any-pointer: coarse) and (max-width: 991px) {
   #chatline, #guestname { font-size: 16px; } /* iPhones zoom the page in on smaller text */
@@ -1083,6 +1084,62 @@ body.v4c-typing #currenttitle {
 body.v4c-typing #currentblame { margin-right: 0; }
 body.v4c-typing #newmessages-indicator { padding: 0; }
 body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the keyboard */
+
+/* The user list is a dot for each person, in the color of their name. Tapping it adds
+   v4c-users-open, which shows the list from USER LIST ON MOBILE over the messages. */
+@media (max-width: 767px) {
+  body.v4c-typing.v4c-users { --v4c-dots: 24px; }
+  body.v4c-typing.v4c-users #mainpage > [class^="container"] > .row > #chatwrap {
+    display: grid !important;
+    grid-template-columns: var(--v4c-dots) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+  body.v4c-typing.v4c-users #chatwrap > * { grid-column: 1 / -1; }
+  body.v4c-typing.v4c-users #chatwrap > #messagebuffer { grid-area: 1 / 2; padding-left: 4px; }
+  body.v4c-typing.v4c-users #chatwrap > #userlist {
+    display: block !important;
+    grid-area: 1 / 1;
+    width: var(--v4c-dots);
+    height: auto !important; /* CyTube sets a height to match the video */
+    max-height: none !important;
+    min-height: 0;
+    margin: 0;
+    border-width: 0;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+  body.v4c-typing.v4c-users.v4c-users-open #chatwrap > #userlist { width: 112px; }
+
+  /* The list on the right */
+  body.v4c-typing.v4c-users.synchtube #mainpage > [class^="container"] > .row > #chatwrap {
+    grid-template-columns: minmax(0, 1fr) var(--v4c-dots);
+  }
+  body.v4c-typing.v4c-users.synchtube #chatwrap > #messagebuffer {
+    grid-area: 1 / 1;
+    padding-left: 12px;
+    padding-right: 4px;
+  }
+  body.v4c-typing.v4c-users.synchtube #chatwrap > #userlist { grid-area: 1 / 2; justify-self: end; }
+
+  .v4c-typing.v4c-users:not(.v4c-users-open) #userlist .userlist_item > span:first-child { display: none; }
+  .v4c-typing.v4c-users:not(.v4c-users-open) #userlist .userlist_item > span:nth-child(2) {
+    height: 17px;
+    font-size: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .v4c-typing.v4c-users:not(.v4c-users-open) #userlist .userlist_item > span:nth-child(2)::before { content: none; }
+  .v4c-typing.v4c-users:not(.v4c-users-open) #userlist .userlist_item > span:nth-child(2)::after {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: 5px auto 0;
+    border-radius: 50% !important; /* SQUARE CORNERS squares off every corner */
+    background: currentColor;
+  }
+}
 
 /* A phone on its side: chat beside the video */
 body.v4c-typing-side #mainpage > [class^="container"] { flex-direction: row; }

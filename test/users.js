@@ -8,12 +8,14 @@
  * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
  * opens that user's box over the messages. So does tapping a name in the chat. While a box
  * is open, a tap anywhere else only closes it. Otherwise, a tap outside the list narrows it.
+ * While typing, the strip is a column of dots instead, and none of these taps closes the
+ * keyboard.
  *
  * The box replaces two popups that overlapped: CyTube's menu and its profile card. Its
  * buttons run the menu's own buttons, so the options are the same.
  *
- * The widths and looks are in the USER BOX and USER LIST ON MOBILE sections of room.css. To
- * remove this, delete those sections and the line in room.js that loads this file.
+ * The widths and looks are in the USER BOX and USER LIST ON MOBILE sections of room.css, and
+ * the dots are in TYPING ON MOBILE. To remove this, delete those sections and the line in room.js that loads this file.
  */
 (function () {
   if (window.V4CUsers) window.V4CUsers.destroy();
@@ -51,9 +53,13 @@
     var returning = 0; // timer, while that delay runs
     var pointed = null; // the name under the mouse
     var fromBox = false; // the mouse was last in the box, not the list
+    var keepKeyboard = false; // the current tap shouldn't close the phone's keyboard
     var user = null; // { entry, name, menu, options, expanded, locked, top } for the open box
 
     function isWide() { return document.body.classList.contains(WIDE); }
+
+    // mobile.js adds this class while the phone's keyboard is open for the chat box
+    function isTyping() { return document.body.classList.contains("v4c-typing"); }
 
     function make(tag, className, text) {
       var el = document.createElement(tag);
@@ -119,7 +125,11 @@
         if (original.classList.contains("btn-warning")) button.className = "v4c-orange";
         button.addEventListener("click", function () {
           $(original).triggerHandler("click");
-          if (original.textContent === "Private Message") closeBox();
+          if (original.textContent === "Private Message") {
+            closeBox();
+            // The message window is hidden while typing in the chat box
+            if (isTyping()) document.activeElement.blur();
+          }
           else if (box) refresh(); // the label may have changed
         });
         options.appendChild(button);
@@ -202,8 +212,8 @@
       }
 
       function setBox(x, y, w, h, columns) {
-        box.style.left = x - from.left + "px";
-        box.style.top = y - from.top + "px";
+        box.style.left = x - from.left - chat.clientLeft + "px";
+        box.style.top = y - from.top - chat.clientTop + "px";
         box.style.width = w + "px";
         box.style.height = h;
         box.style.maxHeight = "";
@@ -360,20 +370,25 @@
       });
     }
 
-    // Stops the tap that closes the box from also putting the cursor in the chat box
+    // Stops the tap that closes the box from also putting the cursor in the chat box, and
+    // taps on the list or box from closing the keyboard
     function onPress(e) {
-      if (box && phone.matches && !box.contains(e.target)) e.preventDefault();
+      if (!phone.matches) return;
+      if (keepKeyboard || (box && !box.contains(e.target))) e.preventDefault();
     }
 
     function onTouch(e) {
       if (!phone.matches) return;
+      // Also covers the tap outside the list that narrows it
+      keepKeyboard = isTyping() && e.target.id !== "chatline" &&
+        (!!box || isWide() || list.contains(e.target));
       if (!box && isWide() && !list.contains(e.target)) closeAll();
     }
 
     // When everything in the list or box already fits, a swipe would scroll the page instead
     function onSwipe(e) {
       var area = e.currentTarget;
-      if (area === list && !isWide()) return;
+      if (area === list && !isWide() && !isTyping()) return;
       if (area.scrollHeight <= area.clientHeight && e.cancelable) e.preventDefault();
     }
 
