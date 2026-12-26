@@ -77,11 +77,17 @@
     undo();
   }
 
-  // Runs after CyTube's handler has voted and turned the button off
+  // Runs after CyTube's handler has voted and turned the button off. A keyboard's next-track key
+  // presses the button too, and turns it off again if the vote was already in.
   function onVote() {
-    if (voted || !canUndo()) return;
-    setVoted(true);
+    if (!canUndo()) return;
+    if (!voted) setVoted(true);
     button.disabled = false;
+  }
+
+  // Cinema mode has its own Vote Skip button beside the video, which votes and then removes itself
+  function onCinemaClick(e) {
+    if (e.target.closest && e.target.closest(".fw-aux-controls .skip")) setTimeout(onVote, 0);
   }
 
   /* --- What the server says --- */
@@ -121,6 +127,7 @@
   };
 
   document.addEventListener("click", onClickFirst, true);
+  document.addEventListener("click", onCinemaClick, true);
   $(button).on("click.v4cSkip", onVote);
   Object.keys(events).forEach(function (name) { socket.on(name, events[name]); });
   setVoted(false);
@@ -130,6 +137,7 @@
       setVoted(false);
       clearTimeout(retryTimer);
       document.removeEventListener("click", onClickFirst, true);
+      document.removeEventListener("click", onCinemaClick, true);
       $(button).off("click.v4cSkip");
       Object.keys(events).forEach(function (name) { socket.removeListener(name, events[name]); });
       button.removeAttribute("aria-pressed");
