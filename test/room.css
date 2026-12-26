@@ -757,7 +757,7 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 
 /* === PLAYLIST BELLS === */
 /* The bell that bells.js puts in the bottom right corner of each item, under the name.
-   Faded until the mouse is over it, and solid once it is on.
+   Faded at first, brighter with the mouse over it, and solid once it is on.
    Delete this section, and the line in room.js that loads bells.js, to undo it. */
 #queue .v4c-bell {
   float: right;
@@ -773,10 +773,10 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
   transition: opacity 0.15s;
 }
 #queue > li:not(.pl-noheight)::after { content: ""; display: block; clear: both; } /* keeps the bell inside */
-#queue .v4c-bell .glyphicon { display: block; top: 0; filter: drop-shadow(0 0 1px #000); }
-#queue .v4c-bell[aria-pressed="true"],
-#queue .v4c-bell:focus-visible { opacity: 1; }
-@media (hover: hover) { #queue .v4c-bell:hover { opacity: 1; } } /* or it sticks after a tap */
+#queue .v4c-bell svg { display: block; filter: drop-shadow(0 0 1px #000); }
+#queue .v4c-bell:focus-visible { opacity: 0.8; }
+@media (hover: hover) { #queue .v4c-bell:hover { opacity: 0.8; } } /* or it sticks after a tap */
+#queue .v4c-bell[aria-pressed="true"] { opacity: 1; } /* last, so it stays solid under the mouse */
 #queue > .queue_active > .v4c-bell { visibility: hidden; } /* it's already playing */
 @media (pointer: coarse) { #queue .v4c-bell { padding: 8px 7px 8px 24px; } } /* easier to tap */
 

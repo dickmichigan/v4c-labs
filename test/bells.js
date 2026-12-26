@@ -20,6 +20,11 @@
   var queue = document.getElementById("queue");
   if (!queue) return;
 
+  // As wide as it is tall, and drawn on whole pixels at 14px so it stays sharp
+  var ICON = '<svg viewBox="0 0 14 14" width="14" height="14" fill="currentColor" aria-hidden="true">' +
+    '<path d="M7 0C4 0 2 2.2 2 5v2.6C2 8.7 0 9.4 0 10.8 0 11.5.5 12 1.2 12h11.6c.7 0 1.2-.5 1.2-1.2' +
+    'C14 9.4 12 8.7 12 7.6V5c0-2.8-2-5-5-5zM5 12.8h4C9 13.5 8.1 14 7 14s-2-.5-2-1.2z"/></svg>';
+
   // A video's own id, because CyTube renumbers the playlist when the room restarts
   function idOf(media) { return media ? media.type + ":" + media.id : ""; }
 
@@ -52,7 +57,7 @@
       bell = document.createElement("button");
       bell.type = "button";
       bell.className = "v4c-bell";
-      bell.innerHTML = '<span class="glyphicon glyphicon-bell" aria-hidden="true"></span>';
+      bell.innerHTML = ICON;
       bell.addEventListener("click", function () {
         var id = idOf($(item).data("media"));
         if (isOn(id)) turnOff(id);
