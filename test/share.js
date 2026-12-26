@@ -52,19 +52,7 @@
     if (!found) return "";
     var link = found[0];
     if (link !== text) link = link.replace(/[.,!?)\]>"']+$/, "");
-    return tidyYoutube(link);
-  }
-
-  // CyTube doesn't know YouTube's live, phone and music addresses
-  function tidyYoutube(link) {
-    var url;
-    try { url = new URL(link); } catch (e) { return link; }
-    if (!/^((www|m|music)\.)?youtube\.com$/.test(url.hostname)) return link;
-    var path = /^\/(?:live|shorts)\/([\w-]+)/.exec(url.pathname);
-    var id = path ? path[1] : url.pathname === "/watch" && url.searchParams.get("v");
-    if (id) return "https://youtu.be/" + id;
-    url.hostname = "www.youtube.com";
-    return url.href;
+    return window.RoomYoutubeLink ? RoomYoutubeLink(link) : link; // from room.js
   }
 
   function fillBox(link) {
