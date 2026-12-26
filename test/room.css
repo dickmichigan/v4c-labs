@@ -664,6 +664,7 @@ body.v4c-typing #mainpage > [class^="container"] > .row > #chatwrap {
   min-height: 0;
   margin: 0 !important;
   padding: 0;
+  border-top: 1px solid rgba(160, 160, 160, 0.35); /* faint line under the video */
 }
 body.v4c-typing #messagebuffer {
   flex: 1 1 0;
@@ -696,7 +697,11 @@ body.v4c-typing-side #mainpage > [class^="container"] { flex-direction: row; }
 body.v4c-typing-side #mainpage > [class^="container"] > .row > #videowrap {
   width: min(58vw, (var(--v4c-typing-height) - 24px) * var(--v4c-typing-ratio, 1.7778));
 }
-body.v4c-typing-side #mainpage > [class^="container"] > .row > #chatwrap { width: auto; }
+body.v4c-typing-side #mainpage > [class^="container"] > .row > #chatwrap {
+  width: auto;
+  border-top: 0;
+  border-left: 1px solid rgba(160, 160, 160, 0.35);
+}
 body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   height: min(58vw / var(--v4c-typing-ratio, 1.7778), var(--v4c-typing-height) - 24px);
 }
