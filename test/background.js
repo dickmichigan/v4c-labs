@@ -32,8 +32,8 @@
   var CHECK_EVERY = 1000; // ms
   var REPLY_WAIT = 8000; // ms to hear from the server before reconnecting. It usually speaks every 5s
   // For testing: after each time away, a line in chat that only this viewer sees says what
-  // happened. Set to false to hide it.
-  var REPORT = true;
+  // happened. Set to true to show it.
+  var REPORT = false;
   var REPORT_AFTER = 10000; // ms away before it is worth a line
   var TAPS = ["click", "touchend"];
 
