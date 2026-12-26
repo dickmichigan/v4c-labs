@@ -8,6 +8,9 @@
  * Browsers don't report the keyboard itself, so this compares the visible height
  * with the tallest it has been at the same width.
  *
+ * The view only moves when the keyboard opens, closes or changes size, and never
+ * during a touch, so scrolling the messages can't shake it.
+ *
  * To remove it, delete the line in room.js that loads this file.
  */
 (function () {
@@ -25,7 +28,17 @@
   var typing = false;
   var scrollBefore = 0;
   var blurTimer = 0;
+  var settleTimer = 0;
+  var touching = false;
   var lastSize = "";
+
+  // Asks Android browsers to shrink the page for the keyboard instead of sliding the
+  // page around behind it. iPhones ignore this.
+  var viewport = document.querySelector('meta[name="viewport"]');
+  var viewportBefore = viewport && viewport.content;
+  if (viewport && window.matchMedia(TOUCH).matches && !/interactive-widget/.test(viewportBefore)) {
+    viewport.content = viewportBefore + ", interactive-widget=resizes-content";
+  }
 
   function visibleHeight() { return Math.round(view.height * view.scale); }
 
@@ -102,20 +115,45 @@
     blurTimer = setTimeout(update, 100);
   }
 
+  function onResize() {
+    if (!touching) update(); // otherwise onTouch catches up when the finger lifts
+  }
+
+  // The page can slide under the view, mostly on iPhones. Follow it once it has stopped.
+  function settle() {
+    clearTimeout(settleTimer);
+    if (!touching) settleTimer = setTimeout(update, 150);
+  }
+
+  function onTouch(e) {
+    touching = e.touches.length > 0;
+    if (touching) clearTimeout(settleTimer);
+    else if (typing) settle();
+  }
+
+  var passive = { passive: true, capture: true };
+  ["touchstart", "touchend", "touchcancel"].forEach(function (type) {
+    document.addEventListener(type, onTouch, passive);
+  });
   document.addEventListener("focusin", onFocus);
   document.addEventListener("focusout", onBlur);
-  view.addEventListener("resize", update);
-  view.addEventListener("scroll", update);
-  window.addEventListener("resize", update);
+  view.addEventListener("resize", onResize);
+  view.addEventListener("scroll", settle);
+  window.addEventListener("resize", onResize);
 
   window.V4CTyping = {
     destroy: function () {
       clearTimeout(blurTimer);
+      clearTimeout(settleTimer);
+      if (viewport) viewport.content = viewportBefore;
+      ["touchstart", "touchend", "touchcancel"].forEach(function (type) {
+        document.removeEventListener(type, onTouch, passive);
+      });
       document.removeEventListener("focusin", onFocus);
       document.removeEventListener("focusout", onBlur);
-      view.removeEventListener("resize", update);
-      view.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      view.removeEventListener("resize", onResize);
+      view.removeEventListener("scroll", settle);
+      window.removeEventListener("resize", onResize);
       body.classList.remove("v4c-typing", "v4c-typing-side");
       root.style.removeProperty("--v4c-typing-top");
       root.style.removeProperty("--v4c-typing-height");
