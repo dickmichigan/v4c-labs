@@ -1,0 +1,24 @@
+:root { --accent: #ff5c8a; }
+
+/* Subtitles: no background, drop shadow */
+.vjs-text-track-cue > div,
+.vjs-text-track-display > div > div > div {
+  background-color: transparent !important;
+  text-shadow: 2px 2px 3px #222, 2px 2px 4px #222, 2px 2px 5px #222 !important;
+}
+video::cue {
+  background-color: transparent;
+  text-shadow: 2px 2px 3px #222, 2px 2px 4px #222;
+}
+
+/* Player colors */
+.video-js .vjs-control-bar { background: rgba(0, 0, 0, 0.6); }
+.video-js .vjs-play-progress,
+.video-js .vjs-volume-level { background-color: var(--accent); }
+
+/* Theater mode: big video, chat underneath */
+body.rt-theater #main { display: flex; flex-direction: column; }
+body.rt-theater #videowrap { order: -1; width: 100%; }
+body.rt-theater #chatwrap { width: 100%; }
+body.rt-theater #userlist,
+body.rt-theater #messagebuffer { height: 260px !important; }

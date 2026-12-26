@@ -1,0 +1,16 @@
+# Restore points for the test room
+
+Each folder is a full copy of `test/room.css` and `test/room.js` at one major version.
+Never edit a saved folder. Add a new dated one for each major version.
+
+| Folder | What it is |
+| --- | --- |
+| `2026-12-26-v4c-parity` | Exact copy of the main room's CSS and JavaScript |
+| `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
+
+To restore a version, copy its two files over the ones in `test/`.
+
+Not included:
+
+- Settings kept in CyTube itself: emotes, chat filters, MOTD, permissions and playlist.
+- The shared scripts and styles that the room loads from v4c.xyz, and the images from anax.feralhosting.com. A restored version uses whatever those sites serve at the time.

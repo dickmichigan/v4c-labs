@@ -3,6 +3,7 @@
 CSS and JavaScript for the v4c.fun CyTube room, served by GitHub Pages.
 
 - `test/` is loaded by the private test room. It starts as an exact copy of the main room's CSS and JavaScript, taken on 2026-12-26.
+- `backups/` holds restore points for the test room.
 
 The room loads these files through Channel Settings > Admin Settings > External CSS and External Javascript.
 Everything here is public, so never commit passwords or keys.
