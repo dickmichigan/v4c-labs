@@ -984,13 +984,17 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 }
 
 /* === ADD VIDEO ON MOBILE === */
-/* On phones, add.js keeps the "add video" box right under the chat, with a Paste and an Add
+/* On phones, add.js keeps the "add video" box under the chat, with a Paste and an Add
    button. Holding Add opens a row above it with Add Next and Add to 5. The + button that
    opened the box is hidden, and so is the box for people who can't add videos. Delete this section, and the line in room.js that loads add.js, to undo it. */
 @media (max-width: 767px) {
   .v4c-add-open #showmediaurl { display: none !important; }
 
-  #controlsrow > #v4c-add { order: -1; padding-right: 15px; } /* the column's own space */
+  #controlsrow > #v4c-add {
+    order: -1;
+    margin-top: 8px; /* the gap between the chat box and the three rows */
+    padding-right: 15px; /* the column's own space */
+  }
   .classicv4c #controlsrow > #v4c-add { padding-right: 0; }
   #v4c-add > #addfromurl {
     display: block !important; /* whichever panel is open under the video */
