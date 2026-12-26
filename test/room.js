@@ -378,6 +378,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/add.js');
 /* Puts a link shared from a phone in the add video box. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/share.js');
 
+/* === TAKE BACK A SKIP VOTE === */
+/* A second click on Skip Vid removes your vote. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/skip.js');
+
 /* === PLAYLIST BELLS === */
 /* A bell on each playlist item that pings you when it plays. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
