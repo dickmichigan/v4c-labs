@@ -707,8 +707,10 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 #rightpane #pllength { margin-right: 6px; }
 
 /* === SQUARE CORNERS === */
-/* No rounded corners anywhere on the page. Delete this section to undo it. */
-*, *::before, *::after { border-radius: 0 !important; }
+/* No rounded corners anywhere on the page, except the video loading circle. Delete this section to undo it. */
+:not(.vjs-loading-spinner),
+:not(.vjs-loading-spinner)::before,
+:not(.vjs-loading-spinner)::after { border-radius: 0 !important; }
 
 /* === EMOJI IN THE VIDEO TITLE === */
 /* Sizes emoji and channel emotes to the title text and centers them on its capital
