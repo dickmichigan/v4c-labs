@@ -688,7 +688,9 @@ body.v4c-typing #chatline {
   border-right-width: 0 !important;
   border-radius: 0;
 }
-body.v4c-typing #videowrap-header { padding: 0 7px; } /* lines the title up with the chat text */
+/* Keeps the title and username clear of a phone's rounded corners */
+body.v4c-typing #videowrap-header { padding: 0 22px; }
+body.v4c-typing #currentblame { margin-right: 0; }
 body.v4c-typing #newmessages-indicator { padding: 0; }
 body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the keyboard */
 
