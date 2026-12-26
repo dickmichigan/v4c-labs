@@ -368,6 +368,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
     if (atBottom) chat.scrollTop = chat.scrollHeight;
     else chat.scrollTop += line.getBoundingClientRect().top - before;
   });
+
+  // Lights up every clock while the mouse is over one of them
+  function light(on) { chat.classList.toggle("v4c-clock-hover", on); }
+  chat.addEventListener("mouseover", function (e) { light(!!e.target.closest(".timestamp")); });
+  chat.addEventListener("mouseleave", function () { light(false); });
 })();
 
 

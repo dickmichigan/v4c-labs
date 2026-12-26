@@ -949,9 +949,10 @@ body:has(#logoutform) #mainpage #motdrow { display: none; }
   opacity: 0.7;
   transition: opacity 0.1s;
 }
-/* Pointing at one lights them all up, because they open and close together */
+/* Pointing at one lights them all up, because they open and close together. room.js adds the
+   class, because finding this out with :has() slowed down every new message. */
 @media (hover: hover) {
-  #messagebuffer:has(.timestamp:hover) .timestamp { opacity: 1; }
+  #messagebuffer.v4c-clock-hover .timestamp { opacity: 1; }
 }
 .v4c-chat-clocks #messagebuffer .timestamp { font-size: 0 !important; }
 .v4c-chat-clocks #messagebuffer .timestamp::before {
@@ -984,6 +985,8 @@ body:has(#logoutform) #mainpage #motdrow { display: none; }
 html.lightsout #messagebuffer .nick-hover.nick-highlight { background-color: rgba(234, 78, 128, 0.35) !important; }
 
 /* === TYPING ON MOBILE === */
+/* Avoid [class^="..."] and [class*="..."] anywhere in this file. They make the browser restyle
+   most of the page whenever any class changes. */
 /* mobile.js adds v4c-typing to the body while the keyboard is open for the chat box.
    Only the title, video, messages and chat box stay, sized to fit above the keyboard. On
    phones the user list stays too, as a column of dots.
@@ -996,12 +999,12 @@ body.v4c-typing nav.navbar,
 body.v4c-typing #lights,
 body.v4c-typing #footer,
 body.v4c-typing #pmbar,
-body.v4c-typing #mainpage > [class^="container"] > *,
-body.v4c-typing #mainpage > [class^="container"] > .row > *,
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > *,
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row > *,
 body.v4c-typing #chatheader,
 body.v4c-typing #userlist { display: none !important; }
 
-body.v4c-typing #mainpage > [class^="container"] {
+body.v4c-typing #mainpage > :is(.container, .container-fluid) {
   position: fixed;
   top: var(--v4c-typing-top);
   left: 0;
@@ -1014,17 +1017,17 @@ body.v4c-typing #mainpage > [class^="container"] {
   margin: 0;
   padding: 0;
 }
-body.v4c-typing #mainpage > [class^="container"]::before,
-body.v4c-typing #mainpage > [class^="container"]::after,
-body.v4c-typing #mainpage > [class^="container"] > .row::before,
-body.v4c-typing #mainpage > [class^="container"] > .row::after { content: none; }
+body.v4c-typing #mainpage > :is(.container, .container-fluid)::before,
+body.v4c-typing #mainpage > :is(.container, .container-fluid)::after,
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row::before,
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row::after { content: none; }
 
 /* The rows step aside, so the video and chat share the space in every layout */
-body.v4c-typing #mainpage > [class^="container"] > .row:has(> #videowrap),
-body.v4c-typing #mainpage > [class^="container"] > .row:has(> #chatwrap) {
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row:has(> #videowrap),
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row:has(> #chatwrap) {
   display: contents !important;
 }
-body.v4c-typing #mainpage > [class^="container"] > .row > #videowrap {
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row > #videowrap {
   display: block !important;
   order: -1;
   flex: none;
@@ -1041,7 +1044,7 @@ body.v4c-typing #videowrap .embed-responsive:not(:fullscreen) {
   padding-bottom: 0;
 }
 body.v4c-typing #videowrap > :not(#videowrap-header):not(.embed-responsive) { display: none !important; }
-body.v4c-typing #mainpage > [class^="container"] > .row > #chatwrap {
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row > #chatwrap {
   display: flex !important;
   flex-direction: column;
   flex: 1 1 0;
@@ -1089,7 +1092,7 @@ body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the ke
    v4c-users-open, which shows the list from USER LIST ON MOBILE over the messages. */
 @media (max-width: 767px) {
   body.v4c-typing.v4c-users { --v4c-dots: 24px; }
-  body.v4c-typing.v4c-users #mainpage > [class^="container"] > .row > #chatwrap {
+  body.v4c-typing.v4c-users #mainpage > :is(.container, .container-fluid) > .row > #chatwrap {
     display: grid !important;
     grid-template-columns: var(--v4c-dots) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
@@ -1112,7 +1115,7 @@ body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the ke
   body.v4c-typing.v4c-users.v4c-users-open #chatwrap > #userlist { width: 112px; }
 
   /* The list on the right */
-  body.v4c-typing.v4c-users.synchtube #mainpage > [class^="container"] > .row > #chatwrap {
+  body.v4c-typing.v4c-users.synchtube #mainpage > :is(.container, .container-fluid) > .row > #chatwrap {
     grid-template-columns: minmax(0, 1fr) var(--v4c-dots);
   }
   body.v4c-typing.v4c-users.synchtube #chatwrap > #messagebuffer {
@@ -1142,11 +1145,11 @@ body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the ke
 }
 
 /* A phone on its side: chat beside the video */
-body.v4c-typing-side #mainpage > [class^="container"] { flex-direction: row; }
-body.v4c-typing-side #mainpage > [class^="container"] > .row > #videowrap {
+body.v4c-typing-side #mainpage > :is(.container, .container-fluid) { flex-direction: row; }
+body.v4c-typing-side #mainpage > :is(.container, .container-fluid) > .row > #videowrap {
   width: min(58vw, (var(--v4c-typing-height) - 24px) * var(--v4c-typing-ratio, 1.7778));
 }
-body.v4c-typing-side #mainpage > [class^="container"] > .row > #chatwrap {
+body.v4c-typing-side #mainpage > :is(.container, .container-fluid) > .row > #chatwrap {
   width: auto;
   border-top: 0;
   border-left: 1px solid rgba(160, 160, 160, 0.35);
