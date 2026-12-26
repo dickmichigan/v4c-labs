@@ -340,6 +340,12 @@
   phone.addEventListener("change", closeAll);
   document.body.classList.add(READY);
 
+  // The arrow above the list is gone, so nothing may hide the list. Clicking the user count
+  // did, and so does the v4c script's "Userlist Autohider" setting, by clicking the arrow.
+  var toggles = $("#userlisttoggle, #usercount");
+  if (window.toggleUserlist) toggles.off("click", toggleUserlist);
+  $(list).show();
+
   window.V4CUsers = {
     destroy: function () {
       closeAll();
@@ -356,6 +362,7 @@
       window.removeEventListener("blur", onLeave);
       phone.removeEventListener("change", closeAll);
       document.body.classList.remove(READY);
+      if (window.toggleUserlist) toggles.on("click", toggleUserlist);
       delete window.V4CUsers;
     }
   };
