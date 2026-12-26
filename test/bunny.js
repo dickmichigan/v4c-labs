@@ -79,6 +79,7 @@
     this.ready = this.playing = this.started = false;
     this.frame = null;
     this.api = null;
+    this.removeMark();
     this.lastLoad = Date.now();
     removeOld(); // takes the last video off the page while the address is fetched
     fetch(SERVICE + "link", {
@@ -111,6 +112,7 @@
     }).addClass("embed-responsive-item");
     removeOld(frame);
     this.frame = frame[0];
+    this.addMark();
     var api = this.api = new playerjs.Player(this.frame);
 
     function on(name, handler) {
@@ -146,6 +148,21 @@
         if (Date.now() - self.lastLoad > RETRY_AFTER) self.open();
       }
     });
+  };
+
+  // The colored line along the top, and a lock that fades away. It sits over the player without
+  // catching taps, and is the same kind of box, so the room's layouts size both alike.
+  Session.prototype.addMark = function () {
+    this.removeMark();
+    this.mark = $("<div/>").addClass("embed-responsive-item v4c-bunny-mark").attr("aria-hidden", "true")
+      .append('<span class="v4c-bunny-lock"><svg viewBox="0 0 16 16" width="14" height="14">' +
+        '<path fill="currentColor" d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z"/></svg>Secure</span>')
+      .insertAfter(this.frame);
+  };
+
+  Session.prototype.removeMark = function () {
+    if (this.mark) this.mark.remove();
+    this.mark = null;
   };
 
   Session.prototype.fail = function () {
@@ -213,6 +230,7 @@
       this.closed = true;
       clearInterval(this.timer);
       this.owner.v4cBunny = null;
+      this.removeMark();
       removeOld();
     }
   };

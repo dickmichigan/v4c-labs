@@ -446,6 +446,27 @@ video::cue {
   color: #ccc;
   background: #000;
 }
+/* Tells these videos apart: a blue line along the top, and a lock that fades after 5 seconds */
+.v4c-bunny-mark {
+  z-index: 1; /* under the eye's cover and "Tap for Sound" */
+  border-top: 2px solid #5cc8ff;
+  background: none !important;
+  pointer-events: none;
+}
+.v4c-bunny-lock {
+  display: inline-flex; /* not placed by position, so cinema mode's chat pushes it along */
+  align-items: center;
+  gap: 5px;
+  margin: 8px;
+  padding: 3px 8px;
+  background: rgba(0, 0, 0, .7);
+  color: #5cc8ff;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 16px;
+  animation: v4c-bunny-fade .6s 5s forwards;
+}
+@keyframes v4c-bunny-fade { to { opacity: 0; visibility: hidden; } }
 
 /* Chat and user list: thin scrollbars that only show while the mouse is over them.
    Their space is always kept, so text doesn't move when they appear. */
