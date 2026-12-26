@@ -330,6 +330,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/mobile.js');
 /* Starts the video by itself on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 
+/* === EYE BUTTON ON MOBILE === */
+/* The eye mutes the video as well as covering it. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/eye.js');
+
 /* === STAY CONNECTED ON MOBILE === */
 /* Mutes the video and keeps phones connected for 3 minutes after leaving the page. Delete this
    line to turn it off. */

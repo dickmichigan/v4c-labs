@@ -778,9 +778,9 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
 }
 
 /* === VIDEO CONTROLS ON MOBILE === */
-/* On phones, the row under the chat's buttons has three boxes: the volume on the left, the eye
+/* On phones, the first row under the chat has three boxes: the volume on the left, the eye
    that covers the video and the reload button in the middle, and a larger Skip Vid on the
-   right. The row above it goes Emotes, Poll, Throttle, Self Clear, and the Cinema button only
+   right. The row below it is spread evenly and goes Emotes, Poll, Throttle, Self Clear, and the Cinema button only
    shows in cinema mode, as a way out. The hidden buttons still work for scripts that press
    them. Delete this section to undo it. */
 @media (max-width: 767px) {
@@ -816,7 +816,10 @@ body:not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !impo
     white-space: nowrap;
   }
 
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #rightcontrols { margin-bottom: -1px; }
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { order: 1; margin-bottom: 15px; }
   body:not(.hd) #mainpage #leftcontrols { display: flex; flex-wrap: wrap; }
+  body:not(.hd) #mainpage #leftcontrols > .btn { flex: 1 1 auto; margin: 0; }
   #leftcontrols > #emotelistbtn { order: -3; }
   #leftcontrols > #newpollbtn { order: -2; }
   #leftcontrols > #checkitout { order: -1; } /* Throttle */
