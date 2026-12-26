@@ -370,6 +370,44 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 })();
 
 
+/* === NARROW USER LIST ON MOBILE === */
+/* The first tap on the user list widens it, and names respond once it is wide. A tap
+   anywhere else narrows it again. The widths are in room.css, which also limits this to
+   phones. Delete this section to turn it off. */
+
+(function () {
+  var list = document.getElementById("userlist");
+  if (!list || window.RoomUserList) return;
+  window.RoomUserList = true;
+
+  var OPEN = "v4c-users-open";
+  var phone = window.matchMedia("(max-width: 767px)");
+
+  function open(e) {
+    if (!phone.matches || document.body.classList.contains(OPEN)) return;
+    // Keeps this tap from opening a user's menu
+    e.preventDefault();
+    e.stopPropagation();
+    $(list).find(".profile-box").remove(); // a tap also counts as hovering over the name
+    document.body.classList.add(OPEN);
+  }
+
+  function close() {
+    if (!document.body.classList.contains(OPEN)) return;
+    document.body.classList.remove(OPEN);
+    $(list).find(".user-dropdown").hide();
+    $(list).find(".profile-box").remove();
+  }
+
+  list.addEventListener("click", open, true);
+  list.addEventListener("contextmenu", open, true); // a long press
+  document.addEventListener("pointerdown", function (e) {
+    if (!list.contains(e.target)) close();
+  }, true);
+  window.addEventListener("blur", close); // tapping the video leaves the page for its player
+})();
+
+
 /* === AFK USERS LAST === */
 /* Puts AFK users at the bottom of the user list for everyone, unless they turn off
    "Sort AFKers to bottom" in Options > Chat while in this room. CyTube shares its saved

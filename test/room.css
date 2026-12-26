@@ -592,6 +592,39 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   }
 }
 
+/* === NARROW USER LIST ON MOBILE === */
+/* On phones the user list is a narrow strip, and long names fade out. room.js adds
+   v4c-users-open to the body when it is tapped, which widens it over the messages without
+   moving them. Delete this section, and the one in room.js, to undo it. */
+@media (max-width: 767px) {
+  #chatwrap #userlist {
+    width: 50px;
+    cursor: pointer; /* iPhones ignore taps on plain elements without this */
+    scrollbar-width: none;
+  }
+  #chatwrap #userlist::-webkit-scrollbar { display: none; }
+  #userlist .userlist_item { display: flex; }
+  #userlist .userlist_item > span:first-child { flex: none; }
+  #userlist .userlist_item > span:nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.2em), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.2em), transparent);
+  }
+
+  /* The negative margin keeps the messages where they are */
+  .v4c-users-open #chatwrap #userlist { width: 104px; margin-right: -54px; }
+  .v4c-users-open.synchtube #chatwrap #userlist { margin-right: 0; margin-left: -54px; }
+  html body.v4c-users-open #main #chatwrap #userlist { background: #111316 !important; }
+  /* Puts the messages behind the list. Positioning the list instead would cut off the
+     menu that opens from a name. */
+  .v4c-users-open #chatwrap { isolation: isolate; }
+  .v4c-users-open #messagebuffer { position: relative; z-index: -1; }
+  .synchtube #userlist .userlist_item .user-dropdown { right: 120px; }
+}
+
 /* === NO VIDEO SIZE BUTTONS === */
 /* Hides the + and - above the video, now that the gaps can be dragged instead.
    Delete this section to undo it. */
