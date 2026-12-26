@@ -45,10 +45,11 @@
     var MIN_COLUMN = 96;
     var MAX_COLUMNS = 4;
     var GRACE = 16; // px around the list and the box where the mouse still keeps it open
-    var SWITCH_DELAY = 150; // ms on another name before the box switches to it
+    var STOP_DELAY = 80; // ms without moving that count as stopping on a name
     var NAME_MIDDLE = 18; // from the top of the box to the middle of the name in it
     var box = null; // the open user box
     var switching = 0; // timer
+    var heading = { x: 0, y: 0, lastX: 0, lastY: 0, time: 0 }; // where the mouse is going
     var user = null; // { entry, name, menu, options, expanded, locked, top } for the open box
 
     function isWide() { return document.body.classList.contains(WIDE); }
@@ -300,18 +301,34 @@
       else openBox($(item), true);
     }
 
-    // Desktop: shows the box for the name under the mouse, unless one is locked. With a box
-    // already open, the mouse has to stay on another name for a moment to switch to it, so
-    // names on the way to the box don't count.
+    // Desktop: shows the box for the name under the mouse, unless one is locked. It switches
+    // names at once, except while the mouse is moving sideways toward the box, so that names
+    // on the way there don't count. Stopping on one of those switches to it.
     function onHover(e) {
       clearTimeout(switching);
       if (phone.matches || e.pointerType !== "mouse" || e.buttons || (box && user.locked)) return;
+      var toBox = trackHeading(e);
       var item = e.target.closest(".userlist_item");
       if (!item || (box && user.entry[0] === item)) return;
-      if (!box) openBox($(item));
+      if (!box || !toBox) openBox($(item));
       else switching = setTimeout(function () {
         if (box && !user.locked && list.contains(item)) openBox($(item));
-      }, SWITCH_DELAY);
+      }, STOP_DELAY);
+    }
+
+    function trackHeading(e) {
+      // Recent movement counts most, which evens out small wobbles. After a pause, or time
+      // spent elsewhere on the page, it starts again.
+      var fresh = e.timeStamp - heading.time > 100;
+      heading.x = fresh ? 0 : heading.x / 2 + (e.clientX - heading.lastX);
+      heading.y = fresh ? 0 : heading.y / 2 + (e.clientY - heading.lastY);
+      heading.time = e.timeStamp;
+      heading.lastX = e.clientX;
+      heading.lastY = e.clientY;
+      if (!box) return false;
+      var boxOnLeft = box.getBoundingClientRect().left < list.getBoundingClientRect().left;
+      var toward = boxOnLeft ? -heading.x : heading.x;
+      return toward > 1 && toward > Math.abs(heading.y) / 2;
     }
 
     function isNear(el, e) {
@@ -376,6 +393,7 @@
     document.addEventListener("pointerdown", onTouch, true);
     list.addEventListener("touchmove", onSwipe, { passive: false });
     list.addEventListener("pointerover", onHover);
+    list.addEventListener("pointermove", onHover);
     list.addEventListener("pointerleave", stopSwitch);
     document.addEventListener("pointermove", followMouse, true);
     document.addEventListener("pointerover", followMouse, true);
@@ -401,6 +419,7 @@
         document.removeEventListener("pointerdown", onTouch, true);
         list.removeEventListener("touchmove", onSwipe);
         list.removeEventListener("pointerover", onHover);
+        list.removeEventListener("pointermove", onHover);
         list.removeEventListener("pointerleave", stopSwitch);
         document.removeEventListener("pointermove", followMouse, true);
         document.removeEventListener("pointerover", followMouse, true);
