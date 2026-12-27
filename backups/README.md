@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-short-drops` | Short connection drops kept out of chat, messages saved during them, and Connection Details in the labs menu (`connection.js`), plus everything before it |
 | `2026-12-27-expire-when-played` | Temporary links that expire 6 hours after the video starts playing instead of after it was added (`expire.js` and the link service), plus everything before it |
 | `2026-12-27-labs-menu` | The beaker as a menu with Christmas Theme, Annoying Alerts and New Autocomplete, moved out of Feature Toggles (`labs-menu.js`), plus everything before it. In `labs/`, the versions before this one have no beaker when restored |
 | `2026-12-27-autocomplete-toggle` | Tab Autocomplete as an option in Feature Toggles that starts on (`complete.js`), plus everything before it |
@@ -42,7 +43,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`. `labs/` is different: it holds the versions published to `?labs`, which `labs/publish.sh --restore NAME` puts back.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 

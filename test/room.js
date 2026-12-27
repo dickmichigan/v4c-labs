@@ -342,6 +342,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/eye.js');
    line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
 
+/* === SHORT CONNECTION DROPS === */
+/* Keeps short drops out of chat, saves messages sent during one, and adds the Connection Details
+   option, which lists when and why they happened. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/connection.js');
+
 /* === SEND KEY IN CHAT === */
 /* Makes Enter on a phone's keyboard send the chat message. Without this, Firefox for Android
    sees the add video box after the chat box and makes the key mean "next box": it presses Tab,
