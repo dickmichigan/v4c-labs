@@ -56,6 +56,7 @@
     var NAME_MIDDLE = 18; // from the top of the box to the middle of the name in it
     var box = null; // the open user box
     var returning = 0; // timer, while that delay runs
+    var broken = {}; // links of pictures that didn't load, so they aren't tried again
     var pointed = null; // the name under the mouse
     var fromBox = false; // the mouse was last in the box, not the list
     var keepKeyboard = false; // the current tap shouldn't close the phone's keyboard
@@ -84,10 +85,11 @@
       var image = (profile.image || "").replace(/^http:/i, "https:");
 
       // The v4c script only allows pictures from certain sites
-      if (image && (!window.trustAvatar || trustAvatar(image))) {
+      if (image && !broken[image] && (!window.trustAvatar || trustAvatar(image))) {
         var picture = make("img");
         picture.alt = "";
         picture.onerror = function () {
+          broken[image] = true;
           $(picture).remove();
           place();
         };
