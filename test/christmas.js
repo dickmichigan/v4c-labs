@@ -1,5 +1,5 @@
 /*
- * Christmas Theme, an option in the Feature Toggles menu. It starts turned on.
+ * Christmas Theme, an option in the labs menu (labs-menu.js). It starts turned on.
  *
  * While it is on, the room has the string of lights at the top, falling snow behind the page
  * and in the chat box, and a black background. From December 24 to 26 the v4c script also puts
@@ -43,11 +43,11 @@
     set: function (value) { hatDay = value; }
   });
 
-  // The v4c script, which makes the menu, can still be loading
+  // The menu can still be loading
   var tries = 0;
   function addOption() {
-    if (window.v4cScript && v4cScript.chatOptions) {
-      v4cScript.chatOptions.addToggleOption("christmas", "Christmas Theme",
+    if (window.RoomLabsMenu) {
+      RoomLabsMenu.add("christmas", "Christmas Theme",
         function (option) { set(option.value); }, on);
     } else if (++tries < 240) {
       setTimeout(addOption, 250);

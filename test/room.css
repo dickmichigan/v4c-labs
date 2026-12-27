@@ -2030,6 +2030,28 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
 }
 #v4c-info .dropdown-menu .icon { height: 18px; }
 
+/* === LABS MENU === */
+/* The beaker beside the clocks in the top bar and the menu that it opens, from labs-menu.js. Delete
+   this section, and the line in room.js that loads that file, to undo it. */
+#v4c-labs { float: right; }
+#v4c-labs > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 50px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: #fff;
+  opacity: 0.85;
+}
+#v4c-labs > button:is(:hover, :focus-visible), #v4c-labs.open > button { opacity: 1; }
+#v4c-labs .caret { margin: 0; }
+@media (max-width: 767px) {
+  #v4c-labs > button { height: 44px; }
+  #v4c-labs > .dropdown-menu { top: auto; bottom: 100%; } /* it is last in the phone menu, which would cut it off */
+}
+
 /* === THEME CARDS === */
 /* The two cards that themes.js makes in Options > General. The one in use has a brighter outline,
    and the other is faded. Delete this section, and the line in room.js that loads themes.js, to

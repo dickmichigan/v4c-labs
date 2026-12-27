@@ -23,7 +23,7 @@
  * Until then the chat box only holds what was typed. A text box can't have letters in two
  * colors, so its own text is made invisible and a copy with the faded letters is drawn over it.
  *
- * It is the Tab Autocomplete option in Feature Toggles, which starts turned on. While it is off,
+ * It is the New Autocomplete option in the labs menu (labs-menu.js), which starts turned on. While it is off,
  * Tab does the v4c script's own completion. The choice is saved in the viewer's browser.
  *
  * The looks are in the TAB COMPLETION section of room.css. To go back to the v4c script's own
@@ -323,15 +323,12 @@
     if (!on) cancel();
   }
 
-  // The v4c script, which makes the menu, can still be loading. Saving the room's settings runs
-  // this file again, and then the option that is already there works the new copy.
+  // The menu can still be loading
   var tries = 0;
   function addOption() {
-    if (window.RoomCompleteOption) return;
-    if (window.v4cScript && v4cScript.chatOptions) {
-      window.RoomCompleteOption = true;
-      v4cScript.chatOptions.addToggleOption("tabComplete", "Tab Autocomplete",
-        function (option) { if (window.V4CComplete) V4CComplete.set(option.value); }, on);
+    if (window.V4CComplete !== api) return; // a newer copy of this file is running
+    if (window.RoomLabsMenu) {
+      RoomLabsMenu.add("tabComplete", "New Autocomplete", function (option) { set(option.value); }, on);
     } else if (++tries < 240) {
       setTimeout(addOption, 250);
     }
@@ -356,8 +353,7 @@
   window.addEventListener("resize", onMove);
   window.addEventListener("scroll", onMove);
 
-  window.V4CComplete = {
-    set: set,
+  var api = window.V4CComplete = {
     // For the Tab button on phones. Returns whether it is turned on.
     next: function () {
       if (on) move(1);
