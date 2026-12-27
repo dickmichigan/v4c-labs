@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-gregorian-flush` | Gregorian as the default theme, without the Roundslop option, with flush button rows and a dark grey page, plus everything before it |
 | `2026-12-27-gregorian` | The Gregorian theme and the two theme cards in Options (`themes.js`), with Roundslop still a separate option too, plus everything before it |
 | `2026-12-27-christmas-toggle` | The Christmas theme as an option that starts off (`christmas.js`), plus everything before it |
 | `2026-12-27-tab-complete` | Tab completion with faded letters and a small list above the chat box (`complete.js`), and the Tab and Send buttons on phones, plus everything before it |
