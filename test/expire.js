@@ -12,6 +12,7 @@
  *
  * Not covered:
  *   - videos added by someone without this script, such as before allowing the room's JavaScript
+ *   - copies of restricted videos (restricted.js), whose links are already temporary
  *   - live streams and other .m3u8 links, which can't be opened through a stand-in
  *   - anything that opens a stand-in while it works, which then learns the real link
  *
@@ -26,6 +27,7 @@
   window.RoomExpire = true;
 
   var SERVICE = "https://fpwzedjhwlpdnjwottwm.supabase.co/functions/v1/go";
+  var COPIES = "https://roitest2-videos-4d8b8c.fly.dev/v/"; // the same as in restricted.js
   var LONG = 60 * 60; // seconds, the same limit as in the service
   var LENGTH_TIME = 8000; // ms to wait for a video's length
   var SERVICE_TIME = 20000; // ms
@@ -36,7 +38,8 @@
 
   function isCovered(video) {
     return video && (video.type === "fi" || video.type === "cm") &&
-      typeof video.id === "string" && video.id.indexOf(SERVICE + "/") !== 0;
+      typeof video.id === "string" && video.id.indexOf(SERVICE + "/") !== 0 &&
+      video.id.indexOf(COPIES) !== 0;
   }
 
   // Every way of adding a video goes through here: the box, the library and recent videos
