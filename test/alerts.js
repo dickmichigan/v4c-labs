@@ -1,19 +1,16 @@
 /*
  * Annoying Alerts, an experimental option in the Feature Toggles menu. It starts turned off.
  *
- * While it is on, the notices that the room adds to chat slide in from the top of the messages
- * instead, and leave after 5 seconds or when their x is clicked. These are new polls, people
- * joining and leaving, added and moved videos, lost connections and other [server] lines.
- * Messages that people or the bot write stay in chat, including the bot's private replies.
+ * While it is on, the notice of a new poll slides in at the top of the messages instead of being
+ * added at the bottom. It is the same orange box, with space around it. It leaves after 5 seconds
+ * or when its x is clicked, and clicking the box itself goes to the poll. It stays while the mouse
+ * is over it, and for 3 seconds after. A new poll also pulses a yellow outline around the chat.
+ * polls.js asks for that, at most once every 2 minutes, which is also its limit for the poll sound.
  *
- *   - Clicking a poll alert goes to the poll. The other alerts do nothing when clicked.
- *   - A new poll also pulses a yellow outline around the chat. polls.js asks for that, at most
- *     once every 2 minutes, which is also its limit for the poll sound.
- *   - "Disconnected" and "Kicked" stay until the connection is back or they are closed, because
- *     nothing else on the page says so.
- *   - A poll that opens while the page is out of sight waits until the viewer returns.
+ * Every other notice, such as people joining and leaving, stays in chat. A poll that opens while
+ * the page is out of sight waits until the viewer returns.
  *
- * While it is off, every notice appears in chat as usual. The choice is saved in the viewer's
+ * While it is off, polls appear in chat too, as usual. The choice is saved in the viewer's
  * browser. The styles are in the ANNOYING ALERTS section of room.css.
  *
  * To remove it, delete the line in room.js that loads this file.
@@ -23,18 +20,17 @@
   if (!chat || window.RoomAlerts) return;
 
   var SHOW_FOR = 5000; // ms
-  var MOST = 3; // other alerts at once, besides the poll's. The oldest makes room for a new one
+  var AFTER_HOVER = 3000; // ms that it stays, at least, after the mouse leaves it
   var LEAVE = 300; // ms, a little longer than the animation in room.css
   var KEY = CHANNEL.name + "_annoyingAlerts";
-  var NOTICES = ".poll-notify, .server-msg-reconnect, .server-msg-disconnect, .chat-addvideo, .chat-movevideo";
 
   var wrap = document.getElementById("chatwrap");
   var on = getOrDefault(KEY, false) === true;
   var pollAlert = null;
-  var waitingPoll = null; // the contents of a poll alert that opened while the page was hidden
+  var waitingPoll = null; // a poll's notice that came while the page was hidden
   var waitingPulse = false;
 
-  /* --- The alerts --- */
+  /* --- The alert --- */
 
   var stack = document.createElement("div");
   stack.id = "v4c-alerts";
@@ -49,13 +45,16 @@
     stack.style.height = chat.offsetHeight + "px";
   }
 
-  function button(className) {
-    var el = document.createElement("button");
-    el.type = "button";
-    el.className = className;
-    // Keeps a phone's keyboard as it is
-    el.addEventListener("mousedown", function (e) { e.preventDefault(); });
-    return el;
+  // The box is see-through, so this puts the chat's own background behind it, whatever the theme
+  function background() {
+    var layers = [];
+    for (var el = chat; el; el = el.parentElement) {
+      var color = getComputedStyle(el).backgroundColor;
+      if (color === "transparent" || /, 0\)$/.test(color)) continue;
+      layers.push("linear-gradient(" + color + ", " + color + ")");
+      if (color.indexOf("rgba") < 0) break;
+    }
+    return layers.concat("#111").join(", ");
   }
 
   function close(alert) {
@@ -67,54 +66,58 @@
     setTimeout(function () { alert.el.remove(); }, LEAVE);
   }
 
-  // kind is "poll", "lost" for a lost connection, or "" for the rest
-  function show(contents, kind) {
+  // line is the notice from chat. The alert uses it as it is, so it has the same styles.
+  function show(line) {
     place();
-    var alert = { el: document.createElement("div"), leaving: false, timer: 0 };
-    alert.el.className = "v4c-alert" + (kind ? " v4c-alert-" + kind : "");
-
-    var box = document.createElement("div");
-    var text = kind === "poll" ? button("v4c-alert-text") : document.createElement("div");
-    text.className = "v4c-alert-text";
-    text.appendChild(contents);
-    var x = button("v4c-alert-close");
-    x.textContent = "\u00d7";
-    x.title = "Close";
-    x.setAttribute("aria-label", "Close");
-    x.addEventListener("click", function () { close(alert); });
-    box.appendChild(text);
-    box.appendChild(x);
-    alert.el.appendChild(box);
+    if (pollAlert) close(pollAlert);
+    var alert = pollAlert = { el: document.createElement("div"), leaving: false, timer: 0 };
+    alert.el.className = "v4c-alert";
+    alert.el.innerHTML = '<div><div class="v4c-alert-box">' +
+      '<button type="button" class="v4c-alert-close" title="Close" aria-label="Close">&times;</button></div></div>';
     alert.el.v4cAlert = alert;
 
-    if (kind === "poll") {
-      if (pollAlert) close(pollAlert);
-      pollAlert = alert;
-      text.title = "Go to the poll";
-      text.addEventListener("click", function () {
-        close(alert);
-        goToPoll();
-      });
-      stack.prepend(alert.el);
-    } else {
-      // Below the poll's, so that it doesn't move away from a click
-      if (pollAlert) pollAlert.el.after(alert.el);
-      else stack.prepend(alert.el);
-      var others = Array.prototype.filter.call(stack.children, function (el) {
-        return el.v4cAlert !== pollAlert && !el.v4cAlert.leaving;
-      });
-      others.slice(MOST).forEach(function (el) { close(el.v4cAlert); });
+    function open() {
+      close(alert);
+      goToPoll();
     }
+    line.title = "Go to the poll";
+    line.tabIndex = 0;
+    line.setAttribute("role", "button");
+    line.addEventListener("click", open);
+    line.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      open();
+    });
 
-    alert.timer = setTimeout(function expire() {
-      if (kind === "lost" && (KICKED || socket.connected === false)) alert.timer = setTimeout(expire, 1000);
-      else close(alert);
-    }, SHOW_FOR);
+    var box = alert.el.querySelector(".v4c-alert-box");
+    box.style.background = background();
+    // Keeps a phone's keyboard as it is
+    box.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    box.querySelector(".v4c-alert-close").addEventListener("click", function () { close(alert); });
+    box.prepend(line);
+    stack.prepend(alert.el);
+
+    var until = performance.now() + SHOW_FOR;
+    function wait() {
+      clearTimeout(alert.timer);
+      if (!alert.leaving) alert.timer = setTimeout(function () { close(alert); }, until - performance.now());
+    }
+    box.addEventListener("pointerenter", function (e) {
+      if (e.pointerType !== "touch") clearTimeout(alert.timer);
+    });
+    box.addEventListener("pointerleave", function (e) {
+      if (e.pointerType === "touch") return;
+      until = Math.max(until, performance.now() + AFTER_HOVER);
+      wait();
+    });
+    wait();
   }
 
-  function showPoll(contents) {
-    if (document.hidden) waitingPoll = contents;
-    else show(contents, "poll");
+  function take(line) {
+    line.remove();
+    if (document.hidden) waitingPoll = line;
+    else show(line);
   }
 
   function goToPoll() {
@@ -173,57 +176,16 @@
     wrap.appendChild(outline);
   }
 
-  /* --- Taking the notices out of chat --- */
-
-  function contentsOf(line) {
-    var copy = line.cloneNode(true);
-    // Server lines start with a time and the name [server]
-    copy.querySelectorAll(".timestamp, .username").forEach(function (el) { el.remove(); });
-    var contents = document.createDocumentFragment();
-    while (copy.firstChild) contents.appendChild(copy.firstChild);
-    return contents;
-  }
-
-  function isServerLine(line) {
-    return line.classList.contains("chat-msg-\\$server\\$") &&
-      !!line.querySelector(".server-whisper") && !line.querySelector(".msg-botpm");
-  }
-
-  // "Show Server Messages" is off in the Feature Toggles menu
-  function serverLinesHidden() { return chat.classList.contains("hide-servmsg"); }
-
-  function take(line) {
-    var server = isServerLine(line);
-    if (!server && !line.matches(NOTICES)) return;
-    var contents = contentsOf(line);
-    line.remove();
-    if (line.matches(".poll-notify")) showPoll(contents);
-    else if (line.matches(".server-msg-disconnect")) show(contents, "lost");
-    else if (!server || !serverLinesHidden()) show(contents, "");
-  }
+  /* --- Taking the notice out of chat --- */
 
   // This runs before the browser draws the new line, so it is never seen in chat
   var watcher = new MutationObserver(function (records) {
     records.forEach(function (record) {
       record.addedNodes.forEach(function (node) {
-        if (node.nodeType === 1 && node.parentNode === chat) take(node);
+        if (node.nodeType === 1 && node.parentNode === chat && node.matches(".poll-notify")) take(node);
       });
     });
   });
-
-  // Joining, leaving and the v4c script's own notices all go through this function. Taking them
-  // here, before they reach chat, stops them from pushing out older messages and from setting
-  // off "New Messages Below".
-  function takeWhispers() {
-    var room = window[CHANNEL.name];
-    if (!room || !room.VirtualWhisper) return false;
-    var original = room.VirtualWhisper;
-    room.VirtualWhisper = function (message, fromBot) {
-      if (!on || fromBot) return original.apply(this, arguments);
-      if (!serverLinesHidden()) show(document.createTextNode(message), "");
-    };
-    return true;
-  }
 
   /* --- Turning it on and off --- */
 
@@ -269,15 +231,14 @@
   function takeFirst() {
     var polls = chat.querySelectorAll(".poll-notify");
     var last = polls[polls.length - 1];
-    chat.querySelectorAll(".poll-notify, .server-msg-reconnect").forEach(function (line) { line.remove(); });
     if (!last) return;
     last.innerHTML = last.innerHTML.replace(/^(.+?) opened a poll: /, "Old poll by $1 is open: ");
-    showPoll(contentsOf(last));
+    take(last);
   }
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
-    if (waitingPoll) show(waitingPoll, "poll");
+    if (waitingPoll) show(waitingPoll);
     waitingPoll = null;
     if (waitingPulse) drawPulse();
     waitingPulse = false;
@@ -292,7 +253,6 @@
   }).observe(chat);
 
   window.RoomAlerts = { pulse: pulse };
-  whenReady(takeWhispers);
   whenReady(addOption);
   if (on) {
     takeFirst();
