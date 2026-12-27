@@ -3,15 +3,15 @@
  *
  * - Drag the vertical gap to change how wide the video and chat columns are.
  *   Which side the video is on stays up to the viewer's CyTube layout setting.
- * - Drag a horizontal gap to change how tall the video and chat are.
- * - Drag a corner, where the gaps cross, to do both.
+ * - Drag the gap under the button rows to change how tall the video and chat are.
+ * - Drag the corner, where the two gaps cross, to do both.
  * - Drag the edge between the user list and the messages to change how wide the
  *   list is. Long names fade out. Dragged all the way in, each name becomes a dot
  *   in that name's color.
  * - In cinema mode, drag the edge between the chat and the video to change how wide
  *   the chat is. This is saved separately from the normal layout. The user list's
  *   edge works there too.
- * - Double-click a line or corner to put it back to normal.
+ * - Double-click a line or the corner to put it back to normal.
  *
  * Each viewer's layout is saved in their own browser. It is off on narrow
  * windows, where CyTube stacks the columns, and in the HD and chat-only layouts.
@@ -255,12 +255,12 @@
   }
 
   var lineX = add("rz-line");
-  var lines = [add("rz-line"), add("rz-line")]; // above and below the button row
+  var lineY = add("rz-line"); // between the button rows and the playlist and polls
   var lineU = add("rz-line"); // between the user list and the messages
   var gripU = add("rz-u");
   var gripX = add("rz-x");
-  var gripsY = [add("rz-y"), add("rz-y")];
-  var gripsXY = [add("rz-xy"), add("rz-xy")];
+  var gripY = add("rz-y");
+  var gripXY = add("rz-xy");
   body.appendChild(layer);
 
   function put(el, left, top, width, height) {
@@ -293,7 +293,7 @@
     var chatShown = !cinema || body.classList.contains("fw-chat-open");
     gripX.hidden = lineX.hidden = !chatShown;
     // The video fills the height of the window in cinema mode, so nothing drags up or down
-    gripsY.concat(gripsXY, lines).forEach(function (el) { el.hidden = cinema; });
+    gripY.hidden = gripXY.hidden = lineY.hidden = cinema;
     if (cinema) placeCinema(o);
     else placePage(o);
 
@@ -316,7 +316,6 @@
     var video = box(document.querySelector("#videowrap .embed-responsive"));
     var chat = box($id("chatheader"));
     var form = box(document.querySelector("#chatwrap form"));
-    var controls = box($id("controlsrow"));
     var bottom = box($id("playlistrow"));
     var top = Math.min(chat.top, box($id("videowrap")).top);
 
@@ -325,21 +324,16 @@
     // Lets each button row touch the box above it when one column ends higher up
     root.style.setProperty("--v4c-lift-video", (mainEnd - video.bottom).toFixed(2) + "px");
     root.style.setProperty("--v4c-lift-chat", (mainEnd - form.bottom).toFixed(2) + "px");
-    var ys = [
-      gap(mainEnd, Math.max(mainEnd, controls.top), 8), // no gap here, so keep it thin
-      gap(lowestEdge($id("controlsrow")), bottom.top, 10)
-    ];
-    var end = Math.max(bottom.bottom, ys[1][0] + ys[1][1]);
+    var y = gap(lowestEdge($id("controlsrow")), bottom.top, 10);
+    var end = Math.max(bottom.bottom, y[0] + y[1]);
     var left = Math.min(video.left, chat.left);
     var width = Math.max(video.right, chat.right) - left;
 
     put(gripX, x[0] - o.left, top - o.top, x[1], end - top);
     put(lineX, x[0] + x[1] / 2 - 3 - o.left, top - o.top, 6, end - top);
-    ys.forEach(function (y, i) {
-      put(gripsY[i], left - o.left, y[0] - o.top, width, y[1]);
-      put(lines[i], left - o.left, y[0] + y[1] / 2 - 3 - o.top, width, 6);
-      put(gripsXY[i], x[0] - 4 - o.left, y[0] - o.top, x[1] + 8, y[1]);
-    });
+    put(gripY, left - o.left, y[0] - o.top, width, y[1]);
+    put(lineY, left - o.left, y[0] + y[1] / 2 - 3 - o.top, width, 6);
+    put(gripXY, x[0] - 4 - o.left, y[0] - o.top, x[1] + 8, y[1]);
   }
 
   function cinemaOnRight() { return body.classList.contains("fw-chat-right"); }
@@ -432,8 +426,8 @@
 
   grip(gripU, lineU, false, false, true);
   grip(gripX, null, true, false);
-  gripsY.forEach(function (el, i) { grip(el, lines[i], false, true); });
-  gripsXY.forEach(function (el, i) { grip(el, lines[i], true, true); });
+  grip(gripY, lineY, false, true);
+  grip(gripXY, lineY, true, true);
 
   /* ---- keep up with the rest of the page ---- */
 
