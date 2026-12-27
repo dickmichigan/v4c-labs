@@ -1831,12 +1831,13 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
 }
 
 
-/* === ROUNDSLOP === */
-/* The look of the Roundslop option, which roundslop.js turns on by adding v4c-roundslop to the
-   body. Nothing here applies while the option is off. Boxes that touch, such as the chat and
-   the buttons under it, are rounded as one box, so only their outer corners change.
-   Delete this section, and the line in room.js that loads roundslop.js, to undo it. */
-body.v4c-roundslop {
+/* === GREGORIAN === */
+/* The look of the Gregorian theme, on top of Slate and the v4c script's Dark Room Theme. themes.js
+   adds v4c-gregorian to the body while it is chosen, so nothing here applies to the legacy themes.
+   Boxes that touch, such as the chat and the buttons under it, are rounded as one box, so only
+   their outer corners change. To remove the theme, delete this section and Gregorian's line in
+   themes.js. */
+body.v4c-gregorian {
   --v4c-round: 5px;
   --v4c-row: #1a1c1f; /* behind the rows of buttons */
   --v4c-button-line: rgba(255, 255, 255, 0.12); /* between buttons. A higher last number is brighter */
@@ -1844,39 +1845,39 @@ body.v4c-roundslop {
 }
 
 /* Boxes that stand on their own */
-.v4c-roundslop :is(#pollwrap, #rightpane #queue, #motdwrap, #v4c-user, #v4c-complete-list, .modal-content, .dropdown-menu),
-.v4c-roundslop #mainpage :is(.well, .alert):not(#pollwrap > .well) { border-radius: var(--v4c-round) !important; }
-.v4c-roundslop #rightpane #plmeta { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
-.v4c-roundslop #pmbar > .pm-panel,
-.v4c-roundslop #pmbar > .pm-panel > .panel-heading { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
+.v4c-gregorian :is(#pollwrap, #rightpane #queue, #motdwrap, #v4c-user, #v4c-complete-list, .modal-content, .dropdown-menu),
+.v4c-gregorian #mainpage :is(.well, .alert):not(#pollwrap > .well) { border-radius: var(--v4c-round) !important; }
+.v4c-gregorian #rightpane #plmeta { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+.v4c-gregorian #pmbar > .pm-panel,
+.v4c-gregorian #pmbar > .pm-panel > .panel-heading { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
 
 /* The video and chat, except in cinema mode and while typing on a phone, where they fill the
    screen to its edges */
-body.v4c-roundslop:not(.fw):not(.v4c-typing) #videowrap .embed-responsive:not(:fullscreen) { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
-body.v4c-roundslop:not(.fw):not(.v4c-typing):not(.synchtube) #userlist,
-body.v4c-roundslop:not(.fw):not(.v4c-typing).synchtube #messagebuffer { border-top-left-radius: var(--v4c-round) !important; }
-body.v4c-roundslop:not(.fw):not(.v4c-typing):not(.synchtube) :is(#messagebuffer, #v4c-alerts),
-body.v4c-roundslop:not(.fw):not(.v4c-typing).synchtube #userlist { border-top-right-radius: var(--v4c-round) !important; }
+body.v4c-gregorian:not(.fw):not(.v4c-typing) #videowrap .embed-responsive:not(:fullscreen) { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
+body.v4c-gregorian:not(.fw):not(.v4c-typing):not(.synchtube) #userlist,
+body.v4c-gregorian:not(.fw):not(.v4c-typing).synchtube #messagebuffer { border-top-left-radius: var(--v4c-round) !important; }
+body.v4c-gregorian:not(.fw):not(.v4c-typing):not(.synchtube) :is(#messagebuffer, #v4c-alerts),
+body.v4c-gregorian:not(.fw):not(.v4c-typing).synchtube #userlist { border-top-right-radius: var(--v4c-round) !important; }
 
 /* The rows of buttons, which touch the boxes above them */
-body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
 
-body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { background-color: var(--v4c-row); }
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { background-color: var(--v4c-row); }
 
 /* The buttons in the corners of the rows, so that their highlight stays inside the corner */
-body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #plcontrol) > .btn:nth-child(1 of :not([style*="display: none"])) { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
-body.v4c-roundslop:not(.hd) #mainpage #videocontrols > .btn:nth-last-child(1 of :not([style*="display: none"])) { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #plcontrol) > .btn:nth-child(1 of :not([style*="display: none"])) { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
+body.v4c-gregorian:not(.hd) #mainpage #videocontrols > .btn:nth-last-child(1 of :not([style*="display: none"])) { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
 
 /* On desktop there is no outline around the rows, and the one around the chat box has their color.
    Nothing moves, because both are still there. */
 @media (min-width: 992px) {
-  body.v4c-roundslop:not(.fw):not(.hd) :is(#chatline, #guestlogin > *) { border-color: var(--v4c-row); }
-  body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-color: transparent; }
+  body.v4c-gregorian:not(.fw):not(.hd) :is(#chatline, #guestlogin > *) { border-color: var(--v4c-row); }
+  body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-color: transparent; }
 }
 
 /* The lines between buttons, each at the left edge of a button that has another before it */
-body.v4c-roundslop:not(.hd) #leftcontrols > .btn { position: relative; }
-body.v4c-roundslop:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .btn:not([style*="display: none"]) ~ .btn::after {
+body.v4c-gregorian:not(.hd) #leftcontrols > .btn { position: relative; }
+body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .btn:not([style*="display: none"]) ~ .btn::after {
   content: "";
   position: absolute;
   top: var(--v4c-button-line-gap);
@@ -1890,37 +1891,37 @@ body.v4c-roundslop:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
 /* Where the columns stack, the chat keeps a flat top, flush with the video above it, and the two
    rows of buttons are one box */
 @media (max-width: 991px) {
-  body.v4c-roundslop:not(.fw) #chatwrap :is(#userlist, #messagebuffer, #v4c-alerts) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols::before,
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols > .btn.btn { border-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw) #chatwrap :is(#userlist, #messagebuffer, #v4c-alerts) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols::before,
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols > .btn.btn { border-radius: 0 !important; }
 }
 @media (max-width: 767px) {
   /* On phones the chat box ends the chat, and the add video box, when there is one, starts the
      box of buttons */
-  body.v4c-roundslop:not(.fw):not(.v4c-typing) #chatline { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
-  body.v4c-roundslop:not(.fw):not(.v4c-typing) #v4c-send { border-bottom-right-radius: var(--v4c-round) !important; }
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols::before { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #rightcontrols::before { border-radius: 0 !important; }
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols::before { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
-  .v4c-roundslop #v4c-add-extras:not(.v4c-open) + #addfromurl #mediaurl,
-  .v4c-roundslop #v4c-add-extras.v4c-open > .btn:nth-child(1 of :not([hidden])) { border-top-left-radius: var(--v4c-round) !important; }
-  .v4c-roundslop #v4c-add-extras:not(.v4c-open) + #addfromurl #v4c-add-video,
-  .v4c-roundslop #v4c-add-extras.v4c-open > .btn:nth-last-child(1 of :not([hidden])) { border-top-right-radius: var(--v4c-round) !important; }
-  .v4c-roundslop #v4c-emotes-bar > :first-child { border-top-left-radius: var(--v4c-round) !important; }
-  .v4c-roundslop #v4c-emotes-bar > :last-child { border-top-right-radius: var(--v4c-round) !important; }
-  .v4c-roundslop #v4c-emotes-grid { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+  body.v4c-gregorian:not(.fw):not(.v4c-typing) #chatline { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+  body.v4c-gregorian:not(.fw):not(.v4c-typing) #v4c-send { border-bottom-right-radius: var(--v4c-round) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols::before { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #rightcontrols::before { border-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols::before { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
+  .v4c-gregorian #v4c-add-extras:not(.v4c-open) + #addfromurl #mediaurl,
+  .v4c-gregorian #v4c-add-extras.v4c-open > .btn:nth-child(1 of :not([hidden])) { border-top-left-radius: var(--v4c-round) !important; }
+  .v4c-gregorian #v4c-add-extras:not(.v4c-open) + #addfromurl #v4c-add-video,
+  .v4c-gregorian #v4c-add-extras.v4c-open > .btn:nth-last-child(1 of :not([hidden])) { border-top-right-radius: var(--v4c-round) !important; }
+  .v4c-gregorian #v4c-emotes-bar > :first-child { border-top-left-radius: var(--v4c-round) !important; }
+  .v4c-gregorian #v4c-emotes-bar > :last-child { border-top-right-radius: var(--v4c-round) !important; }
+  .v4c-gregorian #v4c-emotes-grid { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
 
-  .v4c-roundslop:not(.fw) :is(#v4c-add-buttons #v4c-paste, #v4c-add-buttons > .btn, #v4c-add-extras > .btn, #v4c-emotes-bar > .btn, #chatwrap #v4c-tab, #chatwrap #v4c-send):not(:active),
-  .v4c-roundslop #v4c-emotes > #v4c-emotes-grid { background-color: var(--v4c-row); }
+  .v4c-gregorian:not(.fw) :is(#v4c-add-buttons #v4c-paste, #v4c-add-buttons > .btn, #v4c-add-extras > .btn, #v4c-emotes-bar > .btn, #chatwrap #v4c-tab, #chatwrap #v4c-send):not(:active),
+  .v4c-gregorian #v4c-emotes > #v4c-emotes-grid { background-color: var(--v4c-row); }
 
   /* The rows are in another order here, and some have full-height lines already */
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #videocontrols > .btn.btn { border-radius: 0 !important; }
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #voteskip { border-top-right-radius: calc(var(--v4c-round) - 1px) !important; }
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols > #emotelistbtn { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols > #selfClearbtn { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
-  body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #videocontrols) > .btn { border-right-width: 0 !important; border-left-width: 0 !important; }
-  body.v4c-roundslop:not(.hd) :is(#leftcontrols > #checkitout, #leftcontrols > #newpollbtn, #videocontrols > #curtaintoggle)::after {
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #videocontrols > .btn.btn { border-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #voteskip { border-top-right-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols > #emotelistbtn { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols > #selfClearbtn { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #videocontrols) > .btn { border-right-width: 0 !important; border-left-width: 0 !important; }
+  body.v4c-gregorian:not(.hd) :is(#leftcontrols > #checkitout, #leftcontrols > #newpollbtn, #videocontrols > #curtaintoggle)::after {
     content: "";
     position: absolute;
     top: var(--v4c-button-line-gap);
@@ -1930,18 +1931,18 @@ body.v4c-roundslop:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
     background: var(--v4c-button-line);
     pointer-events: none;
   }
-  body.v4c-roundslop #leftcontrols > #emotelistbtn#emotelistbtn::after,
-  body.v4c-roundslop #videocontrols > #volumeButtonDown#volumeButtonDown::after { content: none; }
+  body.v4c-gregorian #leftcontrols > #emotelistbtn#emotelistbtn::after,
+  body.v4c-gregorian #videocontrols > #volumeButtonDown#volumeButtonDown::after { content: none; }
   /* These have a border each. The Add button's ::after is its triangle. The edge between a text
      box and the button beside it stays. */
-  .v4c-roundslop #v4c-add-buttons .btn + .btn,
-  .v4c-roundslop #v4c-add-extras .btn:not([hidden]) ~ .btn,
-  .v4c-roundslop #v4c-emotes-bar > .btn + .btn { position: relative; border-left-color: transparent; }
-  body.v4c-roundslop:not(.fw) #v4c-send { border-left-color: transparent; }
-  body.v4c-roundslop:not(.fw) #v4c-send::before,
-  .v4c-roundslop #v4c-add-buttons .btn + .btn::before,
-  .v4c-roundslop #v4c-add-extras .btn:not([hidden]) ~ .btn::before,
-  .v4c-roundslop #v4c-emotes-bar > .btn + .btn::before {
+  .v4c-gregorian #v4c-add-buttons .btn + .btn,
+  .v4c-gregorian #v4c-add-extras .btn:not([hidden]) ~ .btn,
+  .v4c-gregorian #v4c-emotes-bar > .btn + .btn { position: relative; border-left-color: transparent; }
+  body.v4c-gregorian:not(.fw) #v4c-send { border-left-color: transparent; }
+  body.v4c-gregorian:not(.fw) #v4c-send::before,
+  .v4c-gregorian #v4c-add-buttons .btn + .btn::before,
+  .v4c-gregorian #v4c-add-extras .btn:not([hidden]) ~ .btn::before,
+  .v4c-gregorian #v4c-emotes-bar > .btn + .btn::before {
     content: "";
     position: absolute;
     top: var(--v4c-button-line-gap);
