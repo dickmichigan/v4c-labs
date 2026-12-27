@@ -1,10 +1,14 @@
-# CHANGE-ME: app names are shared by everyone on Fly.io, so pick a unique one
-app = "CHANGE-ME"
+app = "roitest2-videos-4d8b8c"
 primary_region = "iad"
 
 [env]
   ROOM = "roitest2"
   DATA_DIR = "/data"
+
+# The spare YouTube account's sign-in, stored only as a Fly secret, base64 encoded
+[[files]]
+  guest_path = "/run/cookies.txt"
+  secret_name = "YT_COOKIES"
 
 [http_service]
   internal_port = 8080

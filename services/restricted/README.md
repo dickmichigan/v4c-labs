@@ -4,16 +4,12 @@ Makes temporary copies of age-restricted YouTube videos of up to 2 hours for roi
 
 ## Setup
 
-1. Pick an app name. Put it in `fly.toml`, and in `SERVICE` in `test/restricted.js`.
-2. `fly apps create NAME`, then `fly deploy --ha=false`, so there is only one machine and one disk.
-3. The YouTube sign-in is a cookies file from a spare account, stored only as a Fly secret. Never commit it.
-   - Export it from a Firefox profile that is used for nothing else and is closed: `yt-dlp --cookies-from-browser "firefox:PATH OF THE PROFILE" --cookies cookies.txt --skip-download URL`
-   - Save it, base64 encoded, as the secret `YT_COOKIES`, and delete the file.
-   - Add this to `fly.toml` and deploy again:
+The app is `roitest2-videos-4d8b8c`. To set it up again under another name, change it in `fly.toml` and in `SERVICE` in `test/restricted.js`.
 
-         [[files]]
-           guest_path = "/run/cookies.txt"
-           secret_name = "YT_COOKIES"
+1. `fly apps create NAME`
+2. The YouTube sign-in is a cookies file from a spare account, stored only as a Fly secret. Never commit it. Export it from a Firefox profile that is used for nothing else and is closed: `yt-dlp --cookies-from-browser "firefox:PATH OF THE PROFILE" --cookies cookies.txt --skip-download URL`
+3. Save it, base64 encoded, as the secret `YT_COOKIES`, with `fly secrets import --stage`, and delete the file.
+4. `fly deploy --ha=false`, so there is only one machine and one disk.
 
 ## If it stops working
 

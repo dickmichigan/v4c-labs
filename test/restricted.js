@@ -17,7 +17,7 @@
   if (CHANNEL.name.toLowerCase() !== "roitest2") return;
   window.RoomRestricted = true;
 
-  var SERVICE = "https://CHANGE-ME.fly.dev";
+  var SERVICE = "https://roitest2-videos-4d8b8c.fly.dev";
   var CHECK_EVERY = 2000; // ms
   var ANSWER_TIME = 30000; // ms, because the server may have to start first
   var MISSES = 5; // checks in a row that can fail before giving up
