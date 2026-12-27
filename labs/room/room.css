@@ -1248,6 +1248,47 @@ body:has(#logoutform) #mainpage #motdrow { display: none; }
 /* With no text height, this is measured from the bottom of the letters */
 .v4c-chat-clocks #messagebuffer .timestamp::after { inset: -15px 1px -7px -6px; }
 
+/* === CHAT TEXT SIZE === */
+/* The three boxes to the left of Feature Toggles, and the size they give the messages. text-size.js
+   makes them, and sets --v4c-text-add to what is added to every size, such as 2pt or -2pt.
+   Delete this section, and the line in room.js that loads text-size.js, to undo it. */
+#v4c-text-size { display: flex; flex: none; margin: 0 2px; padding: 0; opacity: 0.5; transition: opacity 0.15s; }
+#v4c-text-size.v4c-off { display: none; }
+/* Solid while the mouse is near: anywhere in the row above the chat. Phones have no mouse, so there
+   it is only while a box is pressed. */
+@media (hover: hover) {
+  #chatheader:hover > #v4c-text-size { opacity: 1; }
+}
+#v4c-text-size:is(:active, :focus-within) { opacity: 1; }
+#v4c-text-size > .btn {
+  display: flex;
+  float: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px; /* the same as Feature Toggles */
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+#v4c-text-size > .btn:nth-child(2) { align-items: baseline; width: 24px; margin: 0 1px; line-height: 20px; }
+#v4c-text-size b { font-size: 14px; }
+#v4c-text-size small { font-size: 9px; font-weight: bold; }
+/* When there is little space, the end of "connected users" goes instead of a button moving to a second row */
+#chatheader:has(> #v4c-text-size:not(.v4c-off)) > #usercount {
+  flex: 1 1 50px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#messagebuffer.v4c-text-sized > div { font-size: calc(1em + var(--v4c-text-add)); }
+/* These have sizes of their own in CyTube and the v4c script */
+#messagebuffer.v4c-text-sized :is(.poll-notify, .server-whisper) { font-size: max(8px, 13px + var(--v4c-text-add)); }
+#messagebuffer.v4c-text-sized .timestamp { font-size: max(8px, 8pt + var(--v4c-text-add)); }
+
 /* === NO BLUE LINES ON HOVER === */
 /* The v4c script turns all of a person's messages blue while the mouse is over one of them.
    This hides that. Messages that mention you keep the v4c stylesheet's own highlight, which
