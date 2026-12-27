@@ -25,8 +25,15 @@ const BEFORE = 12; // seconds before the end of a video. CyTube says every 5 whe
 const LOOK_EVERY = 2000; // ms, only while a copy in the playlist isn't ready
 const ONCE = 5000; // ms before asking CyTube for the same change again
 
-// "on" listens to CyTube's events and "send" sends one. Returns a function that stops it.
+let stopLast = () => {};
+
+// "on" listens to CyTube's events and "send" sends one. The bot can call this again with a new
+// connection, if CyTube moves the room to another server. That stops the one before it.
 function watch({ on, send, service = SERVICE, origin = ORIGIN, lookEvery = LOOK_EVERY }) {
+  stopLast();
+  let stopped = false;
+  const listen = (event, handle) => on(event, (data) => { if (!stopped) handle(data); });
+
   let playlist = [];
   let current = null; // number of the item that is playing
   let length = 0; // seconds
@@ -63,6 +70,7 @@ function watch({ on, send, service = SERVICE, origin = ORIGIN, lookEvery = LOOK_
   }
 
   function check() {
+    if (stopped) return;
     for (const item of playlist) {
       if (stateOf(item) === "failed" && once(`delete ${item.uid}`)) send("delete", item.uid);
     }
@@ -105,6 +113,7 @@ function watch({ on, send, service = SERVICE, origin = ORIGIN, lookEvery = LOOK_
       });
       if (!response.ok) throw new Error(`status ${response.status}`);
       const list = await response.json(); // only the ones that aren't ready
+      if (stopped) return;
       for (const { media: { id } } of waiting) {
         const before = states.get(id);
         const token = id.slice(`${service}/v/`.length).replace(".mp4", "");
@@ -119,12 +128,12 @@ function watch({ on, send, service = SERVICE, origin = ORIGIN, lookEvery = LOOK_
     check();
   }
 
-  on("playlist", (items) => {
+  listen("playlist", (items) => {
     playlist = items.slice();
     look();
     check();
   });
-  on("queue", ({ item, after }) => {
+  listen("queue", ({ item, after }) => {
     insert(item, after);
     const target = returning.get(item.media.id);
     if (target !== undefined) {
@@ -134,37 +143,40 @@ function watch({ on, send, service = SERVICE, origin = ORIGIN, lookEvery = LOOK_
     look();
     check();
   });
-  on("delete", ({ uid }) => {
+  listen("delete", ({ uid }) => {
     playlist = playlist.filter((item) => item.uid !== uid);
     check();
   });
-  on("moveVideo", ({ from, after }) => {
+  listen("moveVideo", ({ from, after }) => {
     const item = find(from);
     if (!item) return;
     playlist = playlist.filter((other) => other !== item);
     insert(item, after);
     check();
   });
-  on("setTemp", ({ uid, temp }) => {
+  listen("setTemp", ({ uid, temp }) => {
     const item = find(uid);
     if (item) item.temp = temp;
   });
-  on("setCurrent", (uid) => {
+  listen("setCurrent", (uid) => {
     current = uid;
     left = Infinity;
     check();
   });
-  on("changeMedia", ({ seconds }) => {
+  listen("changeMedia", ({ seconds }) => {
     length = seconds;
     left = length || Infinity;
   });
-  on("mediaUpdate", ({ currentTime }) => {
+  listen("mediaUpdate", ({ currentTime }) => {
     left = length ? length - currentTime : Infinity;
     check();
   });
 
   const timer = setInterval(look, lookEvery);
-  return () => clearInterval(timer);
+  stopLast = () => {
+    stopped = true;
+    clearInterval(timer);
+  };
 }
 
 module.exports = { watch };
