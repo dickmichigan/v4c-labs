@@ -1735,63 +1735,46 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
 }
 */
 
-/* === ANNOYING ALERTS === */
-/* The poll alert that alerts.js slides in over the top of the messages, and the yellow outline
-   around the chat for a new poll. The orange box is the v4c styles' own .poll-notify, as in chat.
-   Nothing here applies while the option is off, except the space above a poll. Delete this
-   section, and the line in room.js that loads alerts.js, to undo it. */
-#v4c-alerts {
-  position: absolute;
-  z-index: 4; /* over the messages, under the user box */
-  overflow: hidden;
-  pointer-events: none; /* the messages under it still work */
-}
-/* Growing from nothing slides the alert down */
-.v4c-alert {
-  display: grid;
-  grid-template-rows: 1fr;
-  animation: v4c-alert-in 0.28s ease-out;
-}
-.v4c-alert.v4c-leaving {
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 0.25s ease-in, opacity 0.25s ease-in;
-}
-@keyframes v4c-alert-in { from { grid-template-rows: 0fr; } }
-.v4c-alert > div {
-  display: flex;
-  align-items: flex-end;
-  min-height: 0;
-  overflow: hidden;
-}
-.v4c-alert-box {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  margin: 10px; /* the space around the box */
-  pointer-events: auto;
-}
-.v4c-alert-box > .poll-notify {
-  margin: 0;
-  padding: 0 26px; /* keeps the text clear of the x, and centered */
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.v4c-alert-close {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 26px;
-  height: 26px; /* one line of the box's text */
+/* === CHAT NOTICES === */
+/* The x on the notices in chat, and the yellow outline around the chat for a new poll, which only
+   shows for those who turn on Annoying Alerts. Both are made by alerts.js. Delete this section,
+   and the line in room.js that loads alerts.js, to undo it. */
+.v4c-notice-close {
   padding: 0;
   border: 0;
   background: none;
-  color: #f90;
+  color: inherit;
   font-size: 18px;
   line-height: 1;
   opacity: 0.7;
 }
-.v4c-alert-close:is(:hover, :focus-visible) { opacity: 1; }
+.v4c-notice-close::before { content: "\00d7"; }
+.v4c-notice-close:is(:hover, :focus-visible) { opacity: 1; }
+
+/* The boxes: polls, and the connection */
+#messagebuffer > :is(.poll-notify, .server-msg-reconnect, .server-msg-disconnect).v4c-notice {
+  position: relative;
+  padding-right: 26px; /* keeps the text clear of the x, and centered */
+  padding-left: 26px;
+}
+:is(.poll-notify, .server-msg-reconnect, .server-msg-disconnect) > .v4c-notice-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 26px;
+  height: 100%;
+  max-height: 26px; /* one line of a poll's text */
+}
+.poll-notify.v4c-notice { cursor: pointer; }
+
+/* The lines: people joining and leaving. The margins give a larger area to click without making
+   the line taller. */
+#messagebuffer > div:not(.poll-notify, .server-msg-reconnect, .server-msg-disconnect) > .v4c-notice-close {
+  margin: -6px 0;
+  padding: 6px 8px;
+  font-size: 15px;
+  vertical-align: baseline;
+}
 
 #v4c-chat-pulse {
   position: absolute;
@@ -1804,13 +1787,8 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
 }
 @keyframes v4c-chat-pulse { 50% { opacity: 1; } }
 
-/* Where a click on the poll alert scrolls to, clear of the top bar */
+/* Where a click on a poll's notice scrolls to, clear of the top bar */
 #pollwrap, #pollwrap > .well.active { scroll-margin-top: 70px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .v4c-alert { animation: none; }
-  .v4c-alert.v4c-leaving { transition: none; }
-}
 
 
 /* === GREGORIAN === */
@@ -1842,7 +1820,7 @@ html.lightsout body.v4c-gregorian { background-color: var(--v4c-page); }
 body.v4c-gregorian:not(.fw):not(.v4c-typing) #videowrap .embed-responsive:not(:fullscreen) { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
 body.v4c-gregorian:not(.fw):not(.v4c-typing):not(.synchtube) #userlist,
 body.v4c-gregorian:not(.fw):not(.v4c-typing).synchtube #messagebuffer { border-top-left-radius: var(--v4c-round) !important; }
-body.v4c-gregorian:not(.fw):not(.v4c-typing):not(.synchtube) :is(#messagebuffer, #v4c-alerts),
+body.v4c-gregorian:not(.fw):not(.v4c-typing):not(.synchtube) #messagebuffer,
 body.v4c-gregorian:not(.fw):not(.v4c-typing).synchtube #userlist { border-top-right-radius: var(--v4c-round) !important; }
 
 /* The rows of buttons, which touch the boxes above them */
@@ -1893,7 +1871,7 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
 /* Where the columns stack, the chat keeps a flat top, flush with the video above it, and the two
    rows of buttons are one box */
 @media (max-width: 991px) {
-  body.v4c-gregorian:not(.fw) #chatwrap :is(#userlist, #messagebuffer, #v4c-alerts) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw) #chatwrap :is(#userlist, #messagebuffer) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols::before,
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols > .btn.btn { border-radius: 0 !important; }
 }
