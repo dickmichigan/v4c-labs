@@ -415,8 +415,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/add.js');
 /* Opens the emotes in a box under the buttons on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/emotes.js');
 
-/* === EMOTES IN CHAT === */
-/* Double-clicking an emote in chat types its code in the chat box. Delete this line to turn it off. */
+/* === EMOTES AND NAMES IN CHAT === */
+/* Double-clicking an emote in chat types its code in the chat box, and so does tapping a name on
+   phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/reuse.js');
 
 /* === YOUTUBE LINKS FROM PHONES === */

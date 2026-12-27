@@ -1,5 +1,6 @@
 /*
  * Double-clicking an emote in chat, or tapping it twice on phones, types its code in the chat box.
+ * On phones, tapping a name in chat types the name.
  *
  * The code goes after anything already typed, with spaces around it, and pulses once like a
  * completed word. With a mouse, the cursor moves to the chat box, ready to send. On phones the
@@ -10,9 +11,13 @@
  * script after DOUBLE, once no second click has followed. Emotes that do nothing when clicked
  * wait as well, which can't be noticed.
  *
- * complete.js draws the pulse, whether New Autocomplete is on or off. The EMOTES IN CHAT section
- * of room.css keeps two taps from zooming the page. To remove this, delete that section and the
- * line in room.js that loads this file.
+ * A name goes in the way Tab completes it: after anything already typed, and with a colon if it
+ * starts the message. The keyboard opens for the rest of the message. Holding a name opens that
+ * person's box instead, which users.js does. With a mouse on a wide page, names work as before.
+ *
+ * complete.js draws the pulse, whether New Autocomplete is on or off. The EMOTES AND NAMES IN CHAT
+ * section of room.css keeps two taps from zooming the page. To remove this, delete that section
+ * and the line in room.js that loads this file.
  */
 (function () {
   if (window.V4CReuse) window.V4CReuse.destroy();
@@ -20,6 +25,7 @@
   var DOUBLE = 350; // ms between the two clicks, at most, and the wait after a single click
 
   var touch = window.matchMedia("(pointer: coarse)");
+  var phone = window.matchMedia("(max-width: 767px)"); // the same as in users.js
   var messages = document.getElementById("messagebuffer");
   var chat = document.getElementById("chatline");
   if (!messages || !chat) return;
@@ -31,17 +37,30 @@
     return e.target.closest(".channel-emote");
   }
 
+  function nameAt(e) {
+    return phone.matches ? e.target.closest(".user-link") : null;
+  }
+
+  // Returns whether it fit
   function type(name) {
-    if (chat.disabled || !chat.offsetWidth) return; // hidden until you have a name
+    if (chat.disabled || !chat.offsetWidth) return false; // hidden until you have a name
     var before = chat.value;
     if (before && !/\s$/.test(before)) before += " ";
     var text = before + name;
-    if (chat.maxLength > 0 && text.length > chat.maxLength) return; // it would be cut off
+    if (chat.maxLength > 0 && text.length > chat.maxLength) return false; // it would be cut off
     chat.value = text + " "; // so that words typed after it don't join on to it
     if (!touch.matches) chat.focus();
     chat.setSelectionRange(chat.value.length, chat.value.length);
     chat.scrollLeft = chat.scrollWidth; // shows the end of a long message
     if (window.V4CComplete) V4CComplete.pulse(before, name);
+    return true;
+  }
+
+  function mention(name) {
+    if (!type(name + (chat.value.trim() ? "" : ":"))) return;
+    if (document.activeElement === chat) return;
+    chat.focus();
+    if (window.V4CTyping) V4CTyping.opening(); // makes room for the keyboard
   }
 
   // No more clicks came. A single one goes on to the v4c script.
@@ -59,6 +78,13 @@
     // Clicks made by scripts go straight on: the one in finish, and the v4c script's own, which
     // play the sounds of new emotes
     if (!e.isTrusted) return;
+    var name = nameAt(e);
+    if (name) {
+      e.preventDefault();
+      e.stopImmediatePropagation(); // or the v4c script opens its profile card
+      mention(name.textContent);
+      return;
+    }
     var emote = emoteAt(e);
     if (!emote) return;
     e.preventDefault();
@@ -73,9 +99,10 @@
   }
 
   // Keeps a double-click from selecting the emote. On phones, also keeps the first tap from
-  // closing the keyboard, which would move the emote away from the second one.
+  // closing the keyboard, which would move the emote away from the second one. The same goes for
+  // names, so that the keyboard doesn't close and open again.
   function onPress(e) {
-    if (!emoteAt(e)) return;
+    if (!emoteAt(e) && !nameAt(e)) return;
     if (e.detail > 1 || (touch.matches && document.activeElement === chat)) e.preventDefault();
   }
 
