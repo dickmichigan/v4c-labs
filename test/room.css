@@ -1580,6 +1580,10 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   12% { opacity: 1; } /* quickly, as the fill lands, and then a slow fade */
 }
 
+/* === EMOTES IN CHAT === */
+/* reuse.js types an emote's code when it is tapped twice, so that doesn't zoom in */
+#messagebuffer .channel-emote { touch-action: manipulation; }
+
 /* === TAB AND SEND BUTTONS ON MOBILE === */
 /* The buttons from room.js at the right end of the chat box, inside its outline.
    Delete this section, and TAB AND SEND BUTTONS ON MOBILE in room.js, to undo it. */
