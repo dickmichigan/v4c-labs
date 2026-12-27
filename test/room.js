@@ -440,6 +440,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
    and the ANNOYING ALERTS section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/alerts.js');
 
+/* === ROUNDSLOP === */
+/* An experimental option in Feature Toggles, off at first: slightly rounded boxes, and faint
+   lines between the buttons under the video and chat. Delete this line, and the ROUNDSLOP
+   section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/roundslop.js');
+
 /* === SCROLLING TITLES === */
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
