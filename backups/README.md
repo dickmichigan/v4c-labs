@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-hold-tab` | Holding Tab completes the word with a fill from the left, and completed words pulse once (`complete.js`), plus everything before it |
 | `2026-12-27-show-refreshes` | Refreshing or closing the page shows in chat again, while short drops stay hidden (`connection.js`), plus everything before it |
 | `2026-12-27-short-drops` | Hide Connection Interruptions, on at first, and Connection Details in the labs menu (`connection.js`), plus everything before it |
 | `2026-12-27-links-shelved` | Hidden links and temporary links turned off, with their code kept (`links.js` and `expire.js`), plus everything before it. The copy in `labs/` has only this change since `2026-12-27-labs-menu` |
