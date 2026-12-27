@@ -451,12 +451,6 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
    and the ANNOYING ALERTS section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/alerts.js');
 
-/* === ROUNDSLOP === */
-/* An experimental option in Feature Toggles, off at first: slightly rounded boxes, and faint
-   lines between the buttons under the video and chat. Delete this line, and the ROUNDSLOP
-   section of room.css, to remove it. */
-$.getScript('https://dickmichigan.github.io/v4c-labs/test/roundslop.js');
-
 /* === THEMES === */
 /* Splits the theme part of Options into two cards: Legacy Themes, and this room's own themes,
    starting with Gregorian. Delete this line, and the THEME CARDS section of room.css, to

@@ -20,14 +20,16 @@
 
   // html and body are the classes that a theme puts on those two elements
   var THEMES = {
-    // Dark Room Theme and Roundslop together. lightsout is styled by the v4c script, and
-    // v4c-roundslop by room.css. v4c-gregorian is for styles that belong to Gregorian alone.
-    gregorian: { label: "Gregorian", html: ["lightsout"], body: ["v4c-roundslop", "v4c-gregorian"] }
+    // lightsout is the v4c script's Dark Room Theme, and v4c-gregorian is styled by room.css
+    gregorian: { label: "Gregorian", html: ["lightsout"], body: ["v4c-gregorian"] }
   };
 
   var THEME_KEY = CHANNEL.name + "_theme"; // a name from THEMES, or "" for the legacy ones
   var SIDE_KEY = CHANNEL.name + "_videoSide";
   var SLATE = "/css/themes/slate.css";
+
+  // Left over from the Roundslop option, whose look is now part of Gregorian
+  try { localStorage.removeItem(CHANNEL.name + "_roundslop"); } catch (e) {}
 
   var html = document.documentElement;
   var body = document.body;
@@ -54,8 +56,8 @@
     });
   }
 
-  // Dark Room Theme, Roundslop and the classic theme each set their own classes, some of them
-  // after this file has run. This puts the theme's back.
+  // Dark Room Theme and the classic theme set their own classes, some of them after this file has
+  // run. This puts the theme's back.
   function hold() {
     if (!current) return;
     add(html, THEMES[current].html);
@@ -76,24 +78,19 @@
     }
     if (current) {
       hold();
-    } else if (old) { // back to what the two options say
+    } else if (old) { // back to what Dark Room Theme says
       html.classList.toggle("lightsout", window.LIGHTSOUT === true && savedTheme() === SLATE);
-      body.classList.toggle("v4c-roundslop", getOrDefault(CHANNEL.name + "_roundslop", false) === true);
     }
-    showOptions();
+    showOption();
   }
 
-  // Dark Room Theme and Roundslop only work with the legacy themes, so Feature Toggles hides them
-  // for the new ones. The v4c script, which makes that menu, can still be loading.
+  // Dark Room Theme only works with the legacy themes, so Feature Toggles hides it for the new
+  // ones. The v4c script, which makes that menu, can still be loading.
   var tries = 0;
-  function showOptions() {
-    var options = (window.v4cScript && v4cScript.chatOptions && v4cScript.chatOptions.options) || {};
-    var missing = false;
-    ["lightsOut", "roundslop"].forEach(function (name) {
-      if (options[name]) options[name].element.toggle(!current);
-      else missing = true;
-    });
-    if (missing && ++tries < 240) setTimeout(showOptions, 250);
+  function showOption() {
+    var options = window.v4cScript && v4cScript.chatOptions && v4cScript.chatOptions.options;
+    if (options && options.lightsOut) options.lightsOut.element.toggle(!current);
+    else if (++tries < 240) setTimeout(showOption, 250);
   }
 
   /* --- The two cards --- */
