@@ -449,10 +449,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
 
-/* === ANNOYING ALERTS === */
-/* An experimental option in Feature Toggles, off at first: the notice of a new poll slides in at
-   the top of the chat instead of appearing as a message, and pulses the chat's outline. Delete
-   this line, and the ANNOYING ALERTS section of room.css, to remove it. */
+/* === CHAT NOTICES === */
+/* An x on the notices of polls and of people coming and going, a poll's notice that goes to the
+   poll when clicked, and the Annoying Alerts option, which pulses the chat's outline for a new
+   poll. Delete this line, and the CHAT NOTICES section of room.css, to remove it all. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/alerts.js');
 
 /* === THEMES === */
