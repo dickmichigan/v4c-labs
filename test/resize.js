@@ -78,6 +78,7 @@
     body.v4c-rz-dots #userlist .userlist_item > span:nth-child(2) {
       height: 17px;
       font-size: 0;
+      line-height: 0; /* Dark Room Theme sets one, which would push the dot out of sight */
       -webkit-mask-image: none;
       mask-image: none;
     }
@@ -217,8 +218,7 @@
     setClass("v4c-rz-y", y);
     var users = active ? limitUsers(state.users || USERS_WIDTH) : 0;
     if (active) root.style.setProperty("--v4c-rz-users", users + "px");
-    // Until the list is dragged, Pregorian leaves it as it is in v4c, where long names wrap
-    setClass("v4c-rz-users", !!active && (!!state.users || !body.classList.contains("v4c-pregorian")));
+    setClass("v4c-rz-users", !!active);
     setClass("v4c-rz-dots", users === USERS_DOTS);
     place();
   }

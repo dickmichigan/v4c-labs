@@ -439,11 +439,11 @@ video::cue {
 
 /* Chat and user list: thin scrollbars that only show while the mouse is over them.
    Their space is always kept, so text doesn't move when they appear. */
-body:where(:not(.v4c-pregorian)) #messagebuffer, body:where(:not(.v4c-pregorian)) #userlist {
+body #messagebuffer, body #userlist {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
-body:where(:not(.v4c-pregorian)) #messagebuffer:hover, body:where(:not(.v4c-pregorian)) #userlist:hover {
+body #messagebuffer:hover, body #userlist:hover {
   scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
 }
 
@@ -854,7 +854,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 }
 @media (hover: hover) { html #voteskip#voteskip.v4c-voted:hover { background-color: #38924a !important; } } /* or it sticks after a tap */
 
-:where(body:not(.v4c-pregorian)) #voteskip.v4c-cannot-vote { opacity: 0.5; } /* pressing it says why */
+#voteskip.v4c-cannot-vote { opacity: 0.5; } /* pressing it says why */
 
 /* === PLAYLIST BOXES === */
 /* Playlist numbers centered in a dark grey column, in line with the left of the video,
@@ -933,7 +933,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
    icon moves from the title's padding to its border, because the scrolling text is cut off
    at the border and would otherwise run over the icon.
    Delete this section, and the line in room.js that loads titles.js, to undo it. */
-:where(body:not(.v4c-pregorian)) #rightpane .qe_title { max-width: min(60em, 100%); } /* 60em alone runs past a narrow list */
+#rightpane .qe_title { max-width: min(60em, 100%); } /* 60em alone runs past a narrow list */
 #rightpane .v4c-long-title {
   padding-left: 0;
   border-left: 2em solid transparent;
@@ -1205,7 +1205,7 @@ body:has(#logoutform) #mainpage #motdrow { display: none; }
 /* Shows chat timestamps as a clock in the timestamp's own color. room.js adds the
    v4c-chat-clocks class and switches it off to show the times. Delete this section and the
    one in room.js to undo it. */
-:where(body:not(.v4c-pregorian)) #messagebuffer .timestamp {
+#messagebuffer .timestamp {
   position: relative;
   cursor: pointer;
   opacity: 0.7;
@@ -1214,10 +1214,10 @@ body:has(#logoutform) #mainpage #motdrow { display: none; }
 /* Pointing at one lights them all up, because they open and close together. room.js adds the
    class, because finding this out with :has() slowed down every new message. */
 @media (hover: hover) {
-  :where(body:not(.v4c-pregorian)) #messagebuffer.v4c-clock-hover .timestamp { opacity: 1; }
+  #messagebuffer.v4c-clock-hover .timestamp { opacity: 1; }
 }
-.v4c-chat-clocks:where(:not(.v4c-pregorian)) #messagebuffer .timestamp { font-size: 0 !important; }
-.v4c-chat-clocks:where(:not(.v4c-pregorian)) #messagebuffer .timestamp::before {
+.v4c-chat-clocks #messagebuffer .timestamp { font-size: 0 !important; }
+.v4c-chat-clocks #messagebuffer .timestamp::before {
   --clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='5.4' stroke-width='1.2'/%3E%3Cpath d='M6 3.2V6l1.9 1.3' stroke-width='1.2'/%3E%3C/svg%3E");
   content: "";
   display: inline-block;
@@ -1230,21 +1230,21 @@ body:has(#logoutform) #mainpage #motdrow { display: none; }
   mask: var(--clock) center / contain no-repeat;
 }
 /* A larger area to point at or tap */
-:where(body:not(.v4c-pregorian)) #messagebuffer .timestamp::after {
+#messagebuffer .timestamp::after {
   content: "";
   position: absolute;
   inset: -5px 1px -5px -6px;
 }
 /* With no text height, this is measured from the bottom of the letters */
-.v4c-chat-clocks:where(:not(.v4c-pregorian)) #messagebuffer .timestamp::after { inset: -15px 1px -7px -6px; }
+.v4c-chat-clocks #messagebuffer .timestamp::after { inset: -15px 1px -7px -6px; }
 
 /* === NO BLUE LINES ON HOVER === */
 /* The v4c script turns all of a person's messages blue while the mouse is over one of them.
    This hides that. Messages that mention you keep the v4c stylesheet's own highlight, which
    the blue would otherwise replace. Delete this section to undo it. */
-:where(body:not(.v4c-pregorian)) #messagebuffer .nick-hover { background-color: transparent !important; }
-:where(body:not(.v4c-pregorian)) #messagebuffer .nick-hover.nick-highlight { background-color: rgba(144, 44, 44, 0.6) !important; }
-html.lightsout :where(body:not(.v4c-pregorian)) #messagebuffer .nick-hover.nick-highlight { background-color: rgba(234, 78, 128, 0.35) !important; }
+#messagebuffer .nick-hover { background-color: transparent !important; }
+#messagebuffer .nick-hover.nick-highlight { background-color: rgba(144, 44, 44, 0.6) !important; }
+html.lightsout #messagebuffer .nick-hover.nick-highlight { background-color: rgba(234, 78, 128, 0.35) !important; }
 
 /* === TYPING ON MOBILE === */
 /* Avoid [class^="..."] and [class*="..."] anywhere in this file. They make the browser restyle
@@ -1391,6 +1391,7 @@ body.v4c-typing #emote_suggest.well { top: auto; bottom: 38px !important; } /* r
   .v4c-typing.v4c-users:not(.v4c-users-open) #userlist .userlist_item > span:nth-child(2) {
     height: 17px;
     font-size: 0;
+    line-height: 0; /* Dark Room Theme sets one, which would push the dot out of sight */
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -1607,9 +1608,9 @@ html body.fw {
   --v4c-cinema-width: min(var(--v4c-cinema-chat, 500px), 100vw);
   --v4c-cinema-line: 38px; /* the chat box's height */
 }
-html body.fw:where(:not(.v4c-pregorian)) nav.navbar,
-html body.fw:where(:not(.v4c-pregorian)) #lights { display: none !important; }
-html body.fw:where(:not(.v4c-pregorian)) > #controlsrow { margin-top: 100vh; } /* the hidden top bar kept this space for the video */
+html body.fw nav.navbar,
+html body.fw #lights { display: none !important; }
+html body.fw > #controlsrow { margin-top: 100vh; } /* the hidden top bar kept this space for the video */
 
 /* The chat, and everything that lines up with its edge */
 html body.fw .fw-chat-panel { left: calc(-1 * var(--v4c-cinema-width)); width: var(--v4c-cinema-width); }
@@ -1983,8 +1984,8 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
    the styles of v4c itself, at the top of this file and in the v4c script. The sections above that
    change that look skip this theme: that is what :where(:not(.v4c-pregorian)) in them is for, which
    changes nothing for the other themes. This section only fits what v4c doesn't have into that look.
-   On narrower windows and phones, themes.js uses Gregorian's class instead, for the same look as
-   there. To remove the theme, delete this section and Pregorian's line in themes.js. */
+   On narrower windows and phones, themes.js uses Gregorian's class with v4c-no-profile instead, for
+   nearly the same look as there. To remove the theme, delete this section and Pregorian's line in themes.js. */
 
 /* The bell only shows while the mouse is over its row, or once it is on. It goes to the left of the
    name, in the same line, so that everything else in the row stays where v4c has it. The row's own
@@ -2014,10 +2015,34 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   mask-image: none;
 }
 
-/* The ticket that leaves cinema mode shows while the mouse is over the chat box */
-@media (hover: hover) {
-  body.v4c-pregorian:not(:has(#chatline:hover)) #v4c-cinema-exit:not(:hover, :focus-visible) { opacity: 0; }
+/* Chat times start as text, as in v4c. A click on one turns them all into clocks, and back. */
+.v4c-pregorian:not(.v4c-chat-clocks) #messagebuffer .timestamp { opacity: 1; }
+
+/* The banner is exactly as wide as the poll in front of it, in its own shape, and the top poll is
+   never shorter than the banner. Banners are 400 x 133. The box around both is the size of the poll
+   instead of the whole column, and has the same slim scrollbar as the chat. */
+.v4c-pregorian #leftpane-inner { container-type: inline-size; } /* lets the heights below follow the column's width */
+.v4c-pregorian #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
+  --v4c-banner: calc((100cqw - 20px) * 0.3325);
+  width: calc(100% - 20px);
+  min-height: var(--v4c-banner) !important;
+  margin-right: 5px;
+  margin-left: 15px;
+  padding: 0;
+  border-radius: 4px;
+  background-position: center top !important;
+  background-size: 100% auto;
+  background-attachment: local; /* scrolls with the polls */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
 }
+.v4c-pregorian #pollwrap > .well { margin-right: 0; }
+.v4c-pregorian #pollwrap > .well:first-child { min-height: var(--v4c-banner); }
+
+/* On phones and other narrow windows, which have Gregorian's look and both of these classes: smaller
+   corners than Gregorian's, and none on the video. On desktop the video has none already. */
+body.v4c-gregorian.v4c-no-profile { --v4c-round: 3px; }
+body.v4c-gregorian.v4c-no-profile:not(.fw):not(.v4c-typing) #videowrap .embed-responsive:not(:fullscreen) { border-radius: 0 !important; }
 
 /* The theme editor only changes Gregorian */
 .v4c-pregorian #v4c-editor-open, .v4c-pregorian #v4c-editor { display: none !important; }
