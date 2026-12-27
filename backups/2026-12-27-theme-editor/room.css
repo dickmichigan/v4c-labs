@@ -2095,6 +2095,7 @@ body:is(.fw, .v4c-typing) #v4c-editor { display: none !important; }
   .v4c-editor-tabs > button { flex: none; }
   .v4c-editor-fields { grid-template-columns: minmax(0, 1fr); }
   .v4c-field { height: 36px; }
+  .v4c-field > label { line-height: 16px; white-space: normal; }
   .v4c-field > input[type="color"] { width: 40px; height: 30px; }
   #v4c-editor .v4c-field > .v4c-hex { width: 88px; }
   #v4c-editor .v4c-field > .v4c-solid { width: 56px; }
