@@ -194,14 +194,10 @@ $('body').addClass("halloween");
 
 
 
-if ($('.christmas').length <= 0) {
-  $(`
-  <div id="xmas_bg"></div>
-  `).prependTo("#wrap");
-
-  $('body').addClass("christmas");
-}
-
+/* === CHRISTMAS THEME === */
+/* An option in Feature Toggles, off at first: lights, snow and a black background. Delete this
+   line to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/christmas.js');
 
  if ($('#lights').length <= 0) $('<div id="lights"></div>').prependTo('#mainpage');
 
@@ -219,7 +215,6 @@ CLIENT.CustomBackgrounds = {
   
 }
 /*$("body").removeClass("halloween");*/
-/*$("body").removeClass("christmas");*/
 
 playerjs.log = function(){};
 playerjs.log.history = null;

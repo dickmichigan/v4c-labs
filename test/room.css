@@ -176,6 +176,8 @@ margin-top: -1.7em;
 
 
 /* CHRISTMAS */
+/* The look of the Christmas Theme option, which christmas.js turns on by adding christmas to the
+   body's classes. */
 
 
 .christmas #lights { background-image: url('https://anax.feralhosting.com/tetr4/v4c-assets/etc/lights.webp'); }
@@ -196,7 +198,7 @@ body.christmas {
   background-color: black!important;
 }
 
-#chatline {background-image: url('https://anax.feralhosting.com/tetr4/v4c-assets/etc/snow.gif');}
+:where(.christmas) #chatline {background-image: url('https://anax.feralhosting.com/tetr4/v4c-assets/etc/snow.gif');}
 
 .mirror-x .mirror-y .emote-xmashat, .mirror-y .mirror-x .emote-xmashat {
     top: 18px;
