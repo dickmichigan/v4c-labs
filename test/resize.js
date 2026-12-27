@@ -217,7 +217,8 @@
     setClass("v4c-rz-y", y);
     var users = active ? limitUsers(state.users || USERS_WIDTH) : 0;
     if (active) root.style.setProperty("--v4c-rz-users", users + "px");
-    setClass("v4c-rz-users", !!active);
+    // Until the list is dragged, Pregorian leaves it as it is in v4c, where long names wrap
+    setClass("v4c-rz-users", !!active && (!!state.users || !body.classList.contains("v4c-pregorian")));
     setClass("v4c-rz-dots", users === USERS_DOTS);
     place();
   }
@@ -433,6 +434,16 @@
 
   window.addEventListener("resize", schedule);
 
+  // The + and - above the video, which only Pregorian shows, change CyTube's own column widths.
+  // A dragged width would hide that, so it goes first.
+  function onSizeButton(e) {
+    if (!state.video || !e.target.closest("#resize-video-smaller, #resize-video-larger")) return;
+    state.video = null;
+    refresh();
+    save();
+  }
+  document.addEventListener("click", onSizeButton, true);
+
   // The body's classes, without the ones that never move the columns: users.js adds one each
   // time its box opens or closes, and the v4c-rz ones are this file's own
   function layoutClasses() {
@@ -472,6 +483,7 @@
       onChange.disconnect();
       onMove.disconnect();
       window.removeEventListener("resize", schedule);
+      document.removeEventListener("click", onSizeButton, true);
       layer.remove();
       style.remove();
       root.style.removeProperty("--v4c-lift-video");

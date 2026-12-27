@@ -26,7 +26,7 @@
   /* --- The settings --- */
 
   // Wins over every other style, including ones with !important. The ids don't exist.
-  var TOP = "html:not(#v4c#v4c#v4c#v4c#v4c) body.v4c-gregorian";
+  var TOP = "html:not(#v4c#v4c#v4c#v4c#v4c) body.v4c-gregorian:not(.v4c-no-profile)";
 
   // One rule for everything in the list of selectors. "after" is for ::before and the like.
   function rule(selectors, styles, after) {
@@ -613,9 +613,10 @@
     return Object.keys(profiles).sort(function (a, b) { return profiles[a].name.localeCompare(profiles[b].name); });
   }
 
-  // Shown instead of the rest while a legacy theme is in use
+  // Shown instead of the rest while another theme is in use
+  var other = $("<p>");
   var legacy = $('<div class="v4c-editor-legacy">').append(
-    $("<p>").text("The editor changes the Gregorian theme, and you're using a legacy theme."),
+    other,
     button("Switch to Gregorian", "", function () {
       RoomThemes.use("gregorian");
       showKind();
@@ -628,6 +629,7 @@
     var own = RoomThemes.current() === "gregorian";
     editor.toggle(own);
     legacy.toggle(!own);
+    other.text("The editor changes the Gregorian theme, and you're using " + (RoomThemes.label() || "a legacy theme") + ".");
   }
 
   var close = button("\u00D7", "Close", function () { toggle(false); opener.trigger("focus"); })
