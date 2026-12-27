@@ -1,8 +1,8 @@
 /*
- * Plays the poll sound for every new poll.
+ * Plays the poll sound for new polls, at most once every 2 minutes.
  *
  * The v4c script skips the sound in two cases, and this replaces that check:
- *   - for 6 minutes after the last poll sound, so a second poll soon after was silent
+ *   - for 6 minutes after the last poll sound. Here that limit is 2 minutes (LIMIT below)
  *   - when the viewer's clock is 20 seconds or more ahead of CyTube's, which silenced every poll
  *
  * It still uses the sound, volume and on/off button that the viewer picked for polls. A poll that
@@ -17,6 +17,7 @@
   if (window.RoomPolls) return;
   window.RoomPolls = true;
 
+  var LIMIT = 2 * 60 * 1000; // ms after a poll sound in which other new polls stay silent
   var JOINING = 15000; // ms after connecting in which CyTube may send a poll that was already open
   var JUST_OPENED = 20000; // ms, the v4c script's own limit
 
@@ -24,6 +25,8 @@
   var connected = performance.now();
   // The open poll's time, which CyTube also uses as its label. A poll that is sent again keeps it.
   var last = $("#pollwrap .well.active .label").data("timestamp");
+
+  var played = -LIMIT; // when the sound last played
 
   socket.on("connect", function () { connected = performance.now(); });
 
@@ -36,11 +39,18 @@
     if (performance.now() - connected < JOINING &&
         Math.abs(Date.now() - poll.timestamp) >= JUST_OPENED) return;
 
+    var before = played;
+    if (performance.now() - before < LIMIT) return;
+    played = performance.now();
+
     var audio = notice.audio[0];
     // If the sound failed to download when the page opened, this tries again
     if (audio.error || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) audio.load();
     var playing = audio.play();
-    if (playing) playing.catch(function (e) { console.warn("The poll sound could not play", e); });
+    if (playing) playing.catch(function (e) {
+      played = before; // nothing was heard, so it doesn't count towards the limit
+      console.warn("The poll sound could not play", e);
+    });
   }
 
   // The v4c script looks this up for each new poll, so replacing it is enough

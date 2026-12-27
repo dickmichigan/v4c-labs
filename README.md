@@ -4,7 +4,7 @@ CSS and JavaScript for the v4c.fun CyTube room, served by GitHub Pages.
 
 - `test/` is loaded by the private test room. It starts as an exact copy of the main room's CSS and JavaScript, taken on 2026-12-26.
 - `test/resize.js` is the drag-to-resize layout, including the user list. `test/room.js` loads it with one line, so deleting that line turns it off.
-- `test/polls.js` plays the poll sound for every new poll, in place of the v4c script's own check, which skipped some.
+- `test/polls.js` plays the poll sound for new polls, at most once every 2 minutes, in place of the v4c script's own check, which skipped some.
 - `test/expire.js` gives raw videos longer than 1 hour a stand-in link that stops working after 6 hours. The links come from a Supabase Edge Function, `supabase/functions/go/index.ts`, with its table in `table.sql`. Changes to those two have to be deployed to Supabase separately.
 - `labs/` is the temporary labs version of the test room, seen only by opening the room with `?labs` at the end of its address. The LABS SWITCH in `labs/drop-in.js`, also at the top of `test/room.js`, loads it.
 - `backups/` holds restore points for the test room.

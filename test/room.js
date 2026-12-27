@@ -431,7 +431,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/skip.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 
 /* === POLL SOUND === */
-/* Plays the poll sound for every new poll. Delete this line to turn it off. */
+/* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
 
 /* === SCROLLING TITLES === */
