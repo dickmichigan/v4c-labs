@@ -347,8 +347,8 @@ $("#chatline").attr("enterkeyhint", "send");
 
 /* === TAB AND SEND BUTTONS ON MOBILE === */
 /* Two square buttons at the right end of the chat box. The first does the same as the Tab key,
-   which completes names and emotes, and goes to the next match when it is pressed again. The
-   second does the same as Enter. room.css shows them only on phones and tablets. Delete this
+   which completes names and emotes as far as it can, and lists the matches when there are more.
+   The second does the same as Enter. room.css shows them only on phones and tablets. Delete this
    section, and the TAB AND SEND BUTTONS ON MOBILE section of room.css, to undo it. */
 
 (function () {
@@ -363,7 +363,8 @@ $("#chatline").attr("enterkeyhint", "send");
       .on("mousedown", function (e) { e.preventDefault(); })
       .on("click", function () {
         $(chat).trigger($.Event("keydown", { which: keyCode, keyCode: keyCode }));
-        chat.scrollLeft = chat.scrollWidth; // shows the end of a long message
+        // Shows the end of a long message, if that is where the cursor is
+        if (chat.selectionEnd === chat.value.length) chat.scrollLeft = chat.scrollWidth;
       });
   }
 
