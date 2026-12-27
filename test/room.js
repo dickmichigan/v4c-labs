@@ -626,6 +626,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
 })();
 
 
+/* === CHAT TEXT SIZE === */
+/* The - and + to the left of Feature Toggles, which change the size of the messages in chat.
+   Delete this line, and the CHAT TEXT SIZE section of room.css, to remove them. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/text-size.js');
+
+
 /* === MEMORY CLEANUP === */
 
 (function () {
