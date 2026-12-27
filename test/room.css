@@ -2015,6 +2015,10 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   mask-image: none;
 }
 
+/* The item count bar over the playlist background is as tall as v4c's own, so nothing below it moves */
+.v4c-pregorian #playlistrow:not(.filter-active) #rightpane #queue { border-bottom-width: 20px !important; }
+.v4c-pregorian #playlistrow:not(.filter-active) #rightpane #plmeta { height: 20px; margin-top: -20px; }
+
 /* Chat times start as text, as in v4c. A click on one turns them all into clocks, and back. */
 .v4c-pregorian:not(.v4c-chat-clocks) #messagebuffer .timestamp { opacity: 1; }
 
