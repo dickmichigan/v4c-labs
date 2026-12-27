@@ -1343,7 +1343,7 @@ body.v4c-typing #currenttitle {
 }
 body.v4c-typing #currentblame { margin-right: 0; }
 body.v4c-typing #newmessages-indicator { padding: 0; }
-body.v4c-typing #emote_suggest.well { top: auto; bottom: 38px; } /* right above the chat box */
+body.v4c-typing #emote_suggest.well { top: auto; bottom: 38px !important; } /* right above the chat box */
 
 /* The user list is a dot for each person, in the color of their name. Tapping it adds
    v4c-users-open, which shows the list from USER LIST ON MOBILE over the messages. */
