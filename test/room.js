@@ -346,7 +346,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
 $("#chatline").attr("enterkeyhint", "send");
 
 /* === TAB AND SEND BUTTONS ON MOBILE === */
-/* Two square buttons at the right end of the chat box. The first does the same as the Tab key,
+/* Two buttons at the right end of the chat box. The first does the same as the Tab key,
    which completes names and emotes as far as it can, and lists the matches when there are more.
    The second does the same as Enter. room.css shows them only on phones and tablets. Delete this
    section, and the TAB AND SEND BUTTONS ON MOBILE section of room.css, to undo it. */
