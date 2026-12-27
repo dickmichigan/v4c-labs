@@ -342,6 +342,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/eye.js');
    line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
 
+/* === CONNECTION INTERRUPTIONS === */
+/* Hides short connection drops: no notices, alerts or video reload. Adds two options to the labs
+   menu: Hide Connection Interruptions, on at first, and Connection Details, which lists when and why
+   the viewer's connection dropped. Delete this line to remove it all. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/connection.js');
+
 /* === SEND KEY IN CHAT === */
 /* Makes Enter on a phone's keyboard send the chat message. Without this, Firefox for Android
    sees the add video box after the chat box and makes the key mean "next box": it presses Tab,
