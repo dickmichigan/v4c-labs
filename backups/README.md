@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-show-refreshes` | Refreshing or closing the page shows in chat again, while short drops stay hidden (`connection.js`), plus everything before it |
 | `2026-12-27-short-drops` | Hide Connection Interruptions, on at first, and Connection Details in the labs menu (`connection.js`), plus everything before it |
 | `2026-12-27-links-shelved` | Hidden links and temporary links turned off, with their code kept (`links.js` and `expire.js`), plus everything before it. The copy in `labs/` has only this change since `2026-12-27-labs-menu` |
 | `2026-12-27-expire-when-played` | Temporary links that expire 6 hours after the video starts playing instead of after it was added (`expire.js` and the link service), plus everything before it |

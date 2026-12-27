@@ -18,7 +18,13 @@
  * doesn't say that they disconnected and joined. When someone really leaves, both happen that
  * much later.
  *
- * All of that is Hide Connection Interruptions, an option in the labs menu (labs-menu.js) that
+ * Refreshing or closing the page isn't a drop, so chat shows it to everyone right away. Others can't
+ * see the difference by themselves, so the page sends "/afk" as it goes, and someone who turns AFK
+ * (or stops being AFK) just before they leave is taken to have left on purpose. Nothing else shows
+ * that: the command isn't in chat, and the name is off the user list a moment later. This only
+ * works for people who run this file. For everyone else a quick refresh looks like a drop.
+ *
+ * All of that but the "/afk" is Hide Connection Interruptions, an option in the labs menu (labs-menu.js) that
  * starts turned on. Turned off, everything is as CyTube and the v4c script make it. The choice is
  * saved in the viewer's browser.
  *
@@ -299,7 +305,40 @@
     }, 1000);
   }
 
+  /* --- Leaving on purpose --- */
+
+  // Firefox closes the connection before "pagehide", the others after it
+  var FIREFOX = /Firefox\//.test(navigator.userAgent);
+  var STILL_HERE = 1500; // ms after which a page that was about to go has stayed after all
+
+  function toggleAfk() { send.call(socket, "chatMsg", { msg: "/afk", meta: {} }); }
+
+  function onLeavePage() {
+    if (gone() || !socket.connected || !CLIENT.logged_in || !hasPermission("chat")) return;
+    toggleAfk();
+    // The viewer can cancel leaving, and a download counts as leaving at first
+    setTimeout(function () { if (socket.connected) toggleAfk(); }, STILL_HERE);
+  }
+
+  window.addEventListener(FIREFOX ? "beforeunload" : "pagehide", onLeavePage);
+
   /* --- Other people's short drops --- */
+
+  var ON_PURPOSE = 3000; // ms between turning AFK and leaving
+  var afkChanged = {}; // by name: when they last turned AFK or stopped being AFK
+
+  function noteAfk(data) {
+    var item = findUserlistItem(data.name);
+    var before = item && item.data("meta");
+    if (before && !!before.afk !== !!data.meta.afk) afkChanged[data.name] = Date.now();
+  }
+
+  // Asked only as someone leaves, so the note has done its work
+  function leftOnPurpose(name) {
+    var recent = Date.now() - afkChanged[name] < ON_PURPOSE;
+    delete afkChanged[name];
+    return recent;
+  }
 
   var leaving = {}; // by name: { timer, waiting: [what to handle if they don't come back] }
   var returned = {}; // by name: when they came back
@@ -331,7 +370,8 @@
   // Returns true if this is part of someone leaving, or of coming straight back
   function isShortTrip(event, data) {
     var name, line;
-    if (event === "userLeave") return holdLeave(data.name, [event, data]);
+    if (event === "setUserMeta") noteAfk(data);
+    if (event === "userLeave") return !leftOnPurpose(data.name) && holdLeave(data.name, [event, data]);
     if (event === "addUser" && (leaving[data.name] || isMyReturn(data.name))) {
       finish(data.name, []);
       returned[data.name] = Date.now();
