@@ -1842,7 +1842,7 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
    themes.js. */
 body.v4c-gregorian {
   --v4c-round: 5px;
-  --v4c-page: #17181b; /* behind everything */
+  --v4c-page: #0d0e10; /* behind everything */
   --v4c-row: #1a1c1f; /* behind the rows of buttons */
   --v4c-button-line: rgba(255, 255, 255, 0.24); /* between buttons. A higher last number is brighter */
   --v4c-button-line-gap: 20%; /* above and below each line, as a share of the button's height */
