@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-expire-when-played` | Temporary links that expire 6 hours after the video starts playing instead of after it was added (`expire.js` and the link service), plus everything before it |
 | `2026-12-27-labs-menu` | The beaker as a menu with Christmas Theme, Annoying Alerts and New Autocomplete, moved out of Feature Toggles (`labs-menu.js`), plus everything before it. In `labs/`, the versions before this one have no beaker when restored |
 | `2026-12-27-autocomplete-toggle` | Tab Autocomplete as an option in Feature Toggles that starts on (`complete.js`), plus everything before it |
 | `2026-12-27-clocks-first` | Chat times in Pregorian start as clocks on desktop too, plus everything before it |
