@@ -37,8 +37,8 @@
     '<mask id="v4c-suggest-cut"><path d="M0 0h24v24H0z" fill="#fff"/><circle cx="17.5" cy="16" r="6.6" fill="#000"/></mask>' +
     '<g mask="url(#v4c-suggest-cut)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
     '<rect x="3" y="4" width="15" height="17" rx="2"/><path d="M7 2.2v3.4M10.5 2.2v3.4M14 2.2v3.4M6.5 10h8M6.5 13.5h5M6.5 17h4"/></g>' +
-    '<g class="v4c-bulb"><path d="M17.5 10.8a4.3 4.3 0 0 0-2.4 7.9v1.2h4.8v-1.2a4.3 4.3 0 0 0-2.4-7.9z" fill="#ffd23f"/>' +
-    '<path d="M15.6 21.4h3.8M16.5 23h2" stroke="#ddd" stroke-width="1.2" stroke-linecap="round"/></g>' +
+    '<g class="v4c-bulb"><path d="M17.5 10.8a4.3 4.3 0 0 0-2.4 7.9v1.2h4.8v-1.2a4.3 4.3 0 0 0-2.4-7.9z" fill="#fff"/>' +
+    '<path d="M15.6 21.4h3.8M16.5 23h2" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g>' +
     '<g class="v4c-clock" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
     '<circle cx="17.5" cy="16" r="4.8"/><path d="M17.5 13.4V16l1.8 1.2"/></g></svg>');
 
