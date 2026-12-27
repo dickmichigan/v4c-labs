@@ -559,6 +559,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/info.js');
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 
+/* === AGE-RESTRICTED VIDEOS === */
+/* Adds age-restricted YouTube videos of up to 2 hours as temporary raw copies. Delete this line
+   to go back to refusing them. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
+
 /* === HIDDEN VIDEO LINKS === */
 /* Shelved for now, so raw videos show their links to everyone. links.js hides the links of raw
    videos of 10 minutes or longer from regular viewers. Take out the two slashes to bring it back. */

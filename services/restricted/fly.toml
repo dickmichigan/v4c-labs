@@ -1,0 +1,28 @@
+# CHANGE-ME: app names are shared by everyone on Fly.io, so pick a unique one
+app = "CHANGE-ME"
+primary_region = "iad"
+
+[env]
+  ROOM = "roitest2"
+  DATA_DIR = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # The server stops by itself once it has no copies, and the next request starts it again
+  auto_start_machines = true
+  auto_stop_machines = "off"
+  min_machines_running = 0
+
+[mounts]
+  source = "videos"
+  destination = "/data"
+  initial_size = "10gb"
+
+# Stopping by itself counts as success, so only a crash restarts it
+[[restart]]
+  policy = "on-failure"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

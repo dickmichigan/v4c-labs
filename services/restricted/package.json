@@ -1,0 +1,8 @@
+{
+  "name": "restricted-videos",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "socket.io-client": "^4.8.1" }
+}
