@@ -258,10 +258,13 @@
 
   function onTap(e) {
     if (e.target.id !== "chatline") return;
-    if (typing) {
-      hideAddressBar();
-    } else if (e.isTrusted && inChatBox() && usable() && sizes[sizeKey()]) {
-      // The keyboard is about to open, so change to the size it left room for last time
+    if (typing) hideAddressBar();
+    else if (e.isTrusted) opening();
+  }
+
+  // The keyboard is about to open, so change to the size it left room for last time
+  function opening() {
+    if (!typing && inChatBox() && usable() && sizes[sizeKey()]) {
       scrollBefore = window.pageYOffset;
       expect(sizeToExpect(), KEYBOARD_WAIT);
       expected.ahead = expected.height !== sizes[sizeKey()]; // fits only once fullscreen
@@ -379,6 +382,8 @@
   window.addEventListener("resize", onResize);
 
   window.V4CTyping = {
+    // For another script that put the cursor in the chat box after a tap (reuse.js)
+    opening: opening,
     destroy: function () {
       clearTimeout(blurTimer);
       clearTimeout(settleTimer);

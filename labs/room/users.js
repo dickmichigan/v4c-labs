@@ -6,7 +6,8 @@
  * until a click outside it.
  *
  * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
- * opens that user's box over the messages. So does tapping a name in the chat. While a box
+ * opens that user's box over the messages. So does holding a name in the chat, while a tap on
+ * one types it in the chat box, which reuse.js does. While a box
  * is open, tapping another name in the list switches to it, and a tap anywhere else only
  * closes it. Otherwise, a tap outside the list, or on the empty space in it, narrows it.
  * While typing, the strip is a column of dots instead, and none of these taps closes the
@@ -50,12 +51,16 @@
     var MAX_COLUMNS = 4;
     var GRACE = 16; // px around the list and the box where the mouse still keeps it open
     var RETURN_DELAY = 150; // ms before names switch again after moving from the box to the list
+    var HOLD_TIME = 450; // ms that a name in the chat is held on phones to open the box
+    var HOLD_SLOP = 10; // px the finger can move meanwhile
     var NAME_MIDDLE = 18; // from the top of the box to the middle of the name in it
     var box = null; // the open user box
     var returning = 0; // timer, while that delay runs
     var pointed = null; // the name under the mouse
     var fromBox = false; // the mouse was last in the box, not the list
     var keepKeyboard = false; // the current tap shouldn't close the phone's keyboard
+    var hold = null; // while a name in the chat is held: { name, x, y, timer }
+    var held = false; // the box was just opened by holding, so letting go shouldn't press anything
     var user = null; // { entry, name, menu, options, expanded, locked, top } for the open box
 
     function isWide() { return document.body.classList.contains(WIDE); }
@@ -269,6 +274,11 @@
     function onTap(e) {
       if (!e.isTrusted) return;
       var target = e.target;
+      if (held) {
+        if (e.type === "click") held = false;
+        swallow(e);
+        return;
+      }
       if (!phone.matches) {
         onDesktopClick(e);
         return;
@@ -293,13 +303,48 @@
         else if (e.type === "click" && isBelowNames(e)) closeAll();
         return;
       }
-      // A long press on a name in the chat mentions them, so only a tap opens the box
-      if (e.type === "click" && messages.contains(target) && target.closest(".user-link")) {
-        var entry = findUserlistItem(target.closest(".user-link").textContent);
-        if (!entry) return;
+      // Android reports a long press itself, maybe before HOLD_TIME. The v4c script would type
+      // the name.
+      if (e.type === "contextmenu" && nameInChat(target)) {
         swallow(e);
-        openBox(entry, true);
+        if (hold) finishHold();
+        else openByName(nameInChat(target)); // a right click, or a keyboard's menu key
       }
+    }
+
+    /* --- Holding a name in the chat, on phones --- */
+
+    function nameInChat(target) {
+      var link = messages.contains(target) && target.closest(".user-link");
+      return link ? link.textContent : "";
+    }
+
+    function openByName(name) {
+      var entry = findUserlistItem(name);
+      if (entry) openBox(entry, true); // or else they left
+    }
+
+    function startHold(e) {
+      stopHold();
+      held = false;
+      var name = !box && e.isPrimary && e.button === 0 && nameInChat(e.target);
+      if (name) hold = { name: name, x: e.clientX, y: e.clientY, timer: setTimeout(finishHold, HOLD_TIME) };
+    }
+
+    function finishHold() {
+      var name = hold.name;
+      stopHold();
+      held = true;
+      openByName(name);
+    }
+
+    function stopHold() {
+      if (hold) clearTimeout(hold.timer);
+      hold = null;
+    }
+
+    function onHoldMove(e) {
+      if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLOP) stopHold();
     }
 
     // The thin gaps between names don't count as empty space, so a tap that just misses a name
@@ -391,7 +436,11 @@
     }
 
     function onTouch(e) {
-      if (!phone.matches) return;
+      if (!phone.matches) {
+        held = false;
+        return;
+      }
+      startHold(e);
       // Also covers the tap outside the list that narrows it
       keepKeyboard = isTyping() && e.target.id !== "chatline" &&
         (!!box || isWide() || list.contains(e.target));
@@ -419,6 +468,9 @@
     document.addEventListener("contextmenu", onTap, true);
     document.addEventListener("mousedown", onPress, true);
     document.addEventListener("pointerdown", onTouch, true);
+    document.addEventListener("pointermove", onHoldMove, true);
+    document.addEventListener("pointerup", stopHold, true);
+    document.addEventListener("pointercancel", stopHold, true); // the messages are being scrolled
     list.addEventListener("touchmove", onSwipe, { passive: false });
     list.addEventListener("pointerover", onHover);
     list.addEventListener("pointerleave", stopReturn);
@@ -438,6 +490,7 @@
 
     window.V4CUsers = {
       destroy: function () {
+        stopHold();
         closeAll();
         listChanges.disconnect();
         sizes.disconnect();
@@ -445,6 +498,9 @@
         document.removeEventListener("contextmenu", onTap, true);
         document.removeEventListener("mousedown", onPress, true);
         document.removeEventListener("pointerdown", onTouch, true);
+        document.removeEventListener("pointermove", onHoldMove, true);
+        document.removeEventListener("pointerup", stopHold, true);
+        document.removeEventListener("pointercancel", stopHold, true);
         list.removeEventListener("touchmove", onSwipe);
         list.removeEventListener("pointerover", onHover);
         list.removeEventListener("pointerleave", stopReturn);
