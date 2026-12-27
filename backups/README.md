@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-gregorian` | The Gregorian theme (`gregorian.js`), with Roundslop still a separate option too, plus everything before it |
 | `2026-12-27-christmas-toggle` | The Christmas theme as an option that starts off (`christmas.js`), plus everything before it |
 | `2026-12-27-tab-complete` | Tab completion with faded letters and a small list above the chat box (`complete.js`), and the Tab and Send buttons on phones, plus everything before it |
 | `2026-12-27-roundslop` | The Roundslop option (`roundslop.js`), plus everything before it |
@@ -29,7 +30,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js` and `christmas.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js` and `gregorian.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
