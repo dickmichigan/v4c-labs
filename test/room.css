@@ -1824,7 +1824,8 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
    the buttons under it, are rounded as one box, so only their outer corners change.
    Delete this section, and the line in room.js that loads roundslop.js, to undo it. */
 body.v4c-roundslop {
-  --v4c-round: 3px;
+  --v4c-round: 5px;
+  --v4c-row: #1a1c1f; /* behind the rows of buttons */
   --v4c-button-line: rgba(255, 255, 255, 0.12); /* between buttons. A higher last number is brighter */
   --v4c-button-line-gap: 20%; /* above and below each line, as a share of the button's height */
 }
@@ -1847,8 +1848,16 @@ body.v4c-roundslop:not(.fw):not(.v4c-typing).synchtube #userlist { border-top-ri
 /* The rows of buttons, which touch the boxes above them */
 body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
 
-/* No outline around the rows on desktop. The dark grey fills its place, so nothing moves. */
+body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { background-color: var(--v4c-row); }
+
+/* The buttons in the corners of the rows, so that their highlight stays inside the corner */
+body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #plcontrol) > .btn:nth-child(1 of :not([style*="display: none"])) { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
+body.v4c-roundslop:not(.hd) #mainpage #videocontrols > .btn:nth-last-child(1 of :not([style*="display: none"])) { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
+
+/* On desktop there is no outline around the rows, and the one around the chat box has their color.
+   Nothing moves, because both are still there. */
 @media (min-width: 992px) {
+  body.v4c-roundslop:not(.fw):not(.hd) :is(#chatline, #guestlogin > *) { border-color: var(--v4c-row); }
   body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-color: transparent; }
 }
 
@@ -1869,7 +1878,8 @@ body.v4c-roundslop:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
    rows of buttons are one box */
 @media (max-width: 991px) {
   body.v4c-roundslop:not(.fw) #chatwrap :is(#userlist, #messagebuffer, #v4c-alerts) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
-  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols::before { border-radius: 0 !important; }
+  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols::before,
+  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols > .btn.btn { border-radius: 0 !important; }
 }
 @media (max-width: 767px) {
   /* On phones the chat box ends the chat, and the add video box, when there is one, starts the
@@ -1887,7 +1897,15 @@ body.v4c-roundslop:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   .v4c-roundslop #v4c-emotes-bar > :last-child { border-top-right-radius: var(--v4c-round) !important; }
   .v4c-roundslop #v4c-emotes-grid { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
 
+  .v4c-roundslop:not(.fw) :is(#v4c-add-buttons #v4c-paste, #v4c-add-buttons > .btn, #v4c-add-extras > .btn, #v4c-emotes-bar > .btn, #chatwrap #v4c-tab, #chatwrap #v4c-send):not(:active),
+  .v4c-roundslop #v4c-emotes > #v4c-emotes-grid { background-color: var(--v4c-row); }
+
   /* The rows are in another order here, and some have full-height lines already */
+  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #videocontrols > .btn.btn { border-radius: 0 !important; }
+  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #voteskip { border-top-right-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols > #emotelistbtn { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols > #selfClearbtn { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
   body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #videocontrols) > .btn { border-right-width: 0 !important; border-left-width: 0 !important; }
   body.v4c-roundslop:not(.hd) :is(#leftcontrols > #checkitout, #leftcontrols > #newpollbtn, #videocontrols > #curtaintoggle)::after {
     content: "";
