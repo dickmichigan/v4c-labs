@@ -197,8 +197,13 @@ $('body').addClass("halloween");
 
 
 
+/* === LABS MENU === */
+/* The beaker in the top bar, which opens a menu with the options that this version adds. Delete
+   this line, and the LABS MENU section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/labs-menu.js');
+
 /* === CHRISTMAS THEME === */
-/* An option in Feature Toggles, on at first: lights, snow and a black background. Delete this
+/* An option in the labs menu, on at first: lights, snow and a black background. Delete this
    line to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/christmas.js');
 
@@ -345,7 +350,7 @@ $("#chatline").attr("enterkeyhint", "send");
 
 /* === TAB COMPLETION === */
 /* Tab shows the rest of a name or emote in faded letters, with a small list of matches above
-   the chat box. An option in Feature Toggles, on at first. Delete this line to go back to the
+   the chat box. An option in the labs menu, on at first. Delete this line to go back to the
    v4c script's own completion. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/complete.js');
 
@@ -360,7 +365,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/complete.js');
   if (!chat || document.getElementById("v4c-send")) return;
 
   // Presses the key that CyTube and the v4c script listen for, so their own code does the work.
-  // For Tab, that is only while Tab Autocomplete is turned off.
+  // For Tab, that is only while New Autocomplete is turned off.
   function makeButton(id, label, keyCode, icon) {
     return $('<button type="button">').attr({ id: id, title: label, "aria-label": label })
       .html(icon)

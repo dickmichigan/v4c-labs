@@ -5,7 +5,7 @@
  * leaving, and on the connection being lost and restored. Clicking the rest of a poll's notice
  * goes to the poll. Apart from that they are as CyTube and the v4c script make them.
  *
- * Annoying Alerts, an experimental option in the Feature Toggles menu that starts turned on: a new
+ * Annoying Alerts, an option in the labs menu (labs-menu.js) that starts turned on: a new
  * poll pulses a yellow outline around the chat. polls.js asks for that, at most once every 2
  * minutes, which is also its limit for the poll sound. A poll that opens while the page is out of
  * sight pulses when the viewer returns. The choice is saved in the viewer's browser.
@@ -132,13 +132,13 @@
   }
 
   function addOption() {
-    if (!window.v4cScript || !v4cScript.chatOptions) return false;
-    v4cScript.chatOptions.addToggleOption("annoyingAlerts", "Annoying Alerts",
+    if (!window.RoomLabsMenu) return false;
+    RoomLabsMenu.add("annoyingAlerts", "Annoying Alerts",
       function (option) { set(option.value); }, on);
     return true;
   }
 
-  // The v4c script is still loading
+  // The menu can still be loading
   function whenReady(run) {
     var tries = 0;
     (function attempt() {
