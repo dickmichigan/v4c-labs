@@ -5,8 +5,10 @@
  * completed word. With a mouse, the cursor moves to the chat box, ready to send. On phones the
  * keyboard stays as it was, open or closed.
  *
- * A click on some emotes also plays a sound or swaps the emote for another one, which is the v4c
- * script's own doing. The code typed is that of the emote before the first of the two clicks.
+ * A click on some emotes plays a sound or swaps the emote for another one, which is the v4c
+ * script's own doing. To keep a double-click from doing that too, a click only reaches that
+ * script after DOUBLE, once no second click has followed. Emotes that do nothing when clicked
+ * wait as well, which can't be noticed.
  *
  * complete.js draws the pulse, whether New Autocomplete is on or off. The EMOTES IN CHAT section
  * of room.css keeps two taps from zooming the page. To remove this, delete that section and the
@@ -15,14 +17,15 @@
 (function () {
   if (window.V4CReuse) window.V4CReuse.destroy();
 
-  var DOUBLE = 500; // ms between the two clicks, at most
+  var DOUBLE = 350; // ms between the two clicks, at most, and the wait after a single click
 
   var touch = window.matchMedia("(pointer: coarse)");
   var messages = document.getElementById("messagebuffer");
   var chat = document.getElementById("chatline");
   if (!messages || !chat) return;
 
-  var first = null; // the last click, if it can be the first of two: { emote, name, time }
+  // The clicks so far on one emote, while another can still follow: { emote, count, timer }
+  var clicks = null;
 
   function emoteAt(e) {
     return e.target.closest(".channel-emote");
@@ -41,18 +44,32 @@
     if (window.V4CComplete) V4CComplete.pulse(before, name);
   }
 
+  // No more clicks came. A single one goes on to the v4c script.
+  function finish() {
+    if (!clicks) return;
+    var done = clicks;
+    clicks = null;
+    clearTimeout(done.timer);
+    if (done.count === 1) done.emote.click();
+  }
+
   // Counts the clicks itself, because not every phone browser reports a double tap. Runs before
-  // the v4c script's own handler, which can change the emote's name.
+  // the v4c script's own handler.
   function onClick(e) {
+    // Clicks made by scripts go straight on: the one in finish, and the v4c script's own, which
+    // play the sounds of new emotes
+    if (!e.isTrusted) return;
     var emote = emoteAt(e);
-    if (!emote || !e.isTrusted) return; // the v4c script clicks emotes itself to play their sounds
-    var now = performance.now();
-    if (first && first.emote === emote && now - first.time <= DOUBLE) {
-      type(first.name);
-      first = null;
-    } else {
-      first = { emote: emote, name: emote.title, time: now };
+    if (!emote) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (!clicks || clicks.emote !== emote) {
+      finish(); // the clicks on another emote
+      clicks = { emote: emote, count: 0 };
     }
+    clearTimeout(clicks.timer);
+    clicks.timer = setTimeout(finish, DOUBLE);
+    if (++clicks.count % 2 === 0) type(emote.title); // four quick clicks type it twice
   }
 
   // Keeps a double-click from selecting the emote. On phones, also keeps the first tap from
@@ -67,6 +84,7 @@
 
   window.V4CReuse = {
     destroy: function () {
+      finish();
       messages.removeEventListener("click", onClick, true);
       messages.removeEventListener("mousedown", onPress);
       delete window.V4CReuse;
