@@ -52,7 +52,7 @@
   var TAP = 200; // ms. Letting go of Tab sooner than this shows the next match.
   var FILL = 220; // ms after that until the word is complete. The fill in room.css takes as long.
 
-  var DOUBLE = 200; // ms between the starts of two quick taps, at most
+  var DOUBLE = 150; // ms between the starts of two quick taps, at most
   var RUN = 400; // ms. A tap this soon after another one can't start a double tap, so that going
   // through the list quickly doesn't complete a word.
 
