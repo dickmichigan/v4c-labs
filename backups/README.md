@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-last-message` | On phones, tapping Send or Tab twice or holding it, with an empty chat box, sends your last message again or puts it in the box (`room.js`), plus everything before it |
 | `2026-12-27-broken-avatars` | Pictures with broken links hidden, as if the user had none (`avatars.js`), plus everything before it |
 | `2026-12-27-tap-names` | Tapping a name in chat on phones types it in the chat box, and holding it opens the user's box (`reuse.js` and `users.js`), plus everything before it |
 | `2026-12-27-emote-double-click` | Double-clicking an emote in chat types its code, without setting off its sound or swap (`reuse.js`), plus everything before it |

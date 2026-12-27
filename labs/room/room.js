@@ -363,8 +363,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/complete.js');
 /* === TAB AND SEND BUTTONS ON MOBILE === */
 /* Two buttons at the right end of the chat box. The first does the same as the Tab key,
    which completes names and emotes. See TAB COMPLETION.
-   The second does the same as Enter. room.css shows them only on phones and tablets. Delete this
-   section, and the TAB AND SEND BUTTONS ON MOBILE section of room.css, to undo it. */
+   The second does the same as Enter. While the chat box is empty, tapping either one twice or
+   holding it brings back your last message: Tab puts it in the chat box, and Send sends it again.
+   room.css shows them only on phones and tablets. Delete this section, and the TAB AND SEND BUTTONS ON MOBILE section of room.css, to undo it. */
 
 (function () {
   var chat = document.getElementById("chatline");
@@ -392,6 +393,71 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/complete.js');
     '<svg viewBox="0.5 0 24 24" width="16" height="16" aria-hidden="true">' +
     '<path d="M2 21 23 12 2 3v7l15 2-15 2z" fill="currentColor"/></svg>');
   var buttons = tab.add(send);
+
+  /* Bringing back the last message. To undo only this, delete from here to "End of bringing back". */
+  var DOUBLE = 350; // ms between two taps, at most
+  var HOLD = 500; // ms
+
+  function isEmpty() { return !chat.value.trim(); }
+
+  // Runs the action when the button is tapped twice or held while the chat box is empty
+  function onTwiceOrHeld(button, action) {
+    var timer = 0;
+    var held = false; // whether this press has run it already
+    var emptyTap = 0; // when the first of two taps was
+    var textTap = 0; // when it was last tapped with text in the chat box
+
+    function stop() { clearTimeout(timer); }
+
+    button.on("pointerdown", function (e) {
+      stop();
+      held = false;
+      if (!e.originalEvent.isPrimary || e.button !== 0 || !isEmpty()) return;
+      timer = setTimeout(function () {
+        if (!isEmpty()) return;
+        held = true;
+        emptyTap = 0;
+        action();
+      }, HOLD);
+    }).on("pointerup pointercancel pointerleave", stop)
+      .on("contextmenu", function (e) { e.preventDefault(); }); // some phones open a menu on a hold
+
+    // Runs before the button's own click, which can empty the chat box
+    button[0].addEventListener("click", function (e) {
+      var now = Date.now();
+      if (held) { // letting go after a hold
+        held = false;
+        e.stopImmediatePropagation();
+      } else if (!isEmpty()) {
+        textTap = now;
+        emptyTap = 0;
+      } else if (now - textTap < DOUBLE) {
+        textTap = now; // extra taps right after sending don't send it twice
+      } else if (now - emptyTap < DOUBLE) {
+        emptyTap = 0;
+        e.stopImmediatePropagation(); // or Tab would complete the last word of the message
+        action();
+      } else {
+        emptyTap = now;
+      }
+    }, true);
+  }
+
+  // The v4c script does this for Ctrl+Enter in an empty chat box, once until Enter is let go
+  onTwiceOrHeld(send, function () {
+    $(chat).trigger($.Event("keydown", { which: 13, keyCode: 13, ctrlKey: true }))
+      .trigger($.Event("keyup", { which: 13, keyCode: 13, key: "Enter" }));
+  });
+
+  onTwiceOrHeld(tab, function () {
+    var last = window.CHATHIST && CHATHIST[CHATHIST.length - 1]; // the same one that Send uses
+    if (!last) return;
+    chat.value = last;
+    chat.setSelectionRange(last.length, last.length);
+    chat.scrollLeft = chat.scrollWidth; // shows the end of a long message
+    if (window.V4CComplete) V4CComplete.pulse("", last);
+  });
+  /* End of bringing back */
 
   // CyTube hides the chat box until you have a name. Cinema mode moves it out of the chat, and
   // afterwards puts it back beside the form it came from, instead of in it.
