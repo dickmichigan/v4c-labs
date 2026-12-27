@@ -107,7 +107,9 @@ async function save(request: Request): Promise<unknown> {
     throw new Refusal(503, "Too many suggestions came in today. Try again tomorrow.");
   }
 
-  const address = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  // Browsers and programs can't set the first one themselves, unlike the second
+  const address = request.headers.get("cf-connecting-ip") ??
+    (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
   const names = ["name:" + username.toLowerCase()];
   if (address) names.push("address:" + await scramble(address));
   const wait: number = await (await call("POST", "/rest/v1/rpc/claim_suggestion", { names })).json();

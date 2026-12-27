@@ -19,6 +19,7 @@
   var MOST = 500; // characters, the same as in the service
   var SIDE = 1600; // px, the longest side of a screenshot
   var SIZE = 900000; // bytes, at most, after shrinking
+  var EMOTE = "/pointer"; // at the end of the description
   var KEY = CHANNEL.name + "_suggestWait"; // when the next one can be sent
 
   var TIP = "Send a suggestion, bug or complaint";
@@ -45,7 +46,8 @@
   var box = $('<form id="v4c-suggest" role="dialog" aria-labelledby="v4c-suggest-title" hidden>').html(
     '<div class="v4c-suggest-head"><strong id="v4c-suggest-title">Suggestion box</strong>' +
     '<button type="button" class="v4c-suggest-close" title="Close" aria-label="Close">&times;</button></div>' +
-    '<p>Share your suggestions, bugs and complaints.</p>' +
+    '<p>Share your suggestions, bugs and complaints, and I will get to them if they make sense. ' +
+    'Your username is attached to these so if you abuse it, I\'ll know. <img class="v4c-suggest-emote" alt="/pointer" title="/pointer"></p>' +
     '<textarea class="form-control" rows="5" aria-label="Your message" placeholder="What is on your mind?"></textarea>' +
     '<div class="v4c-suggest-picture" hidden><img alt="Your screenshot">' +
     '<button type="button">Remove screenshot</button></div>' +
@@ -78,8 +80,15 @@
     box.css({ left: left, top: right < 768 ? 10 : Math.max(10, at.bottom) });
   }
 
+  // The room's own /pointer, once its emotes have loaded
+  function drawEmote() {
+    var emote = (CHANNEL.emotes || []).filter(function (each) { return each.name === EMOTE; })[0];
+    box.find(".v4c-suggest-emote").prop("hidden", !emote).attr("src", emote ? emote.image.trim() : null);
+  }
+
   function open() {
     if (secondsLeft() > 0) return;
+    drawEmote();
     box.prop("hidden", false);
     button.attr("aria-expanded", "true");
     say(CLIENT.name ? "" : "Sign in or pick a guest name first.");

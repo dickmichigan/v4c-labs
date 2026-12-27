@@ -2208,6 +2208,7 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
 #v4c-suggest p { margin: 6px 0 8px; }
 .v4c-suggest-head { display: flex; align-items: center; justify-content: space-between; font-size: 15px; }
 .v4c-suggest-close { width: 28px; height: 28px; margin: -6px; padding: 0; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; }
+.v4c-suggest-emote { max-width: 32px; max-height: 24px; vertical-align: middle; }
 #v4c-suggest textarea { width: 100%; resize: vertical; }
 .v4c-suggest-picture { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .v4c-suggest-picture img { max-width: 60%; max-height: 110px; border: 1px solid #4b4f55; }
