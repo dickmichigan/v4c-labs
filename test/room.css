@@ -1532,12 +1532,25 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   color: #ddd;
   font-size: 13px;
   line-height: 22px;
-  pointer-events: none;
+  cursor: pointer; /* iPhones ignore taps on plain elements without this */
+  max-height: 90px; /* 4 rows and the border. ROWS in complete.js. */
+  overflow: hidden;
+  touch-action: none; /* a swipe on it doesn't move the page */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-/* With more matches further up, the text fades out towards the top. The box stays solid. */
-.v4c-complete-more > :nth-child(1) { opacity: 0.3; }
-.v4c-complete-more > :nth-child(2) { opacity: 0.6; }
+/* With more matches than fit. complete.js fades the text towards the top, and the box stays solid. */
+#v4c-complete-list.v4c-complete-scrolls {
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory; /* stops at whole rows */
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+#v4c-complete-list::-webkit-scrollbar { display: none; }
 #v4c-complete-list > div {
+  scroll-snap-align: start;
   display: flex;
   align-items: center;
   height: 22px;

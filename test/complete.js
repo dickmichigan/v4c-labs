@@ -11,6 +11,11 @@
  *                  the left meanwhile, and empty again if Tab is let go too early.
  *   Space          completes the word
  *   Enter, Send    sends the message with the word completed
+ *   Tapping a row
+ *   of the list    completes that word instead, with a space after it. So does clicking it.
+ *   Swiping the
+ *   list           scrolls through the matches, and so does the mouse wheel. The match shown in
+ *                  the chat box stays the same.
  *   Typing         narrows the matches down
  *   Backspace      removes the faded letters and leaves what was typed. Escape does the same.
  *
@@ -41,7 +46,7 @@
   var KEY = CHANNEL.name + "_tabComplete";
   var on = getOrDefault(KEY, START_ON) === true;
 
-  var ROWS = 4; // matches in view at once
+  var ROWS = 4; // matches in view at once. The height of the list in room.css has to fit them.
   var TAP = 200; // ms. Letting go of Tab sooner than this shows the next match.
   var FILL = 220; // ms after that until the word is complete. The fill in room.css takes as long.
 
@@ -67,6 +72,7 @@
   var tapped = false; // whether the Tab button's next click has been handled already
   var paddingBefore = null; // the chat box's own right padding, while it is changed
   var pictures = {}; // by emote name, kept until the word is done so that they don't load again
+  var listed = null; // the matches that the rows of the list are for
 
   var list = document.createElement("div");
   list.id = "v4c-complete-list";
@@ -209,7 +215,8 @@
 
   /* --- Drawing --- */
 
-  function draw() {
+  // When only the page around it moved, the list keeps its rows and how far it is scrolled
+  function draw(onlyMoved) {
     stopHold(); // what it was filling in has changed
     chat.classList.toggle("v4c-completing", !!word);
     if (paddingBefore !== null) {
@@ -218,13 +225,15 @@
     }
     if (!word) {
       pictures = {};
+      listed = null;
       list.remove();
       copy.remove();
       return;
     }
-    document.body.append(copy, list);
+    if (!list.isConnected) document.body.append(copy, list);
     drawCopy();
-    drawList();
+    if (!onlyMoved) fillList();
+    placeList();
   }
 
   // Puts an element exactly over the text of the chat box, and returns its width
@@ -299,16 +308,14 @@
     pulse = null;
   }
 
-  function makeRow(match, chosen) {
-    var row = document.createElement("div");
-    row.classList.toggle("v4c-complete-chosen", chosen);
+  function fillRow(row) {
+    var match = word.matches[row.dataset.index];
     row.classList.toggle("v4c-complete-command", !!match.rank);
     row.classList.toggle("v4c-complete-staff", match.rank > 1);
     var text = document.createElement("span");
     text.append(match.text.slice(0, word.typed.length), makeRest(match.text.slice(word.typed.length)));
     row.append(text);
     if (match.image && !USEROPTS.no_emotes) row.append(makePicture(match));
-    return row;
   }
 
   function makePicture(match) {
@@ -322,17 +329,43 @@
     return picture;
   }
 
-  function drawList() {
+  // The first match is at the bottom. Rows stay empty until they are in view, so that a long list
+  // opens quickly, only loads the pictures it shows, and is only as wide as those rows need.
+  function fillList() {
     var count = word.matches.length;
+    if (listed !== word.matches) { // otherwise only another one is chosen
+      listed = word.matches;
+      list.replaceChildren.apply(list, listed.map(function (match, i) {
+        var row = document.createElement("div");
+        row.dataset.index = i;
+        return row;
+      }).reverse());
+      list.classList.toggle("v4c-complete-scrolls", count > ROWS);
+    }
+    var old = list.querySelector(".v4c-complete-chosen");
+    if (old) old.classList.remove("v4c-complete-chosen");
+    list.children[count - 1 - word.index].classList.add("v4c-complete-chosen");
     // The match before the chosen one stays in view under it, until the top of the list
     var first = Math.max(0, Math.min(word.index - 1, count - ROWS));
-    var more = first + ROWS < count;
-    list.replaceChildren();
-    for (var i = Math.min(first + ROWS, count) - 1; i >= first; i--) {
-      list.append(makeRow(word.matches[i], i === word.index));
-    }
-    list.classList.toggle("v4c-complete-more", more);
+    list.scrollTop = Math.max(0, count - ROWS - first) * list.firstChild.offsetHeight;
+    onScroll();
+  }
 
+  // Fills in the rows in view. With more matches further up, the top two are faded.
+  function onScroll() {
+    if (!word) return;
+    var above = Math.max(0, list.scrollTop / list.firstChild.offsetHeight); // rows out of view
+    var last = Math.min(list.children.length, Math.ceil(above + ROWS));
+    for (var i = Math.floor(above); i < last; i++) {
+      var row = list.children[i];
+      if (!row.firstChild) fillRow(row);
+      var place = Math.max(0, i - above); // 0 at the top
+      var faded = place < 1 ? 0.7 - 0.3 * place : Math.max(0, 0.4 * (2 - place));
+      row.style.opacity = 1 - faded * Math.min(1, above);
+    }
+  }
+
+  function placeList() {
     var box = chat.getBoundingClientRect();
     var messages = document.getElementById("messagebuffer").getBoundingClientRect();
     // The messages can be hidden, or slid out of view in cinema mode
@@ -439,12 +472,28 @@
   /* --- Everything else --- */
 
   function onClick(e) {
+    if (list.contains(e.target)) return onRow(e);
     if (!e.target.closest || !e.target.closest("#v4c-tab")) accept("");
   }
 
+  // A tap or click on the list, which goes no further than that
+  function onRow(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var row = e.target.closest("[data-index]");
+    if (e.type !== "click" || !row || !word) return; // holding a row does nothing
+    word.index = +row.dataset.index;
+    var full = chat.maxLength > 0 &&
+      (word.before + choice() + word.after).length >= chat.maxLength;
+    accept(full || /^\s/.test(word.after) ? "" : " ");
+  }
+
+  // Keeps the cursor in the chat box, and a phone's keyboard as it is
+  function onListPress(e) { e.preventDefault(); }
+
   function onBlur() { accept(""); }
 
-  function onMove() { if (word) draw(); }
+  function onMove() { if (word) draw(true); }
 
   document.addEventListener("keydown", onKey, true);
   document.addEventListener("keyup", onKeyUp, true);
@@ -453,6 +502,8 @@
   document.addEventListener("pointercancel", stopHold, true);
   document.addEventListener("click", onClick, true);
   document.addEventListener("contextmenu", onClick, true); // on a name, the v4c script types it
+  list.addEventListener("mousedown", onListPress);
+  list.addEventListener("scroll", onScroll);
   chat.addEventListener("beforeinput", onBeforeInput);
   chat.addEventListener("input", onInput);
   chat.addEventListener("blur", onBlur);
