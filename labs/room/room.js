@@ -643,6 +643,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/titles.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/users.js');
 
 
+/* === BROKEN AVATARS === */
+/* Hides a user's picture when its link is broken, as if they had none. Delete this line to turn
+   it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/avatars.js');
+
+
 /* === AFK USERS LAST === */
 /* Puts AFK users at the bottom of the user list for everyone, unless they turn off
    "Sort AFKers to bottom" in Options > Chat while in this room. CyTube shares its saved
