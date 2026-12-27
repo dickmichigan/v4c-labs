@@ -1995,3 +1995,109 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
 .v4c-theme-kind input { margin: 0 6px 0 0; vertical-align: -1px; }
 /* Dark Room Theme in Feature Toggles, while one of the new themes is in use */
 .v4c-new-theme .v4c-legacy-option { display: none !important; }
+
+/* === THEME EDITOR === */
+/* The palette button in the top bar and the menu that it opens, from editor.js. The menu keeps
+   its own colors, so it stays readable whatever the theme is set to. Delete this section, and the
+   line in room.js that loads editor.js, to undo it. */
+#v4c-editor-open {
+  float: right;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  opacity: 0.85;
+}
+#v4c-editor-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
+#v4c-editor-open[aria-expanded="true"] { background: rgba(255, 255, 255, 0.1); }
+body:is(.fw, .v4c-typing) #v4c-editor { display: none !important; }
+
+#v4c-editor {
+  position: relative;
+  max-height: 45vh; /* the room stays in view under it */
+  margin: -15px 0 15px; /* up against the bar, which has a gap under it */
+  padding: 10px 15px;
+  overflow-y: auto;
+  border-bottom: 1px solid #4b4f55;
+  background: #16181c;
+  color: #ddd;
+  font: 13px/20px "Helvetica Neue", Helvetica, Arial, sans-serif;
+  text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+#v4c-editor :is(button, select, textarea, input:not([type="color"], [type="range"])) {
+  height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid #4b4f55;
+  background: #222428;
+  color: #ddd;
+  font: inherit;
+}
+#v4c-editor button:not(:disabled):hover { background: #3a3d42; color: #fff; }
+#v4c-editor button:disabled { opacity: 0.4; }
+#v4c-editor :focus-visible { outline: 2px solid #8ab4f8; outline-offset: 1px; }
+#v4c-editor label { margin: 0; font-weight: normal; }
+#v4c-editor .v4c-bad { border-color: #d9534f; }
+
+.v4c-editor-bar, .v4c-editor-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.v4c-editor-bar { padding-right: 36px; } /* room for the x */
+.v4c-editor-bar > select { max-width: 200px; }
+.v4c-editor-bar > input { width: 150px; }
+.v4c-editor-gap { flex: 1; }
+#v4c-editor button.v4c-editor-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  width: 28px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  font-size: 20px;
+}
+.v4c-editor-tabs { gap: 0; margin: 10px 0; border-bottom: 1px solid #4b4f55; }
+#v4c-editor .v4c-editor-tabs > button { padding: 0 12px; border-color: transparent; background: none; color: #aaa; }
+#v4c-editor .v4c-editor-tabs > button[aria-pressed="true"] { background: #3a3d42; color: #fff; }
+#v4c-editor .v4c-changed::after { content: " \2022"; color: #ffc933; }
+
+.v4c-editor-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 6px 24px; }
+.v4c-field { display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; }
+.v4c-field > label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v4c-field > input[type="color"] { flex: none; width: 34px; height: 24px; padding: 0; border: 1px solid #777; background: none; cursor: pointer; }
+.v4c-field > input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.v4c-field > input[type="color"]::-webkit-color-swatch { border: 0; }
+#v4c-editor .v4c-field > .v4c-hex { width: 76px; font-family: monospace; }
+#v4c-editor .v4c-field > .v4c-solid { width: 52px; padding: 0 2px 0 6px; }
+.v4c-field > .v4c-solid + span { margin-left: -5px; color: #999; }
+.v4c-field > input[type="range"] { flex: none; width: 110px; accent-color: #8ab4f8; }
+.v4c-field > output { width: 36px; padding: 0; color: inherit; font: inherit; text-align: right; }
+#v4c-editor .v4c-field > button:last-child { flex: none; width: 24px; height: 24px; padding: 0; border-color: transparent; background: none; font-size: 16px; line-height: 1; }
+
+.v4c-editor-paste { margin-top: 10px; }
+#v4c-editor .v4c-editor-paste > textarea { display: block; width: 100%; height: auto; margin: 4px 0 6px; padding: 6px 8px; font-family: monospace; }
+.v4c-editor-paste > div { display: flex; gap: 6px; }
+.v4c-editor-legacy { padding-right: 36px; }
+.v4c-editor-status { margin: 8px 0 0; color: #9fd89f; }
+.v4c-editor-status:empty { display: none; }
+.v4c-editor-status.v4c-bad { color: #f0a0a0; }
+
+@media (max-width: 767px) {
+  #v4c-editor { margin-top: 0; }
+  #v4c-editor-open { height: 44px; }
+  #v4c-editor :is(select, textarea, input:not([type="color"], [type="range"])) { font-size: 16px; } /* iPhones zoom the page in on smaller text */
+  #v4c-editor :is(button, select, input:not([type="color"], [type="range"])) { height: 34px; }
+  .v4c-editor-bar > :is(select, input) { flex: 1 1 40%; min-width: 0; max-width: none; }
+  .v4c-editor-gap { display: none; }
+  .v4c-editor-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .v4c-editor-tabs > button { flex: none; }
+  .v4c-editor-fields { grid-template-columns: minmax(0, 1fr); }
+  .v4c-field { height: 36px; }
+  .v4c-field > label { line-height: 16px; white-space: normal; }
+  .v4c-field > input[type="color"] { width: 40px; height: 30px; }
+  #v4c-editor .v4c-field > .v4c-hex { width: 88px; }
+  #v4c-editor .v4c-field > .v4c-solid { width: 56px; }
+  #v4c-editor .v4c-field > button:last-child { width: 32px; height: 32px; }
+}

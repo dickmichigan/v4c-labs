@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-theme-editor` | The palette button and theme editor with saved profiles (`editor.js`), plus everything before it |
 | `2026-12-27-gregorian-flush` | Gregorian as the default theme, without the Roundslop option, with flush button rows and a dark grey page, plus everything before it |
 | `2026-12-27-gregorian` | The Gregorian theme and the two theme cards in Options (`themes.js`), with Roundslop still a separate option too, plus everything before it |
 | `2026-12-27-christmas-toggle` | The Christmas theme as an option that starts off (`christmas.js`), plus everything before it |
@@ -31,7 +32,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js` and `themes.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
