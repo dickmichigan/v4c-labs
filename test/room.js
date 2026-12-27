@@ -450,9 +450,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
 
 /* === ANNOYING ALERTS === */
-/* An experimental option in Feature Toggles, off at first: alerts slide in at the top of the
-   chat instead of appearing as messages, and new polls pulse its outline. Delete this line,
-   and the ANNOYING ALERTS section of room.css, to remove it. */
+/* An experimental option in Feature Toggles, off at first: the notice of a new poll slides in at
+   the top of the chat instead of appearing as a message, and pulses the chat's outline. Delete
+   this line, and the ANNOYING ALERTS section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/alerts.js');
 
 /* === THEMES === */

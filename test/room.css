@@ -1736,17 +1736,17 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
 */
 
 /* === ANNOYING ALERTS === */
-/* The alerts that alerts.js slides in over the top of the messages, and the yellow outline
-   around the chat for a new poll. Nothing here applies while the option is off, except the
-   space above a poll. Delete this section, and the line in room.js that loads alerts.js, to
-   undo it. */
+/* The poll alert that alerts.js slides in over the top of the messages, and the yellow outline
+   around the chat for a new poll. The orange box is the v4c styles' own .poll-notify, as in chat.
+   Nothing here applies while the option is off, except the space above a poll. Delete this
+   section, and the line in room.js that loads alerts.js, to undo it. */
 #v4c-alerts {
   position: absolute;
   z-index: 4; /* over the messages, under the user box */
   overflow: hidden;
   pointer-events: none; /* the messages under it still work */
 }
-/* Growing from nothing slides the alert down, and moves the ones below it along */
+/* Growing from nothing slides the alert down */
 .v4c-alert {
   display: grid;
   grid-template-rows: 1fr;
@@ -1763,57 +1763,35 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
   align-items: flex-end;
   min-height: 0;
   overflow: hidden;
-  box-shadow: inset 0 -1px rgba(160, 160, 160, 0.3); /* a line that takes no space while closed */
-  background: #16181c;
-  color: #b9bdc4;
-  font-size: 12px;
-  line-height: 18px;
-  text-align: center;
 }
-.v4c-alert .v4c-alert-text {
+.v4c-alert-box {
+  position: relative;
   flex: 1;
   min-width: 0;
-  margin: 0;
-  padding: 4px 0 4px 30px; /* as wide as the x, so the text is centered */
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: inherit;
-  overflow-wrap: anywhere;
-}
-.v4c-alert .v4c-alert-text span { font-size: inherit; font-weight: normal; }
-.v4c-alert .v4c-alert-text img { max-height: 28px; width: auto; vertical-align: middle; }
-.v4c-alert .v4c-alert-close {
+  margin: 10px; /* the space around the box */
   pointer-events: auto;
-  flex: none;
-  align-self: stretch;
-  width: 30px;
+}
+.v4c-alert-box > .poll-notify {
+  margin: 0;
+  padding: 0 26px; /* keeps the text clear of the x, and centered */
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.v4c-alert-close {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 26px;
+  height: 26px; /* one line of the box's text */
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: #f90;
   font-size: 18px;
   line-height: 1;
   opacity: 0.7;
 }
-.v4c-alert .v4c-alert-close:is(:hover, :focus-visible) { opacity: 1; }
-.v4c-alert-lost > div { background: #2b1416; color: #f0a0a0; }
-
-.v4c-alert-poll > div {
-  box-shadow: inset 0 -1px #ffc933;
-  background: linear-gradient(rgba(255, 196, 0, 0.24), rgba(255, 196, 0, 0.1)) #16181c;
-  color: #ffc933;
-  font-size: 13px;
-  line-height: 20px;
-}
-.v4c-alert-poll .v4c-alert-text {
-  pointer-events: auto;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  cursor: pointer;
-}
-.v4c-alert-poll .v4c-alert-text:is(:hover, :focus-visible) { text-decoration: underline; }
+.v4c-alert-close:is(:hover, :focus-visible) { opacity: 1; }
 
 #v4c-chat-pulse {
   position: absolute;
