@@ -43,7 +43,7 @@
 
   var ROWS = 4; // matches in view at once
   var TAP = 200; // ms. Letting go of Tab sooner than this shows the next match.
-  var FILL = 300; // ms after that until the word is complete. The fill in room.css takes as long.
+  var FILL = 220; // ms after that until the word is complete. The fill in room.css takes as long.
 
   // The roitest2 bot's own commands, by the rank that can use them. Only people with that rank
   // see them. ChozoBot's built-in commands are left out.

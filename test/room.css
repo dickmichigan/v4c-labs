@@ -1508,8 +1508,8 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
 .v4c-complete-filling > .v4c-complete-chosen .v4c-complete-rest {
   -webkit-mask-position: 0 0;
   mask-position: 0 0;
-  transition-duration: 0.3s; /* FILL in complete.js */
-  transition-timing-function: linear;
+  transition-duration: 0.22s; /* FILL in complete.js */
+  transition-timing-function: cubic-bezier(0.7, 0, 0.9, 0.2); /* starts slowly and slams into the end */
 }
 
 #v4c-complete-list {
@@ -1574,10 +1574,10 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   font-weight: inherit;
   text-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
   opacity: 0;
-  animation: v4c-complete-pulse 0.55s ease-in-out;
+  animation: v4c-complete-pulse 0.5s ease-out;
 }
 @keyframes v4c-complete-pulse {
-  35% { opacity: 1; }
+  12% { opacity: 1; } /* quickly, as the fill lands, and then a slow fade */
 }
 
 /* === TAB AND SEND BUTTONS ON MOBILE === */
