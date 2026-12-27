@@ -1842,10 +1842,14 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
    themes.js. */
 body.v4c-gregorian {
   --v4c-round: 5px;
+  --v4c-page: #17181b; /* behind everything */
   --v4c-row: #1a1c1f; /* behind the rows of buttons */
   --v4c-button-line: rgba(255, 255, 255, 0.24); /* between buttons. A higher last number is brighter */
   --v4c-button-line-gap: 20%; /* above and below each line, as a share of the button's height */
 }
+
+/* Dark Room Theme has black here. The Christmas theme's black still wins. */
+html.lightsout body.v4c-gregorian { background-color: var(--v4c-page); }
 
 /* Boxes that stand on their own */
 .v4c-gregorian :is(#pollwrap, #rightpane #queue, #motdwrap, #v4c-user, #v4c-complete-list, .modal-content, .dropdown-menu),
