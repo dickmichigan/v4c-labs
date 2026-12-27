@@ -669,6 +669,7 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
     cursor: pointer; /* iPhones ignore taps on plain elements without this */
     scrollbar-width: none;
   }
+  .synchtube #chatwrap #userlist { width: 75px; } /* on the right, its edge is in line with the Tab button's */
   #chatwrap #userlist::-webkit-scrollbar { display: none; }
   #userlist .userlist_item { display: flex; }
   #userlist .userlist_item > span:first-child { flex: none; }
@@ -688,7 +689,7 @@ body #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
     overscroll-behavior: contain; /* the page doesn't move at the end of the list */
     touch-action: pan-y;
   }
-  .v4c-users-open.synchtube #chatwrap #userlist { margin-right: 0; margin-left: -62px; }
+  .v4c-users-open.synchtube #chatwrap #userlist { width: 112px; margin-right: 0; margin-left: -37px; }
   html body.v4c-users-open #main #chatwrap #userlist { background: #111316 !important; }
   /* Puts the messages behind the list */
   .v4c-users-open #chatwrap { isolation: isolate; }
@@ -1031,7 +1032,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
     width: auto;
     min-width: 0;
     height: 36px;
-    border-color: #4b4f55;
+    border-color: #4b4f55 !important; /* or Dark Room Theme makes the outlines here black */
     font-size: 16px; /* iPhones zoom the page in on smaller text */
   }
   #v4c-add #addfromurl-title { padding: 6px 0; }
@@ -1076,7 +1077,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   #v4c-add-buttons .btn, #v4c-add-extras .btn {
     height: 36px;
     padding: 0 16px;
-    border: 1px solid #4b4f55;
+    border: 1px solid #4b4f55 !important;
     background: #222428;
     font-size: 14px;
     text-shadow: none;
@@ -1087,7 +1088,9 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   #v4c-add-buttons #v4c-paste {
     width: 36px;
     padding: 0;
-    background: #222428 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M7 3.5H4v14h12v-14h-3'/%3E%3Cpath fill='white' d='M7 2h6v3.5H7z'/%3E%3Cpath stroke-linecap='round' d='M7 9.5h6M7 13h6'/%3E%3C/svg%3E") center / 20px no-repeat;
+    background: #222428 center / 20px no-repeat;
+    /* Dark Room Theme takes the pictures off buttons */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M7 3.5H4v14h12v-14h-3'/%3E%3Cpath fill='white' d='M7 2h6v3.5H7z'/%3E%3Cpath stroke-linecap='round' d='M7 9.5h6M7 13h6'/%3E%3C/svg%3E") !important;
   }
 }
 
@@ -1112,7 +1115,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
     flex: 1 1 0;
     min-width: 0;
     height: 100%;
-    border-color: #4b4f55;
+    border-color: #4b4f55 !important; /* or Dark Room Theme makes the outlines here black */
     font-size: 16px; /* iPhones zoom the page in on smaller text */
   }
   #v4c-emotes-bar > .btn {
@@ -1120,12 +1123,12 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
     height: 100%;
     margin: 0 0 0 -1px;
     padding: 0;
-    border: 1px solid #4b4f55;
+    border: 1px solid #4b4f55 !important;
     background: #222428;
     font-size: 15px;
     touch-action: manipulation; /* quick taps don't zoom in */
   }
-  #v4c-emotes-bar > .form-control:focus { border-color: #8a8f96; box-shadow: none; }
+  #v4c-emotes-bar > .form-control:focus { border-color: #8a8f96 !important; box-shadow: none; }
   #v4c-emotes-bar > .btn:active { background: #3a3d42; }
   #emotelistbtn:focus:not(:focus-visible),
   #v4c-emotes-bar > .btn:focus:not(:focus-visible) { outline: none !important; } /* no blue ring after a tap */
@@ -1899,6 +1902,7 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   /* On phones the chat box ends the chat, and the add video box, when there is one, starts the
      box of buttons */
   body.v4c-gregorian:not(.fw):not(.v4c-typing) #chatline { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+  body.v4c-gregorian:not(.fw) #chatwrap #chatline#chatline { border: 1px solid #4b4f55 !important; } /* the same outline as its buttons */
   body.v4c-gregorian:not(.fw):not(.v4c-typing) #v4c-send { border-bottom-right-radius: var(--v4c-round) !important; }
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols::before { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #rightcontrols::before { border-radius: 0 !important; }
@@ -1937,7 +1941,7 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
      box and the button beside it stays. */
   .v4c-gregorian #v4c-add-buttons .btn + .btn,
   .v4c-gregorian #v4c-add-extras .btn:not([hidden]) ~ .btn,
-  .v4c-gregorian #v4c-emotes-bar > .btn + .btn { position: relative; border-left-color: transparent; }
+  .v4c-gregorian #v4c-emotes-bar > .btn + .btn { position: relative; border-left-color: transparent !important; }
   body.v4c-gregorian:not(.fw) #v4c-send { border-left-color: transparent; }
   body.v4c-gregorian:not(.fw) #v4c-send::before,
   .v4c-gregorian #v4c-add-buttons .btn + .btn::before,
