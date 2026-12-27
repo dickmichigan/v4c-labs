@@ -559,10 +559,16 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/info.js');
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 
+/* === RESTRICTED VIDEOS === */
+/* Lets moderators and up add YouTube videos of up to 2 hours that are age-restricted, or blocked
+   in a major region, as temporary raw copies. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
+
 /* === HIDDEN VIDEO LINKS === */
-/* Shelved for now, so raw videos show their links to everyone. links.js hides the links of raw
-   videos of 10 minutes or longer from regular viewers. Take out the two slashes to bring it back. */
-// $.getScript('https://dickmichigan.github.io/v4c-labs/test/links.js');
+/* Hides the links of the copies of restricted videos. Hiding the links of other long raw videos is
+   shelved for now. To bring it back, set LONG_VIDEOS to true in links.js. Delete this line to turn
+   it all off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/links.js');
 
 /* === EXPIRING VIDEO LINKS === */
 /* Shelved for now, so raw videos are added with their real links. expire.js gives raw videos
