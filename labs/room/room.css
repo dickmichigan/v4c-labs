@@ -1975,7 +1975,7 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
 .v4c-pregorian #playlistrow:not(.filter-active) #rightpane #queue { border-bottom-width: 20px !important; }
 .v4c-pregorian #playlistrow:not(.filter-active) #rightpane #plmeta { height: 20px; margin-top: -20px; }
 
-/* Chat times start as text, as in v4c. A click on one turns them all into clocks, and back. */
+/* Chat times start as clocks. A click on one turns them all into text, as v4c has it, and back. */
 .v4c-pregorian:not(.v4c-chat-clocks) #messagebuffer .timestamp { opacity: 1; }
 
 /* The banner is exactly as wide as the poll in front of it, in its own shape, and the top poll is

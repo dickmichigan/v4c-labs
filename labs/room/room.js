@@ -507,8 +507,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/expire.js');
 /* === CHAT CLOCKS === */
 /* Shrinks every chat timestamp to a clock icon. Clicking any clock shows all the times, and
    clicking any time shrinks them all again. The icon is in room.css, which only applies
-   while this class is on the page. Pregorian (themes.js) starts with the times instead. Delete
-   this section to go back to plain timestamps. */
+   while this class is on the page. Delete this section to go back to plain timestamps. */
 
 (function () {
   var chat = document.getElementById("messagebuffer");
