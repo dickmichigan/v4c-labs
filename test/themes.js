@@ -84,17 +84,18 @@
     } else if (old) { // back to what Dark Room Theme says
       html.classList.toggle("lightsout", window.LIGHTSOUT === true && savedTheme() === SLATE);
     }
-    showOption();
+    body.classList.toggle("v4c-new-theme", !!current);
   }
 
-  // Dark Room Theme only works with the legacy themes, so Feature Toggles hides it for the new
-  // ones. The v4c script, which makes that menu, can still be loading.
+  // Dark Room Theme only works with the legacy themes. This marks it in the Feature Toggles menu,
+  // and room.css hides it while the body has v4c-new-theme. The v4c script, which makes that menu,
+  // can still be loading.
   var tries = 0;
-  function showOption() {
+  (function markOption() {
     var options = window.v4cScript && v4cScript.chatOptions && v4cScript.chatOptions.options;
-    if (options && options.lightsOut) options.lightsOut.element.toggle(!current);
-    else if (++tries < 240) setTimeout(showOption, 250);
-  }
+    if (options && options.lightsOut) options.lightsOut.element.addClass("v4c-legacy-option");
+    else if (++tries < 1200) setTimeout(markOption, 250); // 5 minutes, for slow phones
+  })();
 
   /* --- The two cards --- */
 

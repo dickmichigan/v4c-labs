@@ -1973,3 +1973,5 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
 .v4c-theme-card:not(.v4c-chosen) > :not(.v4c-theme-kind) { opacity: 0.5; }
 .v4c-theme-kind { display: block; margin-bottom: 10px; font-size: 15px; cursor: pointer; }
 .v4c-theme-kind input { margin: 0 6px 0 0; vertical-align: -1px; }
+/* Dark Room Theme in Feature Toggles, while one of the new themes is in use */
+.v4c-new-theme .v4c-legacy-option { display: none !important; }
