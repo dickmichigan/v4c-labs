@@ -371,9 +371,8 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/complete.js');
   }
 
   var tab = makeButton("v4c-tab", "Complete a name or emote", 9,
-    // An odd width, like the button's, so that it sits exactly in the middle
-    '<svg viewBox="0 0 21 20" width="21" height="20" aria-hidden="true">' +
-    '<path d="M3 10h11M9 5l5 5-5 5M17 4v12" fill="none" stroke="currentColor" stroke-width="2"/></svg>');
+    '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">' +
+    '<path d="M2 10h12M9 5l5 5-5 5M17 4v12" fill="none" stroke="currentColor" stroke-width="2"/></svg>');
   var send = makeButton("v4c-send", "Send", 13,
     '<svg viewBox="0.5 0 24 24" width="16" height="16" aria-hidden="true">' +
     '<path d="M2 21 23 12 2 3v7l15 2-15 2z" fill="currentColor"/></svg>');
