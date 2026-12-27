@@ -8,13 +8,9 @@
  * CyTube adds region-blocked videos with a warning, so there the copy takes the video's place.
  *
  * While it downloads: everyone who runs this file sees the title half see-through with a clock,
- * from the VIDEOS STILL PROCESSING section of room.css. If its turn comes before it is ready, the
- * next video that is ready plays, and it goes right after that one. If there is no other video,
- * it stays on, black, and starts over once it is ready. If the download fails, it is removed.
- *
- * CyTube only takes those changes from people who are allowed to make them, so the page of one
- * moderator in the room makes them. If that page doesn't, the next moderator's does a moment
- * later. Without any moderator there, a video that isn't ready shows black until it is.
+ * from the RESTRICTED VIDEOS section of room.css. Once it is ready, it looks like a YouTube video
+ * with a purple icon. links.js hides its link. The room's bot keeps videos from playing
+ * before they are ready, and removes the ones that fail, with services/restricted/bot-restricted.cjs.
  *
  * Only for moderators and up, who also need to be allowed to add raw videos. For everyone else
  * CyTube does what it always did. This is only checked here, because the service can't tell who
@@ -42,7 +38,6 @@
   var LOOK_EVERY = 3000; // ms, while a video in the playlist is processing
   var ANSWER_TIME = 30000; // ms, because the server may have to start first
   var MISSES = 5; // answers in a row that can fail before giving up
-  var TURN = 1500; // ms that each moderator's page gets before the next one's steps in
   var ADD_TIME = 5000; // ms after the warning in which the video shows up in the playlist
   var REFUSED = /^Cannot add age.restricted videos/i;
   var BLOCKED = /^Video is blocked in the following countries: (.*)/i;
@@ -174,8 +169,6 @@
   var states = {}; // token -> what the service said last, or { state: "ready" }
   var looking = false;
   var lookTimer = 0;
-  var turns = {}; // changes that are waiting for this page's turn
-  var played = 0; // when a video last started
 
   function tokenOf(link) {
     var start = SERVICE + "/v/";
@@ -207,12 +200,11 @@
       var on = state === "processing";
       row.li.toggleClass("v4c-processing", on);
       if (row.token) {
+        row.li.addClass("v4c-copy source-yt").removeClass("raw-video");
         var percent = on && states[row.token].percent;
         row.li.children(".qe_title").attr("title", on ? "Processing" + (percent ? ": " + percent + "%" : "") : null);
       }
-      if (state === "failed") inTurn("remove " + row.uid, isFailed, removeFailed, row.uid);
     });
-    if (isStuck(PL_CURRENT)) inTurn("skip " + PL_CURRENT, isStuck, skip, PL_CURRENT);
     clearTimeout(lookTimer);
     if (waiting) lookTimer = setTimeout(look, LOOK_EVERY);
   }
@@ -227,10 +219,7 @@
     looking = true;
     ask("GET", "/processing").then(function (list) {
       tokens.forEach(function (token) {
-        var before = (states[token] || {}).state;
         states[token] = list[token] || { state: "ready" };
-        var row = rowOf(PL_CURRENT);
-        if (before === "processing" && !list[token] && row && row.token === token) onReadyNow(row.uid);
       });
     }).catch(function () {}).then(function () {
       looking = false;
@@ -238,91 +227,34 @@
     });
   }
 
-  /* --- Changes that one moderator's page makes for everyone --- */
-
-  function moderators() {
-    return $("#userlist .userlist_item").get().filter(function (item) {
-      return $(item).data("rank") >= MIN_RANK &&
-        (CHANNEL.bots || []).concat("Gregore").indexOf($(item).data("name")) < 0;
-    }).map(function (item) { return $(item).data("name"); }).sort();
-  }
-
-  // Runs change(uid) when this page's turn comes, if check(uid) still holds by then
-  function inTurn(name, check, change, uid) {
-    if (turns[name] || CLIENT.rank < MIN_RANK) return;
-    var place = Math.max(0, moderators().indexOf(CLIENT.name));
-    turns[name] = true;
-    setTimeout(function () {
-      delete turns[name];
-      if (check(uid)) change(uid);
-    }, place * TURN);
-  }
-
-  function isFailed(uid) {
-    var row = rowOf(uid);
-    return !!row && stateOf(row) === "failed";
-  }
-
-  function removeFailed(uid) { socket.emit("delete", uid); }
-
-  // The next video after it that is ready, going around like CyTube does at the end of the list
-  function nextReady(uid) {
-    var all = rows();
-    var place = all.findIndex(function (row) { return row.uid === uid; });
-    if (place < 0) return null;
-    return all.slice(place + 1).concat(all.slice(0, place)).find(function (row) {
-      return stateOf(row) === "ready";
-    });
-  }
-
-  function isStuck(uid) {
-    var row = rowOf(uid);
-    return !!row && uid === PL_CURRENT && stateOf(row) === "processing" && !!nextReady(uid);
-  }
-
-  function skip(uid) {
-    if (!["playlistjump", "playlistmove"].every(hasPermission)) return;
-    var row = rowOf(uid);
-    var next = nextReady(uid);
-    // CyTube deletes a temporary item when something else plays
-    if (row.temp && !hasPermission("settemp")) return;
-    if (row.temp) socket.emit("setTemp", { uid: uid, temp: false });
-    socket.emit("jumpTo", next.uid);
-    socket.emit("moveMedia", { from: uid, after: next.uid });
-    if (row.temp) socket.emit("setTemp", { uid: uid, temp: true });
-  }
-
-  // It was on as a black picture, so it starts over for everyone, from the start
-  function onReadyNow(uid) {
-    var since = played;
-    function isBlack() { return uid === PL_CURRENT && played === since; }
-    inTurn("restart " + uid, isBlack, function () { socket.emit("jumpTo", uid); }, uid);
-    // Without a moderator, this page only loads the real video for itself
-    setTimeout(function () { if (isBlack()) $("#mediarefresh").trigger("click"); }, 4 * TURN);
-  }
-
-  /* --- */
-
-  // The page that added it says why it is gone
+  // The page that added it says why it is gone. The bot can remove it before this page has heard
+  // that the download failed, so this asks first.
   socket.on("delete", function (data) {
     var row = rowOf(data.uid);
-    if (!row || stateOf(row) !== "failed" || !mine[row.token]) return;
-    delete mine[row.token];
-    refuse.call(Callbacks, {
-      link: null,
-      msg: "Removed \u201c" + $("<i>").text(row.li.children(".qe_title").text()).html() +
-        "\u201d. " + states[row.token].message
-    });
+    if (!row || !mine[row.token] || stateOf(row) === "ready") return;
+    var title = $("<i>").text(row.li.children(".qe_title").text()).html();
+    ask("GET", "/processing").then(function (list) {
+      var state = list[row.token];
+      if (!state || state.state !== "failed" || !mine[row.token]) return;
+      delete mine[row.token];
+      refuse.call(Callbacks, {
+        link: null, msg: "Removed \u201c" + title + "\u201d. " + state.message
+      });
+    }).catch(function () {});
   });
 
-  socket.on("changeMedia", function () { played = Date.now(); });
-  // After CyTube's own code for it
-  socket.on("setCurrent", function () { setTimeout(draw, 0); });
   // The list changes after a short animation, and is filled again when it is reloaded
   new MutationObserver(function () {
     draw();
     look();
   }).observe(queue, { childList: true });
+
+  // The v4c script gives new items the look of raw videos half a second later
+  new MutationObserver(function (changes) {
+    changes.forEach(function (change) {
+      if (change.target.matches(".v4c-copy.raw-video")) change.target.classList.remove("raw-video");
+    });
+  }).observe(queue, { subtree: true, attributes: true, attributeFilter: ["class"] });
   draw();
   look();
 })();

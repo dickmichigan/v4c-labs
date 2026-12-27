@@ -944,16 +944,20 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
 }
 
-/* === VIDEOS STILL PROCESSING === */
-/* Restricted videos that restricted.js adds before their copy is ready: a half see-through title,
-   with a clock in place of the site icon. Delete this section, and the line in room.js that loads
-   restricted.js, to undo it. */
-#rightpane .v4c-processing > .qe_title {
-  opacity: 0.5;
+/* === RESTRICTED VIDEOS === */
+/* Copies of restricted YouTube videos look like YouTube videos, with a purple icon. While a copy
+   isn't ready, its title is half see-through and the icon has a clock in the corner. restricted.js
+   adds the classes. Delete this section, and the line in room.js that loads restricted.js, to undo
+   it. */
+#rightpane .v4c-copy > .qe_title {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEUAAADj5+fp+/uVM+uLMNuiOP+HLtQAAACwi9AAAAAAAACzlM4kDDjLxcW8qswAAADMtLTH2Njs2P6pVvKtnrq5q8TVx+LX+PiypL+hvb24tbSnwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADzi5zJAAAAQHRSTlP+////////Av+a0v////+h/////z4+//8+P1A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHebJwAAANVJREFUeNqlk4kOgyAQRKcrCAjetef//2cXbYgWKE06iYk6j9WFHSjWwyBWY87eA189MjIb0ABOyEjCcRUP8PpKVgnJCugVbm9ffMgTM7DAwMnY3hDp2G4gvF9H8oRgG/AF+IW2VttuGDrr7zzBJdZmZCVaSqgVAdCUlA7ARHSKRDQFIPi0J4kigMbrDkkBXa1pVy4GWu5uDE8ZoK4v9B/w9RPFnyy1md2o4lYXD6t43MeB0ceBKY5ccWjvwJwbew7Gcw3OnA2O+SV6SplCeJVaTJON/wtkQw5It1hMTQAAAABJRU5ErkJggg==");
   background-position: left;
   background-repeat: no-repeat;
-  background-size: 1.7em;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 16 16' fill='none' stroke='%23fff' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='5.4'/%3E%3Cpath d='M6 3.2V6l1.9 1.3'/%3E%3C/svg%3E");
+  background-size: 1.7em 1.7em;
+}
+#rightpane .v4c-processing > .qe_title {
+  opacity: 0.5;
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEWkYdzX3eARCRcEAwTHttvz9fezks4KCAz6/f16GcxdI5GJJN9eWmeysrd1dXUsLCw2E1O4kreIL9mVMOTj4+4PDXCRL+KYeK/Xlv9DPEWma+/IW/9FIWN8IsuVXNC7p9C85u+8yuDc1L08Q0l/P79yBtBISCRWVVZ/f6qdU+a1tbK9qtX/AAD/AP/2/PwAAAACAAPj6OiLM9iqOf2EKtT///+SMuYjDDeSJe/9/v7X0/T+/v79/v7+/v6ZV9aUR9IqtDfIAAAAQHRSTlP+/OKm/5L+XXL+/fVgGgcF+/5TnQ0LIwgGJgj//J2QIRb//yYEJgeBBklQnwEB/QD8/v7+/gb+/v4v/rRKzf7+WPr+PgAABAFJREFUeNqNl2eb2ygQgFG1XNdZbzbZbC7tehNnzNjSSrb+/7+6YQAVqzEf9AiJeZkCAzDO+e43fOR/LQL/Pyfxg8UWUOXhPT4Y17Lb/O6qj4Bgs3lvFA0AR3dV1wy0wgB2Wl9/vjiJHkoTduyh0b+sVtJBlqtLQ3hgVt+/7Ffi5CRitScriMDs+CshxNkNcMauK2sDgxcafy8Y/nGU04mJz2TDCzDY4JtP1tNPMSOWUK2U3gbYVgEukpnhxbyobhl7rQjwlVEE9oLGV7/ltLY0CHRiT1FgQaDyJ07N8FMpbGw4SZXNIGA4AzECbevnARohMQq+z9QEWpIDusu65UNlpOXBWveiQC7VhCKAVAD8uVQib6yW+B1K3LRvkrrgIAog24AsE9WNhMWhFc/zfvzARxiabzHTfSqRZX1AHL6ReCnKUUlqxTY83SOMBwCShV7qKF7I5D1A3GJnfSTEN9EGiFNW1frHSakJVXYSbQALjw7qNeIYsh7AUd8Q+gDPVd/kowd46wPGYqK+vg0Cuv1wBo0gnACp533/ridV2s1A6gSgVDE7OVT76EVa3FwggFxWOL8JUST51uxFT3lyTb2bA+CdWEpRqfxEOSoCrwXKiGXrecANy8NSxEpdaUNelmUOmvXn2sGFiorHF1LIk8LEEL1BP/jz4ewCEOJRqZdFZzEVJcfd+eDPArD0PPOvHKLeeoyAf+CLeQuyR/6R59eBFX3NkRDMAG7ZgX/ieeM7YCDrWOR8h4TpNP7U6Ecq+nlC+YwsYcunLRC/8o9wNQZzgBLfSlAp0R9hyxeTgC+YrUh3RXXgSu1KbxoboQlTi8n79g8NSvpqMhSkRK+aUMJ2ajlH8I100Fk9/VQjMe8UmoLDREFJS4x5agftWKAakUZPlLT0ifNEfVVO9wAAKdkzXlRT7wnI08Ksww7AtAoYL+uqK41SdgFgWxRfGN9YEKAjlXcAGETjkP45sbUl3AzSAegpRZkk8yY2V2tBA9CLKtHq94D77d0bsCAxC7FUE7MP6B4w4vDvuxigUmIXdg73MRg64nDeyQIZbhZi0c3CyCHrU3ce6GKaFxZg5gEd8+TgMe+5OxO1F/pb3sxEfdCUAwdNLGf/ttdCjQAVxHotmKMu6x91z+tfoL0aW360VyMdtv3qFfNwf9g+Y0Vv1YOWEU09qI/7Fesf988HLMlNRep4cbW+MfiZLhyfq1fWv3A8dmuikaYm4ntz5amE7F151s+7TlU2FtRVGfS9UV+6/IFLFzvg7tHeF6CzLyjmzLUPd4YPozsTXX9nL54L/sfI3gj64jl79Q3U//7ubBNrL98vm00wcvsOhs4HdVYVYKfiANvx6/+Cb+9OKKRO1///ASxfxh/sDUn5AAAAAElFTkSuQmCC");
 }
 
 /* === HIDDEN VIDEO LINKS === */

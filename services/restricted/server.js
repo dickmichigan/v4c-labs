@@ -15,8 +15,9 @@
  * Only those videos, of up to 2 hours, are copied. That is checked here, with yt-dlp. A video that
  * is blocked where this server runs, in the US, can't be copied.
  * A copy is deleted 10 minutes after its last item leaves the playlist. To know when that is,
- * the service joins the room as an anonymous viewer, only while it has copies. It never sends
- * anything there.
+ * the service joins the room as a guest named GUEST, only while it has copies, because the room
+ * doesn't let anonymous viewers in. It never chats or changes anything there. The room's bot keeps
+ * videos that aren't ready from playing, with bot-restricted.cjs.
  *
  * The Origin check stops other websites from using this, but not a program that pretends to be
  * the room. MAX_WAITING and MAX_DISK limit what one could do.
@@ -35,6 +36,7 @@ import { io } from "socket.io-client";
 
 const env = process.env;
 const ROOM = env.ROOM || "roitest2";
+const GUEST = env.GUEST || "VideoCopies";
 const ROOM_ORIGIN = env.ROOM_ORIGIN || "https://cytu.be";
 const PUBLIC_URL = env.PUBLIC_URL || `https://${env.FLY_APP_NAME}.fly.dev`;
 const DATA = env.DATA_DIR || "/data";
@@ -44,11 +46,12 @@ const YTDLP = env.YTDLP || "yt-dlp";
 const MAX_LENGTH = 2 * 60 * 60; // seconds
 const REGIONS = ["US", "CA", "GB", "AU", "DE", "JP"]; // the same as in test/restricted.js
 const KEEP = Number(env.KEEP_MS) || 10 * 60 * 1000; // after it's cleared
+const LOGIN_WAIT = Number(env.LOGIN_WAIT_MS) || 65 * 1000; // CyTube allows one guest login a minute
 const BLIND = 3 * 60 * 60 * 1000; // deletes copies if the playlist can't be seen for this long
 const IDLE = Number(env.IDLE_MS) || 5 * 60 * 1000; // stops the server when there's nothing to do
 const TICK = Number(env.TICK_MS) || 10 * 1000;
 const MAX_WAITING = 20; // videos being prepared at one time. They download one by one.
-const MAX_DISK = Number(env.MAX_DISK) || 9e9; // bytes, below the size of the Fly volume
+const MAX_DISK = Number(env.MAX_DISK) || 4.6e9; // bytes, below the size of the Fly volume
 const MAX_FILE = 2e9; // bytes
 // H.264 and AAC in an MP4 file play in every browser, and YouTube has them ready, so nothing
 // needs converting, only joining
@@ -262,7 +265,7 @@ function prepare(id) {
 
 async function start(id, info, folder) {
   // Joining the picture and sound briefly takes twice the space
-  const size = info.filesize || info.filesize_approx || MAX_FILE;
+  const size = info.filesize || info.filesize_approx || info.duration * 300e3; // a high guess
   if (used() + 2 * size > MAX_DISK) {
     throw new Refusal("full", "Too many copies are in use. Try again later.");
   }
@@ -369,9 +372,26 @@ async function join() {
     const { servers } = await response.json();
     const server = servers.find((s) => s.secure) ?? servers[0];
     socket = io(server.url, { transports: ["websocket"], reconnectionDelayMax: 30000 });
-    socket.on("connect", () => socket.emit("joinChannel", { name: ROOM }));
+    const own = socket;
+    let names = 0; // that were taken
+    // Another name if this one is taken, such as by a connection that just dropped
+    const logIn = () => own.emit("login", { name: names ? GUEST + (names + 1) : GUEST });
+    own.on("connect", () => {
+      names = 0;
+      own.emit("joinChannel", { name: ROOM });
+      logIn();
+    });
+    own.on("login", ({ success, error }) => {
+      if (success) return;
+      console.error("guest login:", error);
+      if (!/restricted to one/i.test(error)) names = (names + 1) % 5;
+      setTimeout(() => { if (own.connected) logIn(); }, LOGIN_WAIT);
+    });
+    own.on("connect_error", (error) => console.error("connection to the room:", error.message));
+    own.on("errorMsg", ({ msg }) => console.log("the room says:", msg));
     socket.on("disconnect", () => { playlist = null; });
     socket.on("playlist", (items) => {
+      if (!playlist) console.log(`sees the playlist, ${items.length} videos`);
       playlist = new Map(items.map((item) => [item.uid, item.media.id]));
       sweep();
     });
