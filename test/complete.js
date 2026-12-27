@@ -23,11 +23,18 @@
  * Until then the chat box only holds what was typed. A text box can't have letters in two
  * colors, so its own text is made invisible and a copy with the faded letters is drawn over it.
  *
+ * It is the Tab Autocomplete option in Feature Toggles, which starts turned on. While it is off,
+ * Tab does the v4c script's own completion. The choice is saved in the viewer's browser.
+ *
  * The looks are in the TAB COMPLETION section of room.css. To go back to the v4c script's own
- * completion, delete that section and the line in room.js that loads this file.
+ * completion for everyone, delete that section and the line in room.js that loads this file.
  */
 (function () {
   if (window.V4CComplete) window.V4CComplete.destroy();
+
+  var START_ON = true; // for anyone who hasn't chosen
+  var KEY = CHANNEL.name + "_tabComplete";
+  var on = getOrDefault(KEY, START_ON) === true;
 
   var ROWS = 4; // matches in view at once
 
@@ -251,7 +258,7 @@
 
   // Before the v4c script's own handler, which then sends the completed text on Enter
   function onKey(e) {
-    if (e.target !== chat) return;
+    if (!on || e.target !== chat) return; // when off, nothing else here has anything to do
     var shortcut = e.ctrlKey || e.metaKey || e.altKey;
     if (e.key === "Tab" && !shortcut) {
       e.preventDefault();
@@ -307,6 +314,29 @@
     draw();
   }
 
+  /* --- Turning it on and off --- */
+
+  function set(value) {
+    if (value === on) return;
+    on = value;
+    setOpt(KEY, on);
+    if (!on) cancel();
+  }
+
+  // The v4c script, which makes the menu, can still be loading. Saving the room's settings runs
+  // this file again, and then the option that is already there works the new copy.
+  var tries = 0;
+  function addOption() {
+    if (window.RoomCompleteOption) return;
+    if (window.v4cScript && v4cScript.chatOptions) {
+      window.RoomCompleteOption = true;
+      v4cScript.chatOptions.addToggleOption("tabComplete", "Tab Autocomplete",
+        function (option) { if (window.V4CComplete) V4CComplete.set(option.value); }, on);
+    } else if (++tries < 240) {
+      setTimeout(addOption, 250);
+    }
+  }
+
   /* --- Everything else --- */
 
   function onClick(e) {
@@ -327,7 +357,12 @@
   window.addEventListener("scroll", onMove);
 
   window.V4CComplete = {
-    next: function () { move(1); },
+    set: set,
+    // For the Tab button on phones. Returns whether it is turned on.
+    next: function () {
+      if (on) move(1);
+      return on;
+    },
     destroy: function () {
       cancel();
       document.removeEventListener("keydown", onKey, true);
@@ -341,4 +376,5 @@
       delete window.V4CComplete;
     }
   };
+  addOption();
 })();

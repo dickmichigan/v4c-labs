@@ -345,7 +345,8 @@ $("#chatline").attr("enterkeyhint", "send");
 
 /* === TAB COMPLETION === */
 /* Tab shows the rest of a name or emote in faded letters, with a small list of matches above
-   the chat box. Delete this line to go back to the v4c script's own completion. */
+   the chat box. An option in Feature Toggles, on at first. Delete this line to go back to the
+   v4c script's own completion. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/complete.js');
 
 /* === TAB AND SEND BUTTONS ON MOBILE === */
@@ -359,14 +360,14 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/complete.js');
   if (!chat || document.getElementById("v4c-send")) return;
 
   // Presses the key that CyTube and the v4c script listen for, so their own code does the work.
-  // For Tab, that is only when complete.js is turned off.
+  // For Tab, that is only while Tab Autocomplete is turned off.
   function makeButton(id, label, keyCode, icon) {
     return $('<button type="button">').attr({ id: id, title: label, "aria-label": label })
       .html(icon)
       // Keeps the keyboard as it is, open or closed
       .on("mousedown", function (e) { e.preventDefault(); })
       .on("click", function () {
-        if (keyCode === 9 && window.V4CComplete) return V4CComplete.next();
+        if (keyCode === 9 && window.V4CComplete && V4CComplete.next()) return;
         $(chat).trigger($.Event("keydown", { which: keyCode, keyCode: keyCode }));
         // Shows the end of a long message, if that is where the cursor is
         if (chat.selectionEnd === chat.value.length) chat.scrollLeft = chat.scrollWidth;
