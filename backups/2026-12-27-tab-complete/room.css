@@ -1847,6 +1847,11 @@ body.v4c-roundslop:not(.fw):not(.v4c-typing).synchtube #userlist { border-top-ri
 /* The rows of buttons, which touch the boxes above them */
 body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
 
+/* No outline around the rows on desktop. The dark grey fills its place, so nothing moves. */
+@media (min-width: 992px) {
+  body.v4c-roundslop:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-color: transparent; }
+}
+
 /* The lines between buttons, each at the left edge of a button that has another before it */
 body.v4c-roundslop:not(.hd) #leftcontrols > .btn { position: relative; }
 body.v4c-roundslop:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .btn:not([style*="display: none"]) ~ .btn::after {
