@@ -1,0 +1,53 @@
+/*
+ * Plays the poll sound for every new poll.
+ *
+ * The v4c script skips the sound in two cases, and this replaces that check:
+ *   - for 6 minutes after the last poll sound, so a second poll soon after was silent
+ *   - when the viewer's clock is 20 seconds or more ahead of CyTube's, which silenced every poll
+ *
+ * It still uses the sound, volume and on/off button that the viewer picked for polls. A poll that
+ * was already open when they joined or reconnected stays silent, unless it had only just opened.
+ *
+ * Browsers can block all sound until the page has been clicked or typed in once. This can't
+ * change that.
+ *
+ * To go back to the v4c script's own check, delete the line in room.js that loads this file.
+ */
+(function () {
+  if (window.RoomPolls) return;
+  window.RoomPolls = true;
+
+  var JOINING = 15000; // ms after connecting in which CyTube may send a poll that was already open
+  var JUST_OPENED = 20000; // ms, the v4c script's own limit
+
+  // This clock only counts up, so a computer correcting its time doesn't matter
+  var connected = performance.now();
+  // The open poll's time, which CyTube also uses as its label. A poll that is sent again keeps it.
+  var last = $("#pollwrap .well.active .label").data("timestamp");
+
+  socket.on("connect", function () { connected = performance.now(); });
+
+  function onPoll(poll) {
+    var notice = window[CHANNEL.name].audioNotice.Poll;
+    if (poll.timestamp === last) return;
+    last = poll.timestamp;
+    if (!notice.toggleState || !hasPermission("pollvote")) return;
+    // Only here is the viewer's clock needed, to tell a new poll from one that was already open
+    if (performance.now() - connected < JOINING &&
+        Math.abs(Date.now() - poll.timestamp) >= JUST_OPENED) return;
+
+    var audio = notice.audio[0];
+    // If the sound failed to download when the page opened, this tries again
+    if (audio.error || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) audio.load();
+    var playing = audio.play();
+    if (playing) playing.catch(function (e) { console.warn("The poll sound could not play", e); });
+  }
+
+  // The v4c script looks this up for each new poll, so replacing it is enough
+  var tries = 0;
+  (function replace() {
+    var room = window[CHANNEL.name];
+    if (room && room.audioNotice && room.audioNotice.handler) room.audioNotice.handler.Poll = onPoll;
+    else if (++tries < 240) setTimeout(replace, 250); // it is still loading
+  })();
+})();

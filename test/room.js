@@ -430,6 +430,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/skip.js');
 /* A bell on each playlist item that pings you when it plays. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 
+/* === POLL SOUND === */
+/* Plays the poll sound for every new poll. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
+
 /* === SCROLLING TITLES === */
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
