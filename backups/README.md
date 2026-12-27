@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-26-annoying-alerts` | The Annoying Alerts option (`alerts.js`) and the poll sound limited to once every 2 minutes (`polls.js`), plus everything before it |
 | `2026-12-26-expiring-links` | Stand-in links that stop working after 6 hours for long raw videos (`expire.js`), plus everything before it |
 | `2026-12-26-before-bunny` | The hidden links on long raw videos (`links.js`) and everything before them. A trial of a bunny.net player came next and was removed |
 | `2026-12-26-hidden-links` | Links of raw videos of 10 minutes or longer hidden from regular viewers (`links.js`), and the emote row and smaller closed private messages on phones, plus everything before it |
@@ -25,7 +26,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js` and `expire.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js` and `alerts.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
