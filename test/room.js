@@ -560,7 +560,8 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/info.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 
 /* === AGE-RESTRICTED VIDEOS === */
-/* Adds age-restricted YouTube videos of up to 2 hours as temporary raw copies. Delete this line
+/* Lets moderators and up add age-restricted YouTube videos of up to 2 hours, as temporary raw
+   copies. Delete this line
    to go back to refusing them. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
 

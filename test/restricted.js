@@ -4,8 +4,9 @@
  * for a temporary copy, shows how far along it is, and then adds the copy as a raw video with
  * the same title, in the place that was chosen. A copy that still exists is added right away.
  *
- * Videos longer than 2 hours get CyTube's usual warning, changed to say so. If the service has
- * a problem, or the viewer isn't allowed to add raw videos, the video is refused as before.
+ * Only for moderators and up, who also need to be allowed to add raw videos. For everyone else
+ * the video is refused as before. This is only checked here, because the service can't tell who
+ * is asking. Videos longer than 2 hours get CyTube's usual warning, changed to say so.
  *
  * The video is added by the viewer's own page, so it isn't added if they leave before it is
  * ready, or close the message. To turn this off, delete the line in room.js that loads this file.
@@ -17,6 +18,7 @@
   if (CHANNEL.name.toLowerCase() !== "roitest2") return;
   window.RoomRestricted = true;
 
+  var MIN_RANK = 2; // moderator
   var SERVICE = "https://roitest2-videos-4d8b8c.fly.dev";
   var CHECK_EVERY = 2000; // ms
   var ANSWER_TIME = 30000; // ms, because the server may have to start first
@@ -36,10 +38,14 @@
     return send.apply(socket, arguments);
   };
 
+  function isAllowed() {
+    return CLIENT.rank >= MIN_RANK && hasPermission("playlistaddrawfile");
+  }
+
   var refuse = Callbacks.queueFail;
   Callbacks.queueFail = function (data) {
     var video = data && asked[data.id];
-    if (!video || !REFUSED.test(data.msg) || !hasPermission("playlistaddrawfile")) {
+    if (!video || !REFUSED.test(data.msg) || !isAllowed()) {
       return refuse.apply(this, arguments);
     }
     stopQueueSpinner(data);
