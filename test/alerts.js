@@ -3,7 +3,8 @@
  *
  * For everyone: an x that closes the notice right away, on new polls, on people joining and
  * leaving, and on the connection being lost and restored. Clicking the rest of a poll's notice
- * goes to the poll. Apart from that they are as CyTube and the v4c script make them.
+ * goes to the poll. On phones, joining and leaving have no x, and a tap clears them. Apart from
+ * that they are as CyTube and the v4c script make them.
  *
  * Annoying Alerts, an option in the labs menu (labs-menu.js) that starts turned on: a new
  * poll pulses a yellow outline around the chat. polls.js asks for that, at most once every 2
@@ -46,15 +47,23 @@
     if (line.matches(".poll-notify")) line.title = "Go to the poll";
   }
 
+  // On phones, the lines for people joining and leaving have no x, and a tap on one clears it.
+  // Tapping its time still switches between clocks and text.
+  function isTapToClear(target) {
+    var line = target.closest(".v4c-notice");
+    return !!line && !line.matches(BOXES) && !target.closest(".timestamp") &&
+      window.matchMedia("(hover: none)").matches;
+  }
+
   // On the chat and not on each notice, because the v4c script can rewrite them
   chat.addEventListener("click", function (e) {
     var line = e.target.closest(".v4c-notice");
     if (!line) return;
-    if (e.target.closest(".v4c-notice-close")) line.remove();
+    if (e.target.closest(".v4c-notice-close") || isTapToClear(e.target)) line.remove();
     else if (line.matches(".poll-notify") && !e.target.closest("a")) goToPoll();
   });
   chat.addEventListener("mousedown", function (e) { // keeps a phone's keyboard as it is
-    if (e.target.closest(".v4c-notice-close")) e.preventDefault();
+    if (e.target.closest(".v4c-notice-close") || isTapToClear(e.target)) e.preventDefault();
   });
 
   // This runs before the browser draws the new line
