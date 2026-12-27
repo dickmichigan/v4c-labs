@@ -7,6 +7,7 @@ CSS and JavaScript for the v4c.fun CyTube room, served by GitHub Pages.
 - `test/polls.js` plays the poll sound for new polls, at most once every 2 minutes, in place of the v4c script's own check, which skipped some.
 - `test/alerts.js` is the experimental Annoying Alerts option in Feature Toggles, off until a viewer turns it on. Alerts slide in at the top of the chat, and new polls pulse its outline. `test/polls.js` decides when to pulse.
 - `test/roundslop.js` is the experimental Roundslop option in Feature Toggles, off until a viewer turns it on. It only adds a class to the page. The rounded boxes and the lines between buttons are in the ROUNDSLOP section of `test/room.css`.
+- `test/complete.js` completes names and emotes with Tab, showing the rest of the word in faded letters and a small list of matches above the chat box.
 - `test/expire.js` gives raw videos longer than 1 hour a stand-in link that stops working after 6 hours. The links come from a Supabase Edge Function, `supabase/functions/go/index.ts`, with its table in `table.sql`. Changes to those two have to be deployed to Supabase separately.
 - `labs/` is the temporary labs version of the test room, seen only by opening the room with `?labs` at the end of its address. The LABS SWITCH in `labs/drop-in.js`, also at the top of `test/room.js`, loads it.
 - `backups/` holds restore points for the test room.

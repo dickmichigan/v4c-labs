@@ -345,9 +345,14 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
    which CyTube uses to complete names, so nothing is sent. Delete this section to undo it. */
 $("#chatline").attr("enterkeyhint", "send");
 
+/* === TAB COMPLETION === */
+/* Tab shows the rest of a name or emote in faded letters, with a small list of matches above
+   the chat box. Delete this line to go back to the v4c script's own completion. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/complete.js');
+
 /* === TAB AND SEND BUTTONS ON MOBILE === */
 /* Two buttons at the right end of the chat box. The first does the same as the Tab key,
-   which completes names and emotes as far as it can, and lists the matches when there are more.
+   which completes names and emotes. See TAB COMPLETION.
    The second does the same as Enter. room.css shows them only on phones and tablets. Delete this
    section, and the TAB AND SEND BUTTONS ON MOBILE section of room.css, to undo it. */
 
@@ -355,13 +360,15 @@ $("#chatline").attr("enterkeyhint", "send");
   var chat = document.getElementById("chatline");
   if (!chat || document.getElementById("v4c-send")) return;
 
-  // Presses the key that CyTube and the v4c script listen for, so their own code does the work
+  // Presses the key that CyTube and the v4c script listen for, so their own code does the work.
+  // For Tab, that is only when complete.js is turned off.
   function makeButton(id, label, keyCode, icon) {
     return $('<button type="button">').attr({ id: id, title: label, "aria-label": label })
       .html('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' + icon + "</svg>")
       // Keeps the keyboard as it is, open or closed
       .on("mousedown", function (e) { e.preventDefault(); })
       .on("click", function () {
+        if (keyCode === 9 && window.V4CComplete) return V4CComplete.next();
         $(chat).trigger($.Event("keydown", { which: keyCode, keyCode: keyCode }));
         // Shows the end of a long message, if that is where the cursor is
         if (chat.selectionEnd === chat.value.length) chat.scrollLeft = chat.scrollWidth;

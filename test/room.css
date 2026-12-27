@@ -1486,6 +1486,50 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   body.fw.fw-chat-open:not(.fw-overlay) #pmbar { bottom: 40px; }
 }
 
+/* === TAB COMPLETION === */
+/* The faded letters in the chat box, and the list of matches above it, from complete.js.
+   Delete this section, and TAB COMPLETION in room.js, to undo it. */
+.v4c-complete-rest { opacity: 0.45; } /* the letters not typed yet */
+
+#v4c-complete-list {
+  position: fixed;
+  z-index: 1001; /* the chat is 999 in cinema mode */
+  transform: translateY(-100%); /* its bottom edge touches the chat box */
+  min-width: 110px;
+  border: 1px solid #4b4f55;
+  background: #222428;
+  color: #ddd;
+  font-size: 13px;
+  line-height: 22px;
+  pointer-events: none;
+}
+#v4c-complete-list.v4c-complete-more {
+  border-top: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 24%);
+  mask-image: linear-gradient(transparent, #000 24%);
+}
+/* The text fades sooner than the box, so that the messages behind it don't show through */
+.v4c-complete-more > :nth-child(1) { opacity: 0.6; }
+.v4c-complete-more > :nth-child(2) { opacity: 0.75; }
+#v4c-complete-list > div {
+  overflow: hidden;
+  padding: 0 8px;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+#v4c-complete-list > .v4c-complete-chosen { background: #3a3d42; color: #fff; }
+
+/* Drawn exactly over the text of the chat box, which is invisible meanwhile */
+#chatline.v4c-completing { -webkit-text-fill-color: transparent; caret-color: currentColor; }
+#v4c-complete-copy {
+  position: fixed;
+  z-index: 1000;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+#v4c-complete-copy > span { display: inline-block; }
+
 /* === TAB AND SEND BUTTONS ON MOBILE === */
 /* The buttons from room.js at the right end of the chat box, inside its outline.
    Delete this section, and TAB AND SEND BUTTONS ON MOBILE in room.js, to undo it. */
@@ -1786,7 +1830,7 @@ body.v4c-roundslop {
 }
 
 /* Boxes that stand on their own */
-.v4c-roundslop :is(#pollwrap, #rightpane #queue, #motdwrap, #v4c-user, .modal-content, .dropdown-menu),
+.v4c-roundslop :is(#pollwrap, #rightpane #queue, #motdwrap, #v4c-user, #v4c-complete-list, .modal-content, .dropdown-menu),
 .v4c-roundslop #mainpage :is(.well, .alert):not(#pollwrap > .well) { border-radius: var(--v4c-round) !important; }
 .v4c-roundslop #rightpane #plmeta { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
 .v4c-roundslop #pmbar > .pm-panel,
