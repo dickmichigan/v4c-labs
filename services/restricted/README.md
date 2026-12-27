@@ -1,6 +1,6 @@
-# Age-restricted videos
+# Restricted videos
 
-Makes temporary copies of age-restricted YouTube videos of up to 2 hours for roitest2. `server.js` says how it works. `test/restricted.js` is the part in the room. It is its own Fly.io app, apart from the bots.
+Makes temporary copies of YouTube videos of up to 2 hours that are age-restricted, or blocked in a major region but not in the US, for roitest2. `server.js` says how it works. `test/restricted.js` is the part in the room. It is its own Fly.io app, apart from the bots.
 
 ## Setup
 
@@ -19,4 +19,4 @@ The app is `roitest2-videos-4d8b8c`. To set it up again under another name, chan
 
 ## Undo
 
-Delete the AGE-RESTRICTED VIDEOS section in `test/room.js`, and the videos are refused as before. `fly apps destroy NAME` deletes the server, its copies and the sign-in, and ends its cost.
+Delete the RESTRICTED VIDEOS section in `test/room.js`, and CyTube treats these videos as before. `fly apps destroy NAME` deletes the server, its copies and the sign-in, and ends its cost.

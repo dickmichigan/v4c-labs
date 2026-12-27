@@ -559,9 +559,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/info.js');
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 
-/* === AGE-RESTRICTED VIDEOS === */
-/* Lets moderators and up add age-restricted YouTube videos of up to 2 hours, as temporary raw
-   copies. Delete this line to go back to refusing them. */
+/* === RESTRICTED VIDEOS === */
+/* Lets moderators and up add YouTube videos of up to 2 hours that are age-restricted, or blocked
+   in a major region, as temporary raw copies. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
 
 /* === HIDDEN VIDEO LINKS === */

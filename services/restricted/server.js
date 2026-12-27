@@ -1,13 +1,14 @@
 /*
- * Makes temporary copies of age-restricted YouTube videos for roitest2, because YouTube doesn't
- * let them play on other sites. It runs on Fly.io as its own app, apart from the bots.
+ * Makes temporary copies of YouTube videos for roitest2: age-restricted ones, because YouTube
+ * doesn't let them play on other sites, and ones that are blocked in a major region. It runs on Fly.io as its own app, apart from the bots.
  * test/restricted.js is the part that runs in the room.
  *
  *   POST /prepare          { "id": YouTube video ID } starts a copy, or finds one that exists.
  *   GET  /prepare/ID       How far along it is.
  *   GET  /v/TOKEN.mp4      The copy itself.
  *
- * Only age-restricted videos of up to 2 hours are copied. That is checked here, with yt-dlp.
+ * Only those videos, of up to 2 hours, are copied. That is checked here, with yt-dlp. A video that
+ * is blocked where this server runs, in the US, can't be copied.
  * A copy is deleted 10 minutes after its last item leaves the playlist. To know when that is,
  * the service joins the room as an anonymous viewer, only while it has copies. It never sends
  * anything there.
@@ -36,13 +37,17 @@ const COOKIES = env.COOKIES_FILE || "/run/cookies.txt"; // the Fly secret, if th
 const YTDLP = env.YTDLP || "yt-dlp";
 
 const MAX_LENGTH = 2 * 60 * 60; // seconds
+const REGIONS = ["US", "CA", "GB", "AU", "DE", "JP"]; // the same as in test/restricted.js
 const KEEP = Number(env.KEEP_MS) || 10 * 60 * 1000; // after it's cleared
 const BLIND = 3 * 60 * 60 * 1000; // deletes copies if the playlist can't be seen for this long
 const IDLE = Number(env.IDLE_MS) || 5 * 60 * 1000; // stops the server when there's nothing to do
 const TICK = Number(env.TICK_MS) || 10 * 1000;
-const MAX_WAITING = 5; // videos being prepared at one time, including the one downloading
-const MAX_DISK = Number(env.MAX_DISK) || 8e9; // bytes, below the size of the Fly volume
+const MAX_WAITING = 20; // videos being prepared at one time. They download one by one.
+const MAX_DISK = Number(env.MAX_DISK) || 9e9; // bytes, below the size of the Fly volume
 const MAX_FILE = 2e9; // bytes
+// H.264 and AAC in an MP4 file play in every browser, and YouTube has them ready, so nothing
+// needs converting, only joining
+const FORMAT = "bv*[vcodec^=avc1][height<=720]+ba[acodec^=mp4a]/b[vcodec^=avc1][height<=720]";
 const CHECK_TIME = 90 * 1000;
 const DOWNLOAD_TIME = 30 * 60 * 1000;
 
@@ -126,11 +131,24 @@ function cookieArgs() {
   return ["--cookies", own];
 }
 
-function readInfo(id) {
+// yt-dlp doesn't pass on where a video can be watched, so this looks in the pages it saved
+function readCountries(folder) {
+  for (const file of fs.readdirSync(folder)) {
+    if (!file.endsWith(".dump")) continue;
+    const page = fs.readFileSync(path.join(folder, file), "utf8");
+    const list = /"availableCountries":\[([^\]]*)\]/.exec(page) ??
+      /itemprop="regionsAllowed" content="([^"]*)"/.exec(page);
+    const countries = list?.[1].match(/\b[A-Z]{2}\b/g);
+    if (countries) return countries;
+  }
+  return null;
+}
+
+function readInfo(id, folder) {
   const args = ["--ignore-config", "--js-runtimes", "node", "--no-playlist", "--no-warnings",
-    ...cookieArgs(), "-J", `https://www.youtube.com/watch?v=${id}`];
+    ...cookieArgs(), "--write-pages", "-f", FORMAT, "-J", `https://www.youtube.com/watch?v=${id}`];
   return new Promise((resolve, reject) => {
-    const options = { timeout: CHECK_TIME, maxBuffer: 50e6 };
+    const options = { cwd: folder, timeout: CHECK_TIME, maxBuffer: 50e6 };
     execFile(YTDLP, args, options, (error, stdout, stderr) => {
       if (error) {
         console.error(`check ${id}:`, stderr || error.message);
@@ -150,16 +168,18 @@ function explain(text) {
   if (/confirm your age|age.?restricted|cookies/i.test(text)) {
     return "YouTube did not accept the server's account for this video.";
   }
+  if (/in your country/i.test(text)) return "The video is blocked in the server's country too.";
   if (/private|unavailable|removed|not available/i.test(text)) return "The video is not available.";
   return "YouTube did not let the server open this video.";
 }
 
-function check(info) {
-  if (!(info.age_limit >= 18)) {
-    throw new Refusal("open", "Only age restricted videos can be prepared.");
+function check(info, countries) {
+  const blocked = countries && REGIONS.some((region) => !countries.includes(region));
+  if (!(info.age_limit >= 18) && !blocked) {
+    throw new Refusal("open", "Only age restricted or region blocked videos can be prepared.");
   }
   if (info.is_live || info.live_status === "is_upcoming") {
-    throw new Refusal("live", "Age restricted live streams can't be added.");
+    throw new Refusal("live", "Live streams can't be copied.");
   }
   if (!(info.duration > 0)) throw new Refusal("youtube", "The video's length could not be read.");
   if (info.duration > MAX_LENGTH) {
@@ -167,12 +187,11 @@ function check(info) {
   }
 }
 
-// H.264 and AAC in an MP4 file play in every browser, and YouTube has them ready, so nothing
-// needs converting, only joining. +faststart lets the video start before it has all loaded.
+// +faststart lets the video start before it has all loaded.
 function download(id, infoFile, target, job) {
   const args = ["--ignore-config", "--js-runtimes", "node", "--no-playlist", "--no-warnings",
     ...cookieArgs(), "--load-info-json", infoFile,
-    "-f", "bv*[vcodec^=avc1][height<=720]+ba[acodec^=mp4a]/b[vcodec^=avc1][height<=720]",
+    "-f", FORMAT,
     "--merge-output-format", "mp4", "--ppa", "Merger+ffmpeg_o:-movflags +faststart",
     "--max-filesize", String(MAX_FILE), "--newline",
     "--progress-template", "download:%(progress._percent_str)s", "-o", target];
@@ -198,10 +217,12 @@ function download(id, infoFile, target, job) {
 async function prepare(id, job) {
   const folder = fs.mkdtempSync(path.join(WORK, "job-"));
   try {
-    const info = await readInfo(id);
-    check(info);
-    if (used() + MAX_FILE > MAX_DISK) {
-      throw new Refusal("full", "Too many age restricted videos are in use. Try again later.");
+    const info = await readInfo(id, folder);
+    check(info, readCountries(folder));
+    // Joining the picture and sound briefly takes twice the space
+    const size = info.filesize || info.filesize_approx || MAX_FILE;
+    if (used() + 2 * size > MAX_DISK) {
+      throw new Refusal("full", "Too many copies are in use. Try again later.");
     }
     job.title = info.title;
     const infoFile = path.join(folder, "info.json");
@@ -246,7 +267,7 @@ function request(id) {
   if (working >= MAX_WAITING) {
     jobs.set(id, {
       state: "refused", reason: "busy", at: Date.now(),
-      message: "Too many age restricted videos are being prepared. Try again in a few minutes.",
+      message: "Too many videos are being prepared. Try again in a few minutes.",
     });
     return;
   }
