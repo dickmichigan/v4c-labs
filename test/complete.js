@@ -12,8 +12,10 @@
  *
  * Anything else, such as an arrow key or a click elsewhere, completes the word without a space.
  *
- * The same words are offered as before: people in the room, with a colon after a name that
- * starts the message, and emotes for words that start with a symbol, such as "/".
+ * It offers the people in the room, with a colon after a name that starts the message, and
+ * emotes and bot commands for words that start with a symbol, such as "/" or "$". The list
+ * shows a small picture beside each emote. Bot commands are in COMMANDS below, a fixed list
+ * that has to be changed by hand when the bot's commands change.
  *
  * Until then the chat box only holds what was typed. A text box can't have letters in two
  * colors, so its own text is made invisible and a copy with the faded letters is drawn over it.
@@ -25,13 +27,27 @@
   if (window.V4CComplete) window.V4CComplete.destroy();
 
   var ROWS = 4; // matches in view at once
+
+  // The roitest2 bot's own commands, by the rank that can use them. Only people with that rank
+  // see them. ChozoBot's built-in commands are left out.
+  var TRIGGER = "$";
+  var COMMANDS = {
+    1: ["a", "b", "c", "d", "true", "false", "trivia", "triviascore", "goodvideo", "badvideo",
+      "vidscore", "userscore", "top5users", "top5vids", "bottom5users", "bottom5vids", "emotetrap",
+      "highnoon", "noonaccept", "noondecline", "noonscore", "gregorehelp"],
+    2: ["cleartrap", "gregoremute", "gregoreunmute", "roomactivity"], // moderators
+    3: ["resettrap", "linkuser", "confirmlink", "denylink", "unlink", "syncstatus"] // admins
+  };
+
   var chat = document.getElementById("chatline");
   if (!chat) return;
 
   // { before, typed, after: the text of the chat box, around the word being completed
-  //   matches, index: what it could be, and which one is shown }
+  //   matches: what it could be, each { text, image: of an emote, rank: of a bot command }
+  //   index: the one that is shown }
   var word = null;
   var paddingBefore = null; // the chat box's own right padding, while it is changed
+  var pictures = {}; // by emote name, kept until the word is done so that they don't load again
 
   var list = document.createElement("div");
   list.id = "v4c-complete-list";
@@ -54,15 +70,24 @@
 
   /* --- Finding matches --- */
 
-  function names() {
+  function names(colon) {
     return Array.from(document.querySelectorAll("#userlist > .userlist_item"), function (item) {
-      return item.children[1].textContent;
+      return { text: item.children[1].textContent + colon };
     });
   }
 
   function emotes() {
-    return (CHANNEL.emotes || []).map(function (emote) { return emote.name; })
-      .filter(function (name) { return /^\W/.test(name); });
+    return (CHANNEL.emotes || []).filter(function (emote) { return /^\W/.test(emote.name); })
+      .map(function (emote) { return { text: emote.name, image: emote.image }; });
+  }
+
+  function commands() {
+    var found = [];
+    Object.keys(COMMANDS).forEach(function (rank) {
+      if (CLIENT.rank < rank) return;
+      COMMANDS[rank].forEach(function (name) { found.push({ text: TRIGGER + name, rank: +rank }); });
+    });
+    return found;
   }
 
   function findMatches(before, typed, after) {
@@ -70,19 +95,19 @@
     var room = chat.maxLength > 0 ? chat.maxLength - before.length - after.length : Infinity;
     var colon = before.trim() ? "" : ":";
     var words = /^\w/.test(typed) || /^-[\w-]*$/.test(typed) ?
-      names().map(function (name) { return name + colon; }) : emotes();
-    return words.filter(function (text) {
-      return text.length <= room && text.toLowerCase().indexOf(start) === 0;
+      names(colon) : emotes().concat(commands());
+    return words.filter(function (match) {
+      return match.text.length <= room && match.text.toLowerCase().indexOf(start) === 0;
     }).sort(function (a, b) {
-      a = a.toLowerCase();
-      b = b.toLowerCase();
+      a = a.text.toLowerCase();
+      b = b.text.toLowerCase();
       return a < b ? -1 : a > b ? 1 : 0;
     });
   }
 
   /* --- Starting, moving and ending --- */
 
-  function choice() { return word.matches[word.index]; }
+  function choice() { return word.matches[word.index].text; }
 
   function textIsOurs() { return chat.value === word.before + word.typed + word.after; }
 
@@ -135,6 +160,7 @@
       paddingBefore = null;
     }
     if (!word) {
+      pictures = {};
       list.remove();
       copy.remove();
       return;
@@ -174,6 +200,29 @@
     line.style.transform = "translateX(" + -chat.scrollLeft + "px)";
   }
 
+  function makeRow(match, chosen) {
+    var row = document.createElement("div");
+    row.classList.toggle("v4c-complete-chosen", chosen);
+    row.classList.toggle("v4c-complete-command", !!match.rank);
+    row.classList.toggle("v4c-complete-staff", match.rank > 1);
+    var text = document.createElement("span");
+    text.append(match.text.slice(0, word.typed.length), makeRest(match.text.slice(word.typed.length)));
+    row.append(text);
+    if (match.image && !USEROPTS.no_emotes) row.append(makePicture(match));
+    return row;
+  }
+
+  function makePicture(match) {
+    var picture = pictures[match.text];
+    if (!picture) {
+      picture = pictures[match.text] = document.createElement("img");
+      picture.alt = "";
+      picture.onerror = function () { this.style.visibility = "hidden"; }; // no broken picture icon
+      picture.src = match.image;
+    }
+    return picture;
+  }
+
   function drawList() {
     var count = word.matches.length;
     // The match before the chosen one stays in view under it, until the top of the list
@@ -181,11 +230,7 @@
     var more = first + ROWS < count;
     list.replaceChildren();
     for (var i = Math.min(first + ROWS, count) - 1; i >= first; i--) {
-      var row = document.createElement("div");
-      row.classList.toggle("v4c-complete-chosen", i === word.index);
-      var text = word.matches[i];
-      row.append(text.slice(0, word.typed.length), makeRest(text.slice(word.typed.length)));
-      list.append(row);
+      list.append(makeRow(word.matches[i], i === word.index));
     }
     list.classList.toggle("v4c-complete-more", more);
 
@@ -249,7 +294,9 @@
     word.typed = typed;
     word.matches = findMatches(word.before, typed, word.after);
     if (!word.matches.length) return cancel();
-    word.index = Math.max(0, word.matches.indexOf(chosen)); // stays on it while it still fits
+    word.index = Math.max(0, word.matches.findIndex(function (match) {
+      return match.text === chosen; // stays on it while it still fits
+    }));
     draw();
   }
 

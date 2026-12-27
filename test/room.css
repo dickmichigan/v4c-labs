@@ -1509,12 +1509,28 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
 .v4c-complete-more > :nth-child(1) { opacity: 0.3; }
 .v4c-complete-more > :nth-child(2) { opacity: 0.6; }
 #v4c-complete-list > div {
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  height: 22px;
   padding: 0 8px;
+}
+#v4c-complete-list > div > span {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: pre;
 }
 #v4c-complete-list > .v4c-complete-chosen { background: #3a3d42; color: #fff; }
+#v4c-complete-list img { /* the emote, in a space that is the same before it loads */
+  flex: none;
+  width: 30px;
+  height: 18px;
+  margin-left: 8px;
+  object-fit: contain;
+  object-position: left;
+}
+/* Bot commands: a faint green, or a faint orange for those only moderators and up can use */
+#v4c-complete-list > .v4c-complete-command { color: #c3d6c3; font-style: italic; }
+#v4c-complete-list > .v4c-complete-staff { color: #dccbb8; }
 
 /* Drawn exactly over the text of the chat box, which is invisible meanwhile */
 #chatline.v4c-completing { -webkit-text-fill-color: transparent; caret-color: currentColor; }
