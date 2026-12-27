@@ -6,7 +6,7 @@
  *   christmas.js  Christmas Theme
  *   alerts.js     Annoying Alerts
  *   complete.js   New Autocomplete
- *   connection.js Connection Details
+ *   connection.js Hide Connection Interruptions, Connection Details
  *
  * The styles are in the LABS MENU section of room.css. To remove the button, delete that section and
  * the line in room.js that loads this file. The options then stay as each viewer last had them.
