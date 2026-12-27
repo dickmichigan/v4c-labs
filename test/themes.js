@@ -77,8 +77,15 @@
   }
 
   // Every class that any theme here uses, and whether the one in use has it now
+  var v4cLook = false;
   function setBodyClasses() {
     var on = current ? THEMES[current][wide.matches ? "wide" : "narrow"] : [];
+    // Chat times start as clocks (CHAT CLOCKS in room.js), except in Pregorian, which starts with
+    // text as v4c does. After that, clicking one switches them all in every theme.
+    if (v4cLook !== (on.indexOf("v4c-pregorian") >= 0)) {
+      v4cLook = !v4cLook;
+      setClass(body, "v4c-chat-clocks", !v4cLook);
+    }
     Object.keys(THEMES).forEach(function (name) {
       THEMES[name].wide.concat(THEMES[name].narrow).forEach(function (each) {
         setClass(body, each, on.indexOf(each) >= 0);

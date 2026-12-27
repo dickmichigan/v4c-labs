@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-pregorian-features` | Pregorian with roitest2's features back (slim scrollbars, dots for names, clocks on click, cinema mode) and the banner fitted behind the poll, and smaller corners on phones, plus everything before it |
 | `2026-12-27-pregorian` | Pregorian, the v4c look on desktop, as the default theme, plus everything before it. The one below is from just before it |
 | `2026-12-27-theme-editor` | The palette button and theme editor with saved profiles (`editor.js`), plus everything before it |
 | `2026-12-27-gregorian-flush` | Gregorian as the default theme, without the Roundslop option, with flush button rows and a dark grey page, plus everything before it |
