@@ -1775,6 +1775,14 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
   font-size: 15px;
   vertical-align: baseline;
 }
+/* Only shows while the mouse is over the line. Phones have no mouse, so there it never shows, and
+   alerts.js clears the line when it is tapped. */
+@media (hover: hover) {
+  #messagebuffer > div:not(.poll-notify, .server-msg-reconnect, .server-msg-disconnect, :hover) > .v4c-notice-close:not(:focus-visible) { opacity: 0; }
+}
+@media (hover: none) {
+  #messagebuffer > div:not(.poll-notify, .server-msg-reconnect, .server-msg-disconnect) > .v4c-notice-close { display: none; }
+}
 
 #v4c-chat-pulse {
   position: absolute;
