@@ -1643,7 +1643,8 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
     touch-action: manipulation; /* quick taps don't zoom in */
   }
   #v4c-tab:not([hidden]) { right: 37px; } /* shares a line with the send button */
-  :is(#v4c-tab, #v4c-send) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* they can be held */
+  /* They can be held, and tapped twice without zooming in */
+  :is(#v4c-tab, #v4c-send) { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   :is(#v4c-tab, #v4c-send):active { background: #3a3d42; color: #fff; }
   :is(#v4c-tab, #v4c-send):focus:not(:focus-visible) { outline: none; }
   #emote_suggest { max-width: 100%; white-space: pre-wrap !important; } /* the matches fit the screen */
