@@ -5,8 +5,8 @@
  * usual ones. Add works like "Queue last". Paste only fills the box in, so the link can be
  * checked first. Holding Add opens a row above the box with Add Next and Add to 5, for people
  * allowed to use them. These press CyTube's "Queue next" and the v4c script's "Add to 5", so
- * they do the same. Messages about videos that couldn't be added move there too. On wider
- * screens everything goes back to where it was.
+ * they do the same. Tapping or holding Add again closes the row. Messages about videos that
+ * couldn't be added move there too. On wider screens everything goes back to where it was.
  *
  * The looks are in the ADD VIDEO ON MOBILE section of room.css. To remove this, delete that
  * section and the line in room.js that loads this file.
@@ -142,10 +142,15 @@
     return any;
   }
 
-  function openExtras() {
+  // Holding it again closes the row, without adding the video
+  function onHold() {
     if (!checkExtras()) return;
     held = true;
-    if (extras.classList.contains("v4c-open")) return;
+    if (extras.classList.contains("v4c-open")) closeExtras();
+    else openExtras();
+  }
+
+  function openExtras() {
     var chat = document.getElementById("messagebuffer");
     var atBottom = chat && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 30;
     var top = panel.getBoundingClientRect().top;
@@ -172,7 +177,7 @@
     clearTimeout(holdTimer);
     held = false;
     press = e.isPrimary ? { x: e.clientX, y: e.clientY, target: e.target } : null;
-    if (press && e.target === add) holdTimer = setTimeout(openExtras, HOLD_TIME);
+    if (press && e.target === add) holdTimer = setTimeout(onHold, HOLD_TIME);
   }
 
   function onMove(e) {
