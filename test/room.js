@@ -202,6 +202,11 @@ $('body').addClass("halloween");
    this line, and the LABS MENU section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/labs-menu.js');
 
+/* === SUGGESTION BOX === */
+/* The notepad to the right of the beaker, which sends the owner a suggestion. Delete this line, and
+   the SUGGESTION BOX section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/suggest.js');
+
 /* === CHRISTMAS THEME === */
 /* An option in the labs menu, on at first: lights, snow and a black background. Delete this
    line to remove it. */

@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-suggestion-box` | The suggestion box beside the labs button (`suggest.js`), plus everything before it. It needs `supabase/functions/suggest`, which isn't in this folder |
 | `2026-12-27-freep-mode` | The Freep Mode option (`freep.js`), and the double tap of Tab back at 0.2 seconds, plus everything before it. Also in `labs/` |
 | `2026-12-27-text-size-option` | The text size buttons as an option in the labs menu, see-through until the mouse is near (`text-size.js`), plus everything before it. Also in `labs/` |
 | `2026-12-27-chat-text-size` | The - and + that change the text size in chat (`text-size.js`), and the quicker double tap of Tab, plus everything before it |
@@ -57,10 +58,10 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`. `labs/` is different: it holds the versions published to `?labs`, which `labs/publish.sh --restore NAME` puts back.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
-- The service behind the stand-in links, in `supabase/functions/go/`.
+- The service behind the stand-in links, in `supabase/functions/go/`, and the one behind the suggestion box, in `supabase/functions/suggest/`.
 - Settings kept in CyTube itself: emotes, chat filters, MOTD, permissions and playlist.
 - The shared scripts and styles that the room loads from v4c.xyz, and the images from anax.feralhosting.com. A restored version uses whatever those sites serve at the time.
