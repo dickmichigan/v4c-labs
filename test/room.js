@@ -483,14 +483,14 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/info.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 
 /* === HIDDEN VIDEO LINKS === */
-/* Hides the links of raw videos of 10 minutes or longer from regular viewers. Delete this line
-   to turn it off. */
-$.getScript('https://dickmichigan.github.io/v4c-labs/test/links.js');
+/* Shelved for now, so raw videos show their links to everyone. links.js hides the links of raw
+   videos of 10 minutes or longer from regular viewers. Take out the two slashes to bring it back. */
+// $.getScript('https://dickmichigan.github.io/v4c-labs/test/links.js');
 
 /* === EXPIRING VIDEO LINKS === */
-/* Raw videos longer than 1 hour get a stand-in link that stops working 6 hours after the
-   video starts playing. Delete this line to turn it off. */
-$.getScript('https://dickmichigan.github.io/v4c-labs/test/expire.js');
+/* Shelved for now, so raw videos are added with their real links. expire.js gives raw videos
+   longer than 1 hour a link that expires. Take out the two slashes to bring it back. */
+// $.getScript('https://dickmichigan.github.io/v4c-labs/test/expire.js');
 
 
 /* === CINEMA MODE TICKET === */
