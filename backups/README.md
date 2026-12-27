@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-text-size-option` | The text size buttons as an option in the labs menu, see-through until the mouse is near (`text-size.js`), plus everything before it. Also in `labs/` |
 | `2026-12-27-chat-text-size` | The - and + that change the text size in chat (`text-size.js`), and the quicker double tap of Tab, plus everything before it |
 | `2026-12-27-tab-box-touch` | Tapping and scrolling in the autocomplete list, and tapping Tab twice to complete a word (`complete.js`), plus everything before it |
 | `2026-12-27-youtube-links` | Restricted videos link to the original YouTube video instead of having no link (`restricted.js` and the video server), and hiding raw links is shelved again (`links.js`), plus everything before it. Also in `labs/` |
