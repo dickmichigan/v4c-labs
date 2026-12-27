@@ -5,6 +5,8 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-send-again` | Tapping the Send button twice or holding it on phones, with an empty chat box, sends your last message again (`room.js`), plus everything before it |
+| `2026-12-27-tap-names` | Tapping a name in chat on phones types it in the chat box, and holding it opens the user's box (`reuse.js` and `users.js`), plus everything before it |
 | `2026-12-27-emote-double-click` | Double-clicking an emote in chat types its code, without setting off its sound or swap (`reuse.js`), plus everything before it |
 | `2026-12-27-hold-tab` | Holding Tab completes the word with a fill from the left, and completed words pulse once (`complete.js`), plus everything before it |
 | `2026-12-27-show-refreshes` | Refreshing or closing the page shows in chat again, while short drops stay hidden (`connection.js`), plus everything before it |

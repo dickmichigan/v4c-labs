@@ -661,7 +661,7 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 /* === USER LIST ON MOBILE === */
 /* On phones the user list is a narrow strip, and long names fade out. users.js adds
    v4c-users-open to the body when it is tapped, which widens it over the messages without
-   moving them. It also puts the #v4c-user box over the messages when a name is tapped.
+   moving them. It also puts the #v4c-user box over the messages when a name is tapped, or held in the chat.
    Delete this section, and the line in room.js that loads users.js, to undo it. */
 @media (max-width: 767px) {
   #chatwrap #userlist {
@@ -1580,9 +1580,19 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   12% { opacity: 1; } /* quickly, as the fill lands, and then a slow fade */
 }
 
-/* === EMOTES IN CHAT === */
+/* === EMOTES AND NAMES IN CHAT === */
 /* reuse.js types an emote's code when it is tapped twice, so that doesn't zoom in */
 #messagebuffer .channel-emote { touch-action: manipulation; }
+/* On phones, a tap on a name types it, and holding it opens the user's box (users.js) */
+@media (max-width: 767px) {
+  #messagebuffer .user-link {
+    cursor: pointer; /* iPhones ignore taps on plain elements without this */
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none; /* or holding it selects it */
+    user-select: none;
+  }
+}
 
 /* === TAB AND SEND BUTTONS ON MOBILE === */
 /* The buttons from room.js at the right end of the chat box, inside its outline.
@@ -1610,7 +1620,7 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
     touch-action: manipulation; /* quick taps don't zoom in */
   }
   #v4c-tab:not([hidden]) { right: 37px; } /* shares a line with the send button */
-  #v4c-tab { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* it can be held */
+  :is(#v4c-tab, #v4c-send) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* they can be held */
   :is(#v4c-tab, #v4c-send):active { background: #3a3d42; color: #fff; }
   :is(#v4c-tab, #v4c-send):focus:not(:focus-visible) { outline: none; }
   #emote_suggest { max-width: 100%; white-space: pre-wrap !important; } /* the matches fit the screen */
