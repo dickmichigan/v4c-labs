@@ -457,7 +457,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/alerts.js');
 /* Splits the theme part of Options into two cards: Legacy Themes, and this room's own themes,
    starting with Gregorian. Delete this line, and the THEME CARDS section of room.css, to
    remove it. */
-$.getScript('https://dickmichigan.github.io/v4c-labs/test/themes.js');
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/themes.js').done(function () {
+  /* === THEME EDITOR === */
+  /* The palette button in the top bar, for changing Gregorian's colors and sizes and saving them
+     as profiles. Delete this line, and the THEME EDITOR section of room.css, to remove it. */
+  $.getScript('https://dickmichigan.github.io/v4c-labs/test/editor.js');
+});
 
 /* === SCROLLING TITLES === */
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */

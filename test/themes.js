@@ -11,6 +11,8 @@
  *
  * Anyone who hasn't chosen gets DEFAULT, with the video on the left.
  *
+ * The theme editor (editor.js) adds its saved profiles to the list, and uses window.RoomThemes.
+ *
  * Every theme here is built on Slate and the Fluid layout. To add one, add it to THEMES.
  *
  * To remove all this, delete the line in room.js that loads this file. Everyone who chose a new
@@ -18,7 +20,7 @@
  */
 (function () {
   if (window.RoomThemes) return;
-  window.RoomThemes = true;
+  window.RoomThemes = {}; // filled in at the end
 
   // html and body are the classes that a theme puts on those two elements
   var THEMES = {
@@ -133,9 +135,22 @@
       $('<div class="col-sm-8">').append(field));
   }
   var names = $('<select class="form-control" id="v4c-theme">');
-  Object.keys(THEMES).forEach(function (name) {
-    $("<option>").val(name).text(THEMES[name].label).appendTo(names);
-  });
+  // The editor's profiles are variants of Gregorian, listed as "gregorian:" and their id
+  function fillNames() {
+    var profiles = RoomThemes.profiles;
+    names.empty();
+    Object.keys(THEMES).forEach(function (name) {
+      $("<option>").val(name).text(THEMES[name].label).appendTo(names);
+    });
+    var saved = profiles ? profiles.list() : [];
+    if (saved.length) {
+      $('<optgroup label="Your profiles">').append(saved.map(function (profile) {
+        return $("<option>").val("gregorian:" + profile.id).text(profile.name)[0];
+      })).appendTo(names);
+    }
+    var id = current === "gregorian" && profiles && profiles.chosen();
+    names.val((current || Object.keys(THEMES)[0]) + (id ? ":" + id : ""));
+  }
   var sides = $('<select class="form-control" id="v4c-video-side">' +
     '<option value="left">Left</option><option value="right">Right</option></select>');
   own.append(row("Theme", "v4c-theme", names), row("Video side", "v4c-video-side", sides));
@@ -151,7 +166,7 @@
     siteShow();
     themes.val(savedTheme());
     layouts.val(savedLayout());
-    names.val(current || Object.keys(THEMES)[0]);
+    fillNames();
     sides.val(side);
     tick(current ? "new" : "legacy");
   };
@@ -159,7 +174,8 @@
   var siteSave = window.saveUserOptions;
   window.saveUserOptions = function () {
     var old = current;
-    current = ticked() === "new" ? known(names.val()) : "";
+    var picked = String(names.val()).split(":"); // the theme, and a profile's id if it is one
+    current = ticked() === "new" ? known(picked[0]) : "";
     if (current) {
       side = sides.val();
       setOpt(SIDE_KEY, side);
@@ -172,6 +188,8 @@
     if (old && !current) compactLayout();
     siteSave();
     draw(old);
+    var profiles = RoomThemes.profiles; // a legacy theme leaves the chosen profile as it was
+    if (profiles) profiles.choose(current === "gregorian" ? picked[1] || "" : profiles.chosen());
   };
 
   var siteStore = window.storeOpts;
@@ -193,6 +211,18 @@
       if (side === "right" && body.classList.contains("synchtube")) compactLayout();
     }
     siteApply();
+  };
+
+  RoomThemes.current = function () { return current; };
+  // Switches to one of THEMES without the Options window
+  RoomThemes.use = function (name) {
+    var old = current;
+    current = known(name) || current;
+    if (current === old) return;
+    setOpt(THEME_KEY, current);
+    applyOpts();
+    handleVideoResize();
+    draw(old);
   };
 
   if (current) {
