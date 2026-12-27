@@ -62,8 +62,18 @@
       // CyTube's progress bar goes away when a video with this link is added
       var progress = $("#queueprogress");
       if (progress.data("queue-id") === video.id) progress.data("queue-id", url);
-      return Object.assign({}, video, { id: url });
+      var added = Object.assign({}, video, { id: url });
+      if (video.type === "fi" && !(video.title && video.title.trim())) added.title = fileName(video.id);
+      return added;
     });
+  }
+
+  // The v4c script uses the file name as the title when there is none. It may only see the
+  // stand-in, whose name is random, so this does the same with the real link first.
+  function fileName(link) {
+    var name = new URL(link).pathname.split("/").pop();
+    try { name = decodeURIComponent(name); } catch (e) {}
+    return name.replace(/(.)\.[^.]*$/, "$1");
   }
 
   // Reads the length from the start of the file. Unknown lengths count as long.
