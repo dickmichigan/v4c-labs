@@ -415,6 +415,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/add.js');
 /* Opens the emotes in a box under the buttons on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/emotes.js');
 
+/* === EMOTES IN CHAT === */
+/* Double-clicking an emote in chat types its code in the chat box. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/reuse.js');
+
 /* === YOUTUBE LINKS FROM PHONES === */
 /* CyTube only knows youtube.com and youtu.be, and refuses m.youtube.com, music.youtube.com and
    live links. This turns them into ones that it knows, whichever way a video is added.
