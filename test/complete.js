@@ -466,6 +466,9 @@
       tapped = false;
       return on;
     },
+    // For a word that another script typed (reuse.js), given the text before it. Works while
+    // this is turned off too.
+    pulse: startPulse,
     destroy: function () {
       cancel();
       stopPulse();
