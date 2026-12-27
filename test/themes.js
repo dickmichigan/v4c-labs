@@ -11,6 +11,11 @@
  *
  * Anyone who hasn't chosen gets DEFAULT, with the video on the left.
  *
+ * Pregorian is how v4c looks where there is room for two columns, and the same as Gregorian on
+ * phones and other narrow windows. Dark Room Theme in Feature Toggles works with it. Until someone
+ * uses that switch in this room, it starts as they have it in other rooms, and on on phones.
+ * Gregorian is always dark.
+ *
  * The theme editor (editor.js) adds its saved profiles to the list, and uses window.RoomThemes.
  *
  * Every theme here is built on Slate and the Fluid layout. To add one, add it to THEMES.
@@ -22,15 +27,19 @@
   if (window.RoomThemes) return;
   window.RoomThemes = {}; // filled in at the end
 
-  // html and body are the classes that a theme puts on those two elements
+  // wide and narrow are the classes that a theme puts on the body, styled by room.css. narrow is for
+  // windows where CyTube stacks the columns. darkOption is for themes that work with the v4c script's
+  // Dark Room Theme on and off. The others always have it on.
   var THEMES = {
-    // lightsout is the v4c script's Dark Room Theme, and v4c-gregorian is styled by room.css
-    gregorian: { label: "Gregorian", html: ["lightsout"], body: ["v4c-gregorian"] }
+    // v4c-no-profile keeps the editor's changes to Gregorian out of this one
+    pregorian: { label: "Pregorian", wide: ["v4c-pregorian"], narrow: ["v4c-gregorian", "v4c-no-profile"], darkOption: true },
+    gregorian: { label: "Gregorian", wide: ["v4c-gregorian"], narrow: ["v4c-gregorian"] }
   };
 
-  var DEFAULT = "gregorian"; // "" would be the legacy themes
+  var DEFAULT = "pregorian"; // "" would be the legacy themes. room.js has this name too
   var THEME_KEY = CHANNEL.name + "_theme"; // a name from THEMES, or "" for the legacy ones
   var SIDE_KEY = CHANNEL.name + "_videoSide";
+  var DARK_KEY = CHANNEL.name + "_dark"; // true or false once someone uses the switch in this room
   var SLATE = "/css/themes/slate.css";
 
   // Left over from the Roundslop option, whose look is now part of Gregorian
@@ -55,9 +64,25 @@
 
   /* --- The look --- */
 
-  function add(el, names) {
-    names.forEach(function (name) {
-      if (!el.classList.contains(name)) el.classList.add(name);
+  var wide = window.matchMedia("(min-width: 992px)"); // CyTube stacks the columns below this
+  var dark = getOrDefault(DARK_KEY, null);
+
+  function setClass(el, name, on) { // only when it changes, because the observer below watches them
+    if (el.classList.contains(name) !== on) el.classList.toggle(name, on);
+  }
+  function isDark() {
+    if (!THEMES[current].darkOption) return true;
+    if (dark !== null) return dark;
+    return !wide.matches || getOrDefault("useLightsOut", false) === true; // the choice for all rooms
+  }
+
+  // Every class that any theme here uses, and whether the one in use has it now
+  function setBodyClasses() {
+    var on = current ? THEMES[current][wide.matches ? "wide" : "narrow"] : [];
+    Object.keys(THEMES).forEach(function (name) {
+      THEMES[name].wide.concat(THEMES[name].narrow).forEach(function (each) {
+        setClass(body, each, on.indexOf(each) >= 0);
+      });
     });
   }
 
@@ -65,8 +90,8 @@
   // run. This puts the theme's back.
   function hold() {
     if (!current) return;
-    add(html, THEMES[current].html);
-    add(body, THEMES[current].body);
+    setClass(html, "lightsout", isDark());
+    setBodyClasses();
     if (body.classList.contains("classicv4c")) {
       body.classList.remove("classicv4c");
       applyOpts();
@@ -77,26 +102,48 @@
   classes.observe(body, { attributes: true, attributeFilter: ["class"] });
 
   function draw(old) {
-    if (old) {
-      html.classList.remove.apply(html.classList, THEMES[old].html);
-      body.classList.remove.apply(body.classList, THEMES[old].body);
-    }
     if (current) {
       hold();
     } else if (old) { // back to what Dark Room Theme says
+      setBodyClasses();
       html.classList.toggle("lightsout", window.LIGHTSOUT === true && savedTheme() === SLATE);
     }
-    body.classList.toggle("v4c-new-theme", !!current);
+    setClass(body, "v4c-always-dark", !!current && !THEMES[current].darkOption);
+    // Only Pregorian has the arrow that brings a hidden user list back
+    var list = document.getElementById("userlist");
+    if (list && list.style.display === "none" && !body.classList.contains("v4c-pregorian")) toggleUserlist();
+    showSwitch();
+    if (SCROLLCHAT) scrollChat(); // lines can wrap differently
   }
+  wide.addEventListener("change", function () { if (current) draw(current); });
 
-  // Dark Room Theme only works with the legacy themes. This marks it in the Feature Toggles menu,
-  // and room.css hides it while the body has v4c-new-theme. The v4c script, which makes that menu,
-  // can still be loading.
+  // Dark Room Theme in the Feature Toggles menu. With Pregorian it is saved for this room only, and
+  // works whichever legacy theme someone has. room.css hides it while the body has v4c-always-dark.
+  // The v4c script, which makes that menu, can still be loading.
+  var menu = null;
+  function showSwitch() {
+    if (!menu) return;
+    var on = current ? isDark() : window.LIGHTSOUT === true;
+    menu.setToggleOption("lightsOut", on, false); // false only changes how the switch looks
+  }
   var tries = 0;
-  (function markOption() {
-    var options = window.v4cScript && v4cScript.chatOptions && v4cScript.chatOptions.options;
-    if (options && options.lightsOut) options.lightsOut.element.addClass("v4c-legacy-option");
-    else if (++tries < 1200) setTimeout(markOption, 250); // 5 minutes, for slow phones
+  (function findOption() {
+    var found = window.v4cScript && v4cScript.chatOptions;
+    var option = found && found.options && found.options.lightsOut;
+    if (!option) {
+      if (++tries < 1200) setTimeout(findOption, 250); // 5 minutes, for slow phones
+      return;
+    }
+    menu = found;
+    option.element.addClass("v4c-legacy-option");
+    var siteToggle = option.onToggle;
+    option.onToggle = function (e) {
+      if (!current || !THEMES[current].darkOption) return siteToggle.apply(this, arguments);
+      dark = !!e.value;
+      setOpt(DARK_KEY, dark);
+      hold();
+    };
+    showSwitch();
   })();
 
   /* --- The two cards --- */
@@ -214,6 +261,7 @@
   };
 
   RoomThemes.current = function () { return current; };
+  RoomThemes.label = function () { return current ? THEMES[current].label : ""; };
   // Switches to one of THEMES without the Options window
   RoomThemes.use = function (name) {
     var old = current;

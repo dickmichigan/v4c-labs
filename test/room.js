@@ -149,9 +149,11 @@ if (!window.v4cStylesheet) { // ONLY LOAD ONCE
 if (!window.v4cScript) { // ONLY LOAD ONCE
   console.log('Loading script...');
 
-  // The + and - video size buttons are hidden, so forget any width saved with them.
-  // Otherwise the v4c script would keep applying it.
-  try { localStorage.setItem(CHANNEL.name + '_vidWidthSetting', '0'); } catch (e) {}
+  // Only the Pregorian theme shows the + and - video size buttons. With the others, forget any
+  // width saved with them. Otherwise the v4c script would keep applying it.
+  if (getOrDefault(CHANNEL.name + '_theme', 'pregorian') !== 'pregorian') {
+    try { localStorage.setItem(CHANNEL.name + '_vidWidthSetting', '0'); } catch (e) {}
+  }
 
   // $.getScript never reuses a downloaded copy. This reuses one for up to an hour,
   // and fetches the second file while the first is still loading.
@@ -455,7 +457,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/alerts.js');
 
 /* === THEMES === */
 /* Splits the theme part of Options into two cards: Legacy Themes, and this room's own themes,
-   starting with Gregorian. Delete this line, and the THEME CARDS section of room.css, to
+   Pregorian and Gregorian. Delete this line, and the THEME CARDS section of room.css, to
    remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/themes.js').done(function () {
   /* === THEME EDITOR === */

@@ -406,6 +406,10 @@
     }
 
 
+    function onArrow() {
+      if (document.body.classList.contains("v4c-pregorian")) toggleUserlist();
+    }
+
     var listChanges = new MutationObserver(refresh);
     listChanges.observe(list, { childList: true, subtree: true });
     var sizes = new ResizeObserver(place);
@@ -425,10 +429,11 @@
     phone.addEventListener("change", closeAll);
     document.body.classList.add(READY);
 
-    // The arrow above the list is gone, so nothing may hide the list. Clicking the user count
-    // did, and so does the v4c script's "Userlist Autohider" setting, by clicking the arrow.
+    // Only Pregorian has the arrow above the list, so nothing may hide the list in other themes.
+    // Clicking the user count did, and so does the v4c script's "Userlist Autohider" setting, by
+    // clicking the arrow.
     var toggles = $("#userlisttoggle, #usercount");
-    if (window.toggleUserlist) toggles.off("click", toggleUserlist);
+    if (window.toggleUserlist) toggles.off("click", toggleUserlist).on("click", onArrow);
     $(list).show();
 
     window.V4CUsers = {
@@ -449,7 +454,7 @@
         window.removeEventListener("blur", onLeave);
         phone.removeEventListener("change", closeAll);
         document.body.classList.remove(READY);
-        if (window.toggleUserlist) toggles.on("click", toggleUserlist);
+        if (window.toggleUserlist) toggles.off("click", onArrow).on("click", toggleUserlist);
         delete window.V4CUsers;
       }
     };
