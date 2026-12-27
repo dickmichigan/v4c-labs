@@ -565,10 +565,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
 
 /* === HIDDEN VIDEO LINKS === */
-/* Hides the links of the copies of restricted videos. Hiding the links of other long raw videos is
-   shelved for now. To bring it back, set LONG_VIDEOS to true in links.js. Delete this line to turn
-   it all off. */
-$.getScript('https://dickmichigan.github.io/v4c-labs/test/links.js');
+/* Shelved for now, so raw videos show their links to everyone. links.js hides the links of raw
+   videos of 10 minutes or longer from regular viewers. Take out the two slashes to bring it back. */
+// $.getScript('https://dickmichigan.github.io/v4c-labs/test/links.js');
 
 /* === EXPIRING VIDEO LINKS === */
 /* Shelved for now, so raw videos are added with their real links. expire.js gives raw videos

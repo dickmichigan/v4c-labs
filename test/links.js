@@ -1,15 +1,13 @@
 /*
- * Hides the links of raw videos, to stop casual copying.
- *
- * Always, and from everyone: the temporary copies of restricted YouTube videos (restricted.js).
- * Shelved for now, because LONG_VIDEOS is false: long raw videos, from regular viewers.
+ * Hides the links of long raw videos from regular viewers, to stop casual copying.
  *
  * This is not protection. CyTube still sends every link to every browser, because that is
  * how the video plays, so browser tools and bots can still find it.
  *
- * Long raw videos are those of 10 minutes or longer, and ones with no known length, such as live
+ * It covers raw videos of 10 minutes or longer, and ones with no known length, such as live
  * streams. Mods (rank 2 and up) see every link, and people see the links of videos that they
- * added themselves. For hidden links:
+ * added themselves. Copies of restricted videos (restricted.js) already show a YouTube link
+ * instead of their own. For everyone else:
  *   - titles in the playlist, library search and recent videos can't be clicked or copied as links
  *   - CyTube's "Retrieve playlist links" window leaves those videos out
  *   - the browser's right-click menu, with "Save video as", doesn't open on the video
@@ -22,7 +20,6 @@
   if (window.RoomLinks) return;
   window.RoomLinks = true;
 
-  var LONG_VIDEOS = false; // set to true to hide those too
   var COPIES = "https://roitest2-videos-4d8b8c.fly.dev/v/"; // the same as in restricted.js
   var MIN_SECONDS = 10 * 60;
   var RAW = ["fi", "hl", "cm", "rt"]; // files, HLS streams, custom manifests and RTMP streams
@@ -31,8 +28,8 @@
   /* --- Which videos to hide --- */
 
   function isHidden(media, addedBy) {
-    if (media && String(media.id).indexOf(COPIES) === 0) return true;
-    if (!LONG_VIDEOS || !media || RAW.indexOf(media.type) === -1) return false;
+    if (!media || RAW.indexOf(media.type) === -1) return false;
+    if (String(media.id).indexOf(COPIES) === 0) return false;
     if (media.seconds > 0 && media.seconds < MIN_SECONDS) return false;
     if (CLIENT.rank >= 2) return false;
     return !(CLIENT.name && addedBy === CLIENT.name);
@@ -53,7 +50,7 @@
     }, 0);
     var type = null;
     try { type = parseMediaLink(link).type; } catch (e) {}
-    return { id: link, type: type, seconds: seconds || 0 };
+    return { type: type, seconds: seconds || 0 };
   }
 
   /* --- Titles in the lists --- */
