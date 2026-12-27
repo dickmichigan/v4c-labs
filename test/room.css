@@ -1495,7 +1495,22 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
 /* === TAB COMPLETION === */
 /* The faded letters in the chat box, and the list of matches above it, from complete.js.
    Delete this section, and TAB COMPLETION in room.js, to undo it. */
-.v4c-complete-rest { opacity: 0.45; } /* the letters not typed yet */
+/* The letters not typed yet are faded by a mask, which is 2.5 times as wide as they are: solid
+   on the left, faded on the right. Holding Tab slides it, which fills them in from the left. */
+.v4c-complete-rest {
+  margin-right: -3px; /* room for the lean of the last letter in italics */
+  padding-right: 3px;
+  -webkit-mask: linear-gradient(90deg, #000 40%, rgba(0, 0, 0, 0.45) 60%) 100% 0 / 250% 100%;
+  mask: linear-gradient(90deg, #000 40%, rgba(0, 0, 0, 0.45) 60%) 100% 0 / 250% 100%;
+  transition: -webkit-mask-position 0.12s, mask-position 0.12s; /* letting go early */
+}
+#v4c-complete-copy.v4c-complete-filling .v4c-complete-rest,
+.v4c-complete-filling > .v4c-complete-chosen .v4c-complete-rest {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  transition-duration: 0.3s; /* FILL in complete.js */
+  transition-timing-function: linear;
+}
 
 #v4c-complete-list {
   position: fixed;
@@ -1538,14 +1553,32 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
 
 /* Drawn exactly over the text of the chat box, which is invisible meanwhile */
 #chatline.v4c-completing { -webkit-text-fill-color: transparent; caret-color: currentColor; }
-#v4c-complete-copy {
+#v4c-complete-copy,
+.v4c-complete-pulse {
   position: fixed;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center; /* like the text of the chat box */
+  line-height: normal;
   z-index: 1000;
   overflow: hidden;
   white-space: pre;
   pointer-events: none;
 }
-#v4c-complete-copy > span { display: inline-block; }
+#v4c-complete-copy > span,
+.v4c-complete-pulse > span { flex: none; }
+
+/* A word that was just completed */
+.v4c-complete-pulse b {
+  color: #fff;
+  font-weight: inherit;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  animation: v4c-complete-pulse 0.55s ease-in-out;
+}
+@keyframes v4c-complete-pulse {
+  35% { opacity: 1; }
+}
 
 /* === TAB AND SEND BUTTONS ON MOBILE === */
 /* The buttons from room.js at the right end of the chat box, inside its outline.
@@ -1573,6 +1606,7 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
     touch-action: manipulation; /* quick taps don't zoom in */
   }
   #v4c-tab:not([hidden]) { right: 37px; } /* shares a line with the send button */
+  #v4c-tab { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* it can be held */
   :is(#v4c-tab, #v4c-send):active { background: #3a3d42; color: #fff; }
   :is(#v4c-tab, #v4c-send):focus:not(:focus-visible) { outline: none; }
   #emote_suggest { max-width: 100%; white-space: pre-wrap !important; } /* the matches fit the screen */
