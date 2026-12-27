@@ -5,8 +5,8 @@
  *   - for 6 minutes after the last poll sound. Here that limit is 2 minutes (LIMIT below)
  *   - when the viewer's clock is 20 seconds or more ahead of CyTube's, which silenced every poll
  *
- * The same new polls, with the same limit, pulse the chat's outline if the viewer has turned on
- * Annoying Alerts (alerts.js). The pulse doesn't depend on the viewer's sound settings.
+ * The same new polls, with the same limit, pulse the chat's outline unless the viewer has turned
+ * off Annoying Alerts (alerts.js). The pulse doesn't depend on the viewer's sound settings.
  *
  * It still uses the sound, volume and on/off button that the viewer picked for polls. A poll that
  * was already open when they joined or reconnected stays silent, unless it had only just opened.

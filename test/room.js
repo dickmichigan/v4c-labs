@@ -4,9 +4,10 @@
 if (/[?&]labs(?:[=&]|$)/.test(location.search) && !window.RoomLabsLoading) {
   if (!window.RoomLabs) {
     window.RoomLabs = true;
-    $.getScript('https://dickmichigan.github.io/v4c-labs/labs/labs.js').fail(function () {
-      location.replace(location.pathname); // labs can't be reached, so open the normal room
-    });
+    document.head.appendChild(Object.assign(document.createElement('script'), {
+      src: 'https://dickmichigan.github.io/v4c-labs/labs/labs.js?_=' + Date.now(),
+      onerror: function () { location.replace(location.pathname); } // can't be reached, so open the normal room
+    }));
   }
   throw new Error('Labs mode: skipped the normal room script. This message is expected.');
 }
@@ -197,7 +198,7 @@ $('body').addClass("halloween");
 
 
 /* === CHRISTMAS THEME === */
-/* An option in Feature Toggles, off at first: lights, snow and a black background. Delete this
+/* An option in Feature Toggles, on at first: lights, snow and a black background. Delete this
    line to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/christmas.js');
 
@@ -456,14 +457,14 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/alerts.js');
 
 /* === THEMES === */
-/* Splits the theme part of Options into two cards: Legacy Themes, and this room's own themes,
-   Pregorian and Gregorian. Delete this line, and the THEME CARDS section of room.css, to
+/* Splits the theme part of Options into two cards: Legacy Themes, and this room's own theme,
+   Pregorian. Gregorian is shelved, see themes.js. Delete this line, and the THEME CARDS section of room.css, to
    remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/themes.js').done(function () {
   /* === THEME EDITOR === */
   /* The palette button in the top bar, for changing Gregorian's colors and sizes and saving them
-     as profiles. Delete this line, and the THEME EDITOR section of room.css, to remove it. */
-  $.getScript('https://dickmichigan.github.io/v4c-labs/test/editor.js');
+     as profiles. Off while Gregorian is shelved. Take out the two slashes to bring it back. */
+  // $.getScript('https://dickmichigan.github.io/v4c-labs/test/editor.js');
 });
 
 /* === INFO BUTTON === */

@@ -5,7 +5,7 @@
  * leaving, and on the connection being lost and restored. Clicking the rest of a poll's notice
  * goes to the poll. Apart from that they are as CyTube and the v4c script make them.
  *
- * Annoying Alerts, an experimental option in the Feature Toggles menu that starts turned off: a new
+ * Annoying Alerts, an experimental option in the Feature Toggles menu that starts turned on: a new
  * poll pulses a yellow outline around the chat. polls.js asks for that, at most once every 2
  * minutes, which is also its limit for the poll sound. A poll that opens while the page is out of
  * sight pulses when the viewer returns. The choice is saved in the viewer's browser.
@@ -17,10 +17,11 @@
   var chat = document.getElementById("messagebuffer");
   if (!chat || window.RoomAlerts) return;
 
+  var START_ON = true; // for anyone who hasn't chosen
   var KEY = CHANNEL.name + "_annoyingAlerts";
 
   var wrap = document.getElementById("chatwrap");
-  var on = getOrDefault(KEY, false) === true;
+  var on = getOrDefault(KEY, START_ON) === true;
   var waitingPulse = false;
 
   /* --- The notices --- */

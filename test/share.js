@@ -18,7 +18,7 @@
   var LEFT_PAGE = "https://dickmichigan.github.io/v4c-labs/test/left.html";
   var CLOSE_WAIT = 300; // ms for the browser to close the tab
   // Not under the room's own name, so that a labs tab and a normal one can see each other
-  var KEY = "v4c_shared_tab_" + CHANNEL.name;
+  var KEY = "shared_tab_" + CHANNEL.name;
   // When this tab opened. Kept on the page because saving the room's settings runs this again.
   window.RoomTabOpened = window.RoomTabOpened || performance.timeOrigin || Date.now();
 

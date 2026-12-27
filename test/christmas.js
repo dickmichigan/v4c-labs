@@ -1,5 +1,5 @@
 /*
- * Christmas Theme, an option in the Feature Toggles menu. It starts turned off.
+ * Christmas Theme, an option in the Feature Toggles menu. It starts turned on.
  *
  * While it is on, the room has the string of lights at the top, falling snow behind the page
  * and in the chat box, and a black background. From December 24 to 26 the v4c script also puts
@@ -8,14 +8,14 @@
  * The look is in the CHRISTMAS section of room.css, and applies while the body has the
  * christmas class. The choice is saved in the viewer's browser.
  *
- * To have it on for everyone who hasn't chosen, such as next December, set START_ON to true.
+ * To have it off for everyone who hasn't chosen, such as after the holidays, set START_ON to false.
  * To remove it, delete the line in room.js that loads this file.
  */
 (function () {
   if (window.RoomChristmas) return;
   window.RoomChristmas = true;
 
-  var START_ON = false;
+  var START_ON = true;
   var KEY = CHANNEL.name + "_christmas";
   var on = getOrDefault(KEY, START_ON) === true;
 
