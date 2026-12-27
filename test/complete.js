@@ -9,6 +9,8 @@
  *   Down           goes back down
  *   Holding Tab    completes the word shown, without a space. The faded letters fill in from
  *                  the left meanwhile, and empty again if Tab is let go too early.
+ *   Tab twice,
+ *   quickly        completes the word that was shown before the first of the two, without a space
  *   Space          completes the word
  *   Enter, Send    sends the message with the word completed
  *   Tapping a row
@@ -50,6 +52,10 @@
   var TAP = 200; // ms. Letting go of Tab sooner than this shows the next match.
   var FILL = 220; // ms after that until the word is complete. The fill in room.css takes as long.
 
+  var DOUBLE = 200; // ms between the starts of two quick taps, at most
+  var RUN = 400; // ms. A tap this soon after another one can't start a double tap, so that going
+  // through the list quickly doesn't complete a word.
+
   // The roitest2 bot's own commands, by the rank that can use them. Only people with that rank
   // see them. ChozoBot's built-in commands are left out.
   var TRIGGER = "$";
@@ -69,6 +75,7 @@
   //   index: the one that is shown }
   var word = null;
   var hold = null; // while Tab is down: { step, filling, timer }, with a step of 0 if it opened the list
+  var lastTap = null; // of Tab: { time, step, matches, index: of the word shown before it, run }
   var tapped = false; // whether the Tab button's next click has been handled already
   var paddingBefore = null; // the chat box's own right padding, while it is changed
   var pictures = {}; // by emote name, kept until the word is done so that they don't load again
@@ -182,12 +189,20 @@
 
   /* --- Holding Tab --- */
 
-  function press(step) {
+  function press(step, time) {
     release();
     if (word && !textIsOurs()) cancel(); // another script changed the text
     var opened = !word;
     if (opened) start();
     if (!word) return;
+    var last = lastTap;
+    var since = last ? time - last.time : Infinity;
+    if (since < DOUBLE && !last.run && last.step === step && last.matches === word.matches) {
+      lastTap = null;
+      word.index = last.index; // the first tap has moved on from it
+      return accept("");
+    }
+    lastTap = { time: time, step: step, matches: word.matches, index: word.index, run: since < RUN };
     hold = { step: opened ? 0 : step, filling: false, timer: setTimeout(fill, TAP) };
   }
 
@@ -385,7 +400,7 @@
     if (e.key === "Tab" && !shortcut) {
       e.preventDefault();
       e.stopPropagation();
-      if (!e.repeat) press(e.shiftKey ? -1 : 1);
+      if (!e.repeat) press(e.shiftKey ? -1 : 1, e.timeStamp);
     } else if (!word) {
       return;
     } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !shortcut) {
@@ -411,7 +426,7 @@
   // The Tab button on phones, which can be held too
   function onPointerDown(e) {
     tapped = on && e.isPrimary && e.button === 0 && !!e.target.closest && !!e.target.closest("#v4c-tab");
-    if (tapped) press(1);
+    if (tapped) press(1, e.timeStamp);
   }
 
   function onBeforeInput(e) {
