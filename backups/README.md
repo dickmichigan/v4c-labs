@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-tab-box-touch` | Tapping and scrolling in the autocomplete list, and tapping Tab twice to complete a word (`complete.js`), plus everything before it |
 | `2026-12-27-youtube-links` | Restricted videos link to the original YouTube video instead of having no link (`restricted.js` and the video server), and hiding raw links is shelved again (`links.js`), plus everything before it. Also in `labs/` |
 | `2026-12-27-restricted-when-ready` | Restricted videos join the playlist only once they are ready, while the progress bar fills up (`restricted.js`), plus everything before it. The first version with restricted videos in `labs/`. The bots and the video server changed with it, so older versions of `restricted.js` don't work with them |
 | `2026-12-27-restricted-videos` | Moderators can add YouTube videos that are age-restricted or blocked in a major region, as temporary copies with a purple icon and hidden links (`restricted.js` and `links.js`, with `services/restricted` and the roitest2 bot), plus everything before it |
