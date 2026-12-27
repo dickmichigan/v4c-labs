@@ -4,13 +4,16 @@
  * The first Tab shows the rest of the first match in faded letters, and a small list of the
  * matches above the chat box. While the faded letters are there:
  *
- *   Tab            shows the next match, going up the list. Shift+Tab goes back down.
+ *   Tab, Up        shows the next match, going up the list
+ *   Shift+Tab,
+ *   Down           goes back down
  *   Space          completes the word
  *   Enter, Send    sends the message with the word completed
  *   Typing         narrows the matches down
  *   Backspace      removes the faded letters and leaves what was typed. Escape does the same.
  *
- * Anything else, such as an arrow key or a click elsewhere, completes the word without a space.
+ * Anything else, such as the Left key or a click elsewhere, completes the word without a space.
+ * With no faded letters, Up and Down go through sent messages as usual.
  *
  * It offers the people in the room, with a colon after a name that starts the message, and
  * emotes and bot commands for words that start with a symbol, such as "/" or "$". The list
@@ -256,6 +259,10 @@
       move(e.shiftKey ? -1 : 1);
     } else if (!word) {
       return;
+    } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !shortcut) {
+      e.preventDefault();
+      e.stopPropagation(); // or the v4c script puts an earlier message in the chat box
+      move(e.key === "ArrowUp" ? 1 : -1);
     } else if (e.key === "Escape") {
       cancel();
     } else if (e.key === "ArrowRight") {
