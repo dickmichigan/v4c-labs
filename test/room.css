@@ -2173,6 +2173,54 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
   #v4c-labs > .dropdown-menu { top: auto; bottom: 100%; } /* it is last in the phone menu, which would cut it off */
 }
 
+/* === SUGGESTION BOX === */
+/* The notepad beside the beaker and the box that it opens, from suggest.js. Delete this section, and
+   the line in room.js that loads that file, to undo it. */
+#v4c-suggest-open {
+  float: right;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: none;
+  opacity: 0.85;
+}
+#v4c-suggest-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
+#v4c-suggest-open.v4c-waiting { opacity: 0.4; cursor: default; }
+#v4c-suggest-open:not(.v4c-waiting) .v4c-clock, #v4c-suggest-open.v4c-waiting .v4c-bulb { display: none; }
+#v4c-suggest {
+  position: fixed;
+  z-index: 1040; /* over the top bar, under CyTube's windows */
+  width: 320px;
+  max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid #4b4f55;
+  border-radius: 5px !important; /* over the square corners above */
+  background: #1c1e22;
+  color: #ddd;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+#v4c-suggest[hidden], #v4c-suggest [hidden] { display: none; }
+#v4c-suggest p { margin: 6px 0 8px; }
+.v4c-suggest-head { display: flex; align-items: center; justify-content: space-between; font-size: 15px; }
+.v4c-suggest-close { width: 28px; height: 28px; margin: -6px; padding: 0; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; }
+#v4c-suggest textarea { width: 100%; resize: vertical; }
+.v4c-suggest-picture { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.v4c-suggest-picture img { max-width: 60%; max-height: 110px; border: 1px solid #4b4f55; }
+.v4c-suggest-picture button { padding: 4px 0; border: 0; background: none; color: inherit; font-size: 12px; text-decoration: underline; }
+.v4c-suggest-foot { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; }
+.v4c-suggest-count { margin-left: auto; }
+.v4c-suggest-hint, .v4c-suggest-count { opacity: 0.7; }
+#v4c-suggest .v4c-suggest-note { margin: 8px 0 0; color: #ffd23f; }
+#v4c-suggest .v4c-suggest-note:empty { display: none; }
+@media (max-width: 767px) { #v4c-suggest-open { height: 44px; } }
+@media (any-pointer: coarse) and (max-width: 991px) { #v4c-suggest textarea { font-size: 16px; } } /* iPhones zoom the page in on smaller text */
+@media (hover: none) { .v4c-suggest-hint { display: none; } } /* no Ctrl key */
+
 /* === THEME CARDS === */
 /* The two cards that themes.js makes in Options > General. The one in use has a brighter outline,
    and the other is faded. Delete this section, and the line in room.js that loads themes.js, to
