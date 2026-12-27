@@ -5,7 +5,12 @@
  *
  *   POST /prepare          { "id": YouTube video ID } starts a copy, or finds one that exists.
  *   GET  /prepare/ID       How far along it is.
- *   GET  /v/TOKEN.mp4      The copy itself.
+ *   GET  /processing       The copies that aren't ready, for the room to mark in the playlist.
+ *   GET  /v/TOKEN.mp4      The copy itself, or a stand-in until it is ready.
+ *
+ * The link works a few seconds after the request, so that the video can join the playlist before
+ * it has downloaded. Until then the link has a black stand-in of the same length, because CyTube
+ * reads the length from the file when the video is added.
  *
  * Only those videos, of up to 2 hours, are copied. That is checked here, with yt-dlp. A video that
  * is blocked where this server runs, in the US, can't be copied.
@@ -49,6 +54,7 @@ const MAX_FILE = 2e9; // bytes
 // needs converting, only joining
 const FORMAT = "bv*[vcodec^=avc1][height<=720]+ba[acodec^=mp4a]/b[vcodec^=avc1][height<=720]";
 const CHECK_TIME = 90 * 1000;
+const STAND_IN_TIME = 60 * 1000;
 const DOWNLOAD_TIME = 30 * 60 * 1000;
 
 const VIDEOS = path.join(DATA, "videos");
@@ -57,10 +63,12 @@ const LIST = path.join(DATA, "copies.json");
 
 /* --- The copies --- */
 
-// YouTube ID -> { token, title, size, free }. "free" is when it was last known to be out of the
-// playlist, or null while it is in there.
+// YouTube ID -> { token, title, length, size, state, percent, message, free }
+//   state  "processing" (the link has the stand-in), "ready" or "failed"
+//   size   an estimate while processing
+//   free   when it was last known to be out of the playlist, or null while it is in there
 const copies = new Map();
-// YouTube ID -> { state: "working" or "refused", percent, reason, message }
+// Videos that have no copy yet: YouTube ID -> { state: "checking" or "refused", reason, message }
 const jobs = new Map();
 let lastUse = Date.now();
 
@@ -77,6 +85,7 @@ function load() {
   for (const [id, copy] of Object.entries(saved)) {
     if (!fs.existsSync(fileOf(copy))) continue;
     copies.set(id, { ...copy, free: Date.now() }); // the room says if it's still in the playlist
+    if (copy.state === "processing") prepare(id); // was stopped halfway
   }
   const known = new Set([...copies.values()].map((copy) => copy.token + ".mp4"));
   for (const file of fs.readdirSync(VIDEOS)) {
@@ -188,7 +197,7 @@ function check(info, countries) {
 }
 
 // +faststart lets the video start before it has all loaded.
-function download(id, infoFile, target, job) {
+function download(id, infoFile, target, copy) {
   const args = ["--ignore-config", "--js-runtimes", "node", "--no-playlist", "--no-warnings",
     ...cookieArgs(), "--load-info-json", infoFile,
     "-f", FORMAT,
@@ -201,7 +210,7 @@ function download(id, infoFile, target, job) {
     run.stdout.on("data", (text) => {
       // The sound comes after the picture and counts from 0 again, so only going up counts
       for (const [, percent] of String(text).matchAll(/([\d.]+)%/g)) {
-        job.percent = Math.max(job.percent, Math.min(99, Math.floor(percent)));
+        copy.percent = Math.max(copy.percent, Math.min(99, Math.floor(percent)));
       }
     });
     run.stderr.on("data", (text) => { errors = (errors + text).slice(-4000); });
@@ -214,75 +223,135 @@ function download(id, infoFile, target, job) {
   });
 }
 
-async function prepare(id, job) {
+// A black picture with one frame per second. It is a few hundred KB even for 2 hours.
+function makeStandIn(length, target) {
+  const args = ["-loglevel", "error", "-f", "lavfi", "-i", "color=black:s=320x180:r=1",
+    "-t", String(length), "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+    "-movflags", "+faststart", target];
+  return new Promise((resolve, reject) => {
+    execFile("ffmpeg", args, { timeout: STAND_IN_TIME }, (error) => {
+      if (error) reject(error);
+      else resolve();
+    });
+  });
+}
+
+// Checks run one at a time, and so do downloads, but a check doesn't wait for a download
+let checks = Promise.resolve();
+let downloads = Promise.resolve();
+
+// Also carries on with a copy that a restart stopped halfway
+function prepare(id) {
   const folder = fs.mkdtempSync(path.join(WORK, "job-"));
-  try {
-    const info = await readInfo(id, folder);
-    check(info, readCountries(folder));
-    // Joining the picture and sound briefly takes twice the space
-    const size = info.filesize || info.filesize_approx || MAX_FILE;
-    if (used() + 2 * size > MAX_DISK) {
-      throw new Refusal("full", "Too many copies are in use. Try again later.");
+  const infoFile = path.join(folder, "info.json");
+  checks = checks.then(async () => {
+    try {
+      const info = await readInfo(id, folder);
+      check(info, readCountries(folder));
+      fs.writeFileSync(infoFile, JSON.stringify(info));
+      if (!copies.has(id)) await start(id, info, folder);
+      downloads = downloads.then(() => fetchCopy(id, folder, infoFile));
+    } catch (error) {
+      fs.rmSync(folder, { recursive: true, force: true });
+      const { reason, message } = describe(id, error);
+      if (copies.has(id)) fail(id, message);
+      else jobs.set(id, { state: "refused", reason, message, at: Date.now() });
     }
-    job.title = info.title;
-    const infoFile = path.join(folder, "info.json");
+  });
+}
+
+async function start(id, info, folder) {
+  // Joining the picture and sound briefly takes twice the space
+  const size = info.filesize || info.filesize_approx || MAX_FILE;
+  if (used() + 2 * size > MAX_DISK) {
+    throw new Refusal("full", "Too many copies are in use. Try again later.");
+  }
+  const copy = {
+    token: randomBytes(16).toString("hex"),
+    title: info.title, length: info.duration, size, state: "processing", percent: 0,
+    free: Date.now(),
+  };
+  const standIn = path.join(folder, "stand-in.mp4");
+  await makeStandIn(info.duration, standIn);
+  fs.renameSync(standIn, fileOf(copy));
+  copies.set(id, copy);
+  jobs.delete(id);
+  save();
+}
+
+async function fetchCopy(id, folder, infoFile) {
+  const copy = copies.get(id);
+  try {
     const target = path.join(folder, "video.mp4");
-    fs.writeFileSync(infoFile, JSON.stringify(info));
-    await download(id, infoFile, target, job);
-    const copy = {
-      token: randomBytes(16).toString("hex"),
-      title: info.title,
-      size: fs.statSync(target).size,
-      free: Date.now(),
-    };
-    fs.renameSync(target, fileOf(copy));
-    copies.set(id, copy);
+    await download(id, infoFile, target, copy);
+    copy.size = fs.statSync(target).size;
+    fs.renameSync(target, fileOf(copy)); // the stand-in is gone from here on
+    copy.state = "ready";
+    if (copy.free !== null) copy.free = Date.now();
     save();
-    jobs.delete(id);
     console.log(`ready ${id}, ${Math.round(copy.size / 1e6)} MB`);
   } catch (error) {
-    if (!(error instanceof Refusal)) console.error(`prepare ${id}:`, error);
-    const known = error instanceof Refusal;
-    jobs.set(id, {
-      state: "refused",
-      reason: known ? error.reason : "server",
-      message: known ? error.message : "The server had a problem.",
-      at: Date.now(),
-    });
+    fail(id, describe(id, error).message);
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }
 }
 
-let line = Promise.resolve(); // one at a time
+function describe(id, error) {
+  if (error instanceof Refusal) return error;
+  console.error(`prepare ${id}:`, error);
+  return { reason: "server", message: "The server had a problem." };
+}
+
+// The room takes it out of the playlist, and then it is deleted like any other
+function fail(id, message) {
+  const copy = copies.get(id);
+  copy.state = "failed";
+  copy.message = message;
+  copy.size = fs.statSync(fileOf(copy)).size;
+  save();
+}
+
+function isWorking() {
+  return [...jobs.values()].some((job) => job.state === "checking") ||
+    [...copies.values()].some((copy) => copy.state === "processing");
+}
 
 function request(id) {
   const copy = copies.get(id);
-  if (copy) {
+  if (copy?.state === "failed") {
+    remove(id); // and try again
+  } else if (copy) {
     if (copy.free !== null) copy.free = Date.now(); // time to add it to the playlist again
     return;
   }
-  if (jobs.get(id)?.state === "working") return;
-  const working = [...jobs.values()].filter((job) => job.state === "working").length;
-  if (working >= MAX_WAITING) {
+  if (jobs.get(id)?.state === "checking") return;
+  const waiting = [...jobs.values()].filter((job) => job.state === "checking").length +
+    [...copies.values()].filter((other) => other.state === "processing").length;
+  if (waiting >= MAX_WAITING) {
     jobs.set(id, {
       state: "refused", reason: "busy", at: Date.now(),
       message: "Too many videos are being prepared. Try again in a few minutes.",
     });
     return;
   }
-  const job = { state: "working", percent: 0 };
-  jobs.set(id, job);
-  line = line.then(() => prepare(id, job));
+  jobs.set(id, { state: "checking" });
+  prepare(id);
 }
 
 function status(id) {
   const copy = copies.get(id);
-  if (copy) return { state: "ready", url: linkOf(copy), title: copy.title };
+  if (copy) return { state: copy.state, url: linkOf(copy), title: copy.title, message: copy.message };
   const job = jobs.get(id);
-  if (!job) return { state: "none" };
-  const { state, percent, title, reason, message } = job;
-  return { state, percent, title, reason, message };
+  return job ? { state: job.state, reason: job.reason, message: job.message } : { state: "none" };
+}
+
+function processing() {
+  const list = {};
+  for (const { token, state, percent, message } of copies.values()) {
+    if (state !== "ready") list[token] = { state, percent, message };
+  }
+  return list;
 }
 
 /* --- Watching the playlist --- */
@@ -344,7 +413,7 @@ function sweep() {
       copy.free = now;
       changed = true;
     } else if (blind || (links && now - copy.free >= KEEP)) {
-      remove(id);
+      if (copy.state !== "processing") remove(id); // it isn't stopped halfway
     }
   }
   if (changed) save();
@@ -352,7 +421,6 @@ function sweep() {
 
 function tick() {
   sweep();
-  const working = [...jobs.values()].some((job) => job.state === "working");
   for (const [id, job] of jobs) {
     if (job.state === "refused" && Date.now() - job.at > 60 * 1000) jobs.delete(id);
   }
@@ -362,7 +430,7 @@ function tick() {
     if (socket) leave();
     lastSeen = Date.now();
     // Fly starts it again with the next request, so an empty server costs almost nothing
-    if (!working && Date.now() - lastUse > IDLE) {
+    if (!isWorking() && Date.now() - lastUse > IDLE) {
       console.log("nothing to do, stopping");
       process.exit(0);
     }
@@ -378,31 +446,38 @@ function sendFile(req, res, token) {
     "Content-Type": "video/mp4",
     "Accept-Ranges": "bytes",
     "Access-Control-Allow-Origin": "*",
-    "Cache-Control": "private, max-age=600",
+    // The stand-in must not be kept, because the real video gets the same link
+    "Cache-Control": copy.state === "ready" ? "private, max-age=600" : "no-store",
     "X-Robots-Tag": "noindex",
   };
+  const fd = fs.openSync(fileOf(copy)); // stays the same file if the real video arrives meanwhile
+  const { size } = fs.fstatSync(fd);
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
   let start = 0;
-  let end = copy.size - 1;
+  let end = size - 1;
   let code = 200;
   if (range && (range[1] || range[2])) {
     if (range[1]) {
       start = Number(range[1]);
       if (range[2]) end = Math.min(end, Number(range[2]));
     } else {
-      start = Math.max(0, copy.size - Number(range[2])); // the last bytes
+      start = Math.max(0, size - Number(range[2])); // the last bytes
     }
     if (start > end) {
-      res.writeHead(416, { ...headers, "Content-Range": `bytes */${copy.size}` });
+      fs.closeSync(fd);
+      res.writeHead(416, { ...headers, "Content-Range": `bytes */${size}` });
       return res.end();
     }
     code = 206;
-    headers["Content-Range"] = `bytes ${start}-${end}/${copy.size}`;
+    headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
   }
   headers["Content-Length"] = end - start + 1;
   res.writeHead(code, headers);
-  if (req.method === "HEAD") return res.end();
-  pipeline(fs.createReadStream(fileOf(copy), { start, end }), res, () => {}); // viewers seek away
+  if (req.method === "HEAD") {
+    fs.closeSync(fd);
+    return res.end();
+  }
+  pipeline(fs.createReadStream(null, { fd, start, end }), res, () => {}); // viewers seek away
 }
 
 function answer(res, code, body) {
@@ -436,16 +511,16 @@ async function handle(req, res) {
   const file = /^\/v\/([0-9a-f]{32})\.mp4$/.exec(pathname);
   if (file && (req.method === "GET" || req.method === "HEAD")) return sendFile(req, res, file[1]);
   if (req.method === "OPTIONS") return answer(res, 200, {});
-  if (!pathname.startsWith("/prepare")) return answer(res, 404, { error: "Not found" });
+  if (!/^\/(prepare|processing)/.test(pathname)) return answer(res, 404, { error: "Not found" });
   if (req.headers.origin !== ROOM_ORIGIN) return answer(res, 403, { error: "Only for the room" });
-  lastUse = Date.now();
-
   if (req.method === "POST" && pathname === "/prepare") {
     const id = (await readBody(req))?.id;
     if (typeof id !== "string" || !ID.test(id)) return answer(res, 400, { error: "Bad video ID" });
+    lastUse = Date.now();
     request(id);
     return answer(res, 200, status(id));
   }
+  if (req.method === "GET" && pathname === "/processing") return answer(res, 200, processing());
   const id = pathname.slice("/prepare/".length);
   if (req.method === "GET" && ID.test(id)) return answer(res, 200, status(id));
   return answer(res, 404, { error: "Not found" });
