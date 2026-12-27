@@ -3,6 +3,9 @@
  * It opens a small box where a viewer can send the room's owner a suggestion, bug or complaint of
  * up to 500 characters. Ctrl+V in the box attaches a screenshot, which is made smaller first.
  *
+ * Only people who are signed in to a CyTube account have the button. CyTube doesn't tell the service
+ * who has an account, so it can't check that.
+ *
  * Each person can send one every 5 minutes. Until then the button is faint, with a clock in place
  * of the lightbulb. The service in supabase/functions/suggest/index.ts keeps the time as well, and
  * saves the message, name, time and screenshot in the database.
@@ -55,6 +58,14 @@
     '<span class="v4c-suggest-count"></span>' +
     '<button type="submit" class="btn btn-sm btn-primary">Send</button></div>' +
     '<p class="v4c-suggest-note" role="status"></p>').appendTo("body");
+
+  // Only for people signed in to a CyTube account, which is known once the room has connected
+  function mayUse() { return CLIENT.logged_in && !CLIENT.guest; }
+  function drawAccess() {
+    button.prop("hidden", !mayUse());
+    if (!mayUse()) close();
+  }
+
   var text = box.find("textarea").attr("maxlength", MOST);
   var note = box.find(".v4c-suggest-note");
   var submit = box.find("[type=submit]");
@@ -87,11 +98,11 @@
   }
 
   function open() {
-    if (secondsLeft() > 0) return;
+    if (!mayUse() || secondsLeft() > 0) return;
     drawEmote();
     box.prop("hidden", false);
     button.attr("aria-expanded", "true");
-    say(CLIENT.name ? "" : "Sign in or pick a guest name first.");
+    say("");
     match();
     place();
     text.trigger("focus");
@@ -203,7 +214,7 @@
     e.preventDefault();
     var message = text.val().trim();
     if (sending || !message) return;
-    if (!CLIENT.name) return say("Sign in or pick a guest name first.");
+    if (!mayUse()) return say("Sign in to your account first.");
     sending = true;
     say("");
     match();
@@ -272,4 +283,7 @@
   if (bar) new MutationObserver(follow).observe(bar, { childList: true });
   if (bar) follow();
   drawWait();
+  drawAccess();
+  // After CyTube's own handler, which saves who it is
+  socket.on("login", function () { setTimeout(drawAccess, 0); });
 })();

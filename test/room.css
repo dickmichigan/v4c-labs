@@ -2186,6 +2186,7 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
   background: none;
   opacity: 0.85;
 }
+#v4c-suggest-open[hidden] { display: none; }
 #v4c-suggest-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
 #v4c-suggest-open.v4c-waiting { opacity: 0.4; cursor: default; }
 #v4c-suggest-open:not(.v4c-waiting) .v4c-clock, #v4c-suggest-open.v4c-waiting .v4c-bulb { display: none; }
