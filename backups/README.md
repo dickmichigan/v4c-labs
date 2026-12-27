@@ -5,7 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
-| `2026-12-27-suggestion-box` | The suggestion box beside the labs button (`suggest.js`), plus everything before it. It needs `supabase/functions/suggest`, which isn't in this folder |
+| `2026-12-27-suggestion-box` | The suggestion box beside the labs button (`suggest.js`), plus everything before it. It needs `supabase/functions/suggest`, which isn't in this folder. Also in `labs/` |
 | `2026-12-27-freep-mode` | The Freep Mode option (`freep.js`), and the double tap of Tab back at 0.2 seconds, plus everything before it. Also in `labs/` |
 | `2026-12-27-text-size-option` | The text size buttons as an option in the labs menu, see-through until the mouse is near (`text-size.js`), plus everything before it. Also in `labs/` |
 | `2026-12-27-chat-text-size` | The - and + that change the text size in chat (`text-size.js`), and the quicker double tap of Tab, plus everything before it |
