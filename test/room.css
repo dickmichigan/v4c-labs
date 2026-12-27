@@ -1875,11 +1875,27 @@ body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before
 body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #plcontrol) > .btn:nth-child(1 of :not([style*="display: none"])) { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
 body.v4c-gregorian:not(.hd) #mainpage #videocontrols > .btn:nth-last-child(1 of :not([style*="display: none"])) { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
 
-/* On desktop there is no outline around the rows, and the one around the chat box has their color.
-   Nothing moves, because both are still there. */
+/* Everything touches. Dark Room Theme gives each button a black outline and its own shade, and
+   puts black lines around the chat box, all with !important. Transparent outlines keep every size
+   the same. The highlight under the mouse and your skip vote keep their colors. */
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols) .btn { border-color: transparent !important; }
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols) .btn-default:not(:hover, :focus, :active, .active, .v4c-voted) { background-color: transparent !important; }
+body.v4c-gregorian:not(.fw) #chatwrap :is(#messagebuffer, #userlist) { border-top-color: transparent !important; }
 @media (min-width: 992px) {
-  body.v4c-gregorian:not(.fw):not(.hd) :is(#chatline, #guestlogin > *) { border-color: var(--v4c-row); }
-  body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-color: transparent; }
+  body.v4c-gregorian:not(.fw):not(.hd) #chatwrap :is(#chatline, #guestlogin > *):not(:focus) { border-color: transparent !important; }
+  body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols) { padding: 0 var(--v4c-bar-gap) 0 0 !important; }
+  body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border: 0; }
+
+  /* Keeps the buttons under the chat on one line. The space beside their labels shrinks with the
+     chat, from 10px to 2px, and then the icons go. */
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols { container: v4c-chat-row / inline-size; }
+  @container v4c-chat-row (min-width: 1px) {
+    body.v4c-gregorian #mainpage #leftcontrols > .btn { padding-right: clamp(2px, (100cqw - 280px) / 10, 10px); padding-left: clamp(2px, (100cqw - 280px) / 10, 10px); }
+  }
+  @container v4c-chat-row (max-width: 299px) {
+    body.v4c-gregorian #mainpage #leftcontrols > .btn { padding-right: clamp(2px, (100cqw - 215px) / 10, 10px); padding-left: clamp(2px, (100cqw - 215px) / 10, 10px); }
+    body.v4c-gregorian #mainpage #leftcontrols > .btn > :is(.fa, .glyphicon) { display: none; }
+  }
 }
 
 /* The lines between buttons, each at the left edge of a button that has another before it */
@@ -1920,7 +1936,7 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   .v4c-gregorian #v4c-emotes-grid { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
 
   .v4c-gregorian:not(.fw) :is(#v4c-add-buttons #v4c-paste, #v4c-add-buttons > .btn, #v4c-add-extras > .btn, #v4c-emotes-bar > .btn, #chatwrap #v4c-tab, #chatwrap #v4c-send):not(:active),
-  .v4c-gregorian #v4c-emotes > #v4c-emotes-grid { background-color: var(--v4c-row); }
+  .v4c-gregorian #v4c-emotes > #v4c-emotes-grid { background-color: var(--v4c-row) !important; }
 
   /* The rows are in another order here, and some have full-height lines already */
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #videocontrols > .btn.btn { border-radius: 0 !important; }
