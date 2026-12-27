@@ -1,6 +1,8 @@
 /*
  * Puts a stand-in link in the playlist for long raw videos, in place of the real one. It sends
- * viewers on to the real video, and stops working 6 hours after the video was added.
+ * viewers on to the real video, and stops working 6 hours after the video starts playing, or
+ * after 7 days if it never plays. The service keeps the time, so it doesn't matter which viewers
+ * have this script.
  *
  * It covers raw files and custom videos (.json info files) longer than 1 hour, and ones whose
  * length can't be read. links.js hides links from 10 minutes, which is a separate limit. The
@@ -11,11 +13,11 @@
  * Not covered:
  *   - videos added by someone without this script, such as before allowing the room's JavaScript
  *   - live streams and other .m3u8 links, which can't be opened through a stand-in
- *   - anything that opens a stand-in within the 6 hours, which then learns the real link
+ *   - anything that opens a stand-in while it works, which then learns the real link
  *
- * A video that is still waiting after 6 hours won't play, and neither will one added again from
- * the library or recent videos after that. To turn this off, delete the line in room.js that
- * loads this file. Videos that were already added keep their stand-ins.
+ * Once a stand-in has expired, adding the video again from the library or recent videos won't
+ * work. It has to be added from its original link. To turn this off, delete the line in room.js
+ * that loads this file. Videos that were already added keep their stand-ins.
  */
 (function () {
   if (window.RoomExpire) return;
