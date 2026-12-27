@@ -457,10 +457,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/alerts.js');
    section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/roundslop.js');
 
-/* === GREGORIAN THEME === */
-/* Adds Gregorian to the Theme list in Options: Slate, Synchtube + Fluid, Dark Room Theme and
-   Roundslop in one. The choice is only for this room. Delete this line to remove it. */
-$.getScript('https://dickmichigan.github.io/v4c-labs/test/gregorian.js');
+/* === THEMES === */
+/* Splits the theme part of Options into two cards: Legacy Themes, and this room's own themes,
+   starting with Gregorian. Delete this line, and the THEME CARDS section of room.css, to
+   remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/themes.js');
 
 /* === SCROLLING TITLES === */
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
