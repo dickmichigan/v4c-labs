@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-chat-text-size` | The - and + that change the text size in chat (`text-size.js`), and the quicker double tap of Tab, plus everything before it |
 | `2026-12-27-tab-box-touch` | Tapping and scrolling in the autocomplete list, and tapping Tab twice to complete a word (`complete.js`), plus everything before it |
 | `2026-12-27-youtube-links` | Restricted videos link to the original YouTube video instead of having no link (`restricted.js` and the video server), and hiding raw links is shelved again (`links.js`), plus everything before it. Also in `labs/` |
 | `2026-12-27-restricted-when-ready` | Restricted videos join the playlist only once they are ready, while the progress bar fills up (`restricted.js`), plus everything before it. The first version with restricted videos in `labs/`. The bots and the video server changed with it, so older versions of `restricted.js` don't work with them |
@@ -54,7 +55,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`. `labs/` is different: it holds the versions published to `?labs`, which `labs/publish.sh --restore NAME` puts back.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
