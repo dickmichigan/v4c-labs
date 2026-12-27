@@ -1343,7 +1343,7 @@ body.v4c-typing #currenttitle {
 }
 body.v4c-typing #currentblame { margin-right: 0; }
 body.v4c-typing #newmessages-indicator { padding: 0; }
-body.v4c-typing #emote_suggest.well { top: auto; bottom: 100%; } /* above the keyboard */
+body.v4c-typing #emote_suggest.well { top: auto; bottom: 38px; } /* right above the chat box */
 
 /* The user list is a dot for each person, in the color of their name. Tapping it adds
    v4c-users-open, which shows the list from USER LIST ON MOBILE over the messages. */
@@ -1514,6 +1514,7 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   #v4c-tab:not([hidden]) { right: 37px; } /* shares a line with the send button */
   :is(#v4c-tab, #v4c-send):active { background: #3a3d42; color: #fff; }
   :is(#v4c-tab, #v4c-send):focus:not(:focus-visible) { outline: none; }
+  #emote_suggest { max-width: 100%; white-space: pre-wrap !important; } /* the matches fit the screen */
   #chatline:disabled ~ :is(#v4c-tab, #v4c-send) { opacity: 0.5; pointer-events: none; }
 
   /* In cinema mode, beside the ticket and the same size. See CINEMA MODE for the numbers. */
