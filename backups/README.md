@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-info-button` | The Info button that opens and closes the links bar in Pregorian (`info.js`), plus everything before it |
 | `2026-12-27-chat-notices` | An x on the poll, join, leave and connection notices in chat, a poll notice that goes to the poll, and Annoying Alerts as only the pulsing outline (`alerts.js`), plus everything before it |
 | `2026-12-27-pregorian-playlist` | Pregorian with the playlist background, title emoji sized to the text and no "Add as temporary" checkbox, plus everything before it |
 | `2026-12-27-pregorian-features` | Pregorian with roitest2's features back (slim scrollbars, dots for names, clocks on click, cinema mode) and the banner fitted behind the poll, and smaller corners on phones, plus everything before it |
