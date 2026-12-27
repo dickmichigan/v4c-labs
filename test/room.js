@@ -632,6 +632,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/text-size.js');
 
 
+/* === FREEP MODE === */
+/* An option in the labs menu, off at first: shows /pearto in place of every emote. Delete this line
+   to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/freep.js');
+
+
 /* === MEMORY CLEANUP === */
 
 (function () {
