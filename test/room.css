@@ -1952,3 +1952,19 @@ body.v4c-roundslop:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
     pointer-events: none;
   }
 }
+
+/* === THEME CARDS === */
+/* The two cards that themes.js makes in Options > General. The one in use has a brighter outline,
+   and the other is faded. Delete this section, and the line in room.js that loads themes.js, to
+   undo it. */
+.v4c-theme-card {
+  margin-bottom: 12px;
+  padding: 10px 15px 0;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 5px !important; /* over the square corners above */
+  background: rgba(128, 128, 128, 0.08);
+}
+.v4c-theme-card.v4c-chosen { border-color: rgba(128, 128, 128, 0.9); }
+.v4c-theme-card:not(.v4c-chosen) > :not(.v4c-theme-kind) { opacity: 0.5; }
+.v4c-theme-kind { display: block; margin-bottom: 10px; font-size: 15px; cursor: pointer; }
+.v4c-theme-kind input { margin: 0 6px 0 0; vertical-align: -1px; }
