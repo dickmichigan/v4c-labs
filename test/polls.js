@@ -5,6 +5,9 @@
  *   - for 6 minutes after the last poll sound. Here that limit is 2 minutes (LIMIT below)
  *   - when the viewer's clock is 20 seconds or more ahead of CyTube's, which silenced every poll
  *
+ * The same new polls, with the same limit, pulse the chat's outline if the viewer has turned on
+ * Annoying Alerts (alerts.js). The pulse doesn't depend on the viewer's sound settings.
+ *
  * It still uses the sound, volume and on/off button that the viewer picked for polls. A poll that
  * was already open when they joined or reconnected stays silent, unless it had only just opened.
  *
@@ -27,6 +30,7 @@
   var last = $("#pollwrap .well.active .label").data("timestamp");
 
   var played = -LIMIT; // when the sound last played
+  var pulsed = -LIMIT; // when the chat's outline last pulsed
 
   socket.on("connect", function () { connected = performance.now(); });
 
@@ -34,11 +38,15 @@
     var notice = window[CHANNEL.name].audioNotice.Poll;
     if (poll.timestamp === last) return;
     last = poll.timestamp;
-    if (!notice.toggleState || !hasPermission("pollvote")) return;
     // Only here is the viewer's clock needed, to tell a new poll from one that was already open
     if (performance.now() - connected < JOINING &&
         Math.abs(Date.now() - poll.timestamp) >= JUST_OPENED) return;
 
+    if (window.RoomAlerts && performance.now() - pulsed >= LIMIT && RoomAlerts.pulse()) {
+      pulsed = performance.now();
+    }
+
+    if (!notice.toggleState || !hasPermission("pollvote")) return;
     var before = played;
     if (performance.now() - before < LIMIT) return;
     played = performance.now();
