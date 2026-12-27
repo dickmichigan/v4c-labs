@@ -1,5 +1,6 @@
 /*
- * Gives long raw videos in roitest2 a stand-in link that stops working after 6 hours.
+ * Gives long raw videos in roitest2 a stand-in link that stops working 6 hours after the video
+ * starts playing, or after 7 days if it never plays.
  * It runs as a Supabase Edge Function. test/expire.js is the part that runs in the room.
  *
  *   POST /go               { "type": "fi" or "cm", "url": the real link } saves the link and
@@ -7,6 +8,11 @@
  *   GET  /go/ID.mp4        Sends the browser, or CyTube's server, on to the real video.
  *   GET  /go/ID.json       A copy of a custom video's info file, with stand-ins for its links.
  *   GET  /go/ID/2.vtt      One of the links from that info file.
+ *
+ * The 6 hours start when a browser first loads the link into a video player, which CyTube does
+ * when the video's turn comes. The browser itself says what a request is for, so this works for
+ * viewers without the room's script too. CyTube's own check when a video is added doesn't count,
+ * and neither does opening the link in a tab.
  *
  * This slows down copying and doesn't prevent it. Anything that opens a stand-in in time learns
  * the real link, which never expires. The Origin check stops other websites from making
@@ -17,13 +23,20 @@
  */
 
 const ROOM_ORIGIN = "https://cytu.be";
-const LIFETIME = 6 * 60 * 60; // seconds
+const LIFETIME = 6 * 60 * 60; // seconds from when it starts playing
+const WAIT = 7 * 24 * 60 * 60; // seconds that an unplayed link lasts
 const LONG = 60 * 60; // seconds, the same limit as in expire.js
 const MAX_LINKS = 1000; // working links at one time, in case someone floods it
 const MAX_INFO = 100 * 1024; // bytes, CyTube's own limit for an info file
 const MAX_URL = 2000;
 
-type Row = { id: string; links: string[]; info: unknown; expires_at: string };
+type Row = {
+  id: string;
+  links: string[];
+  info: unknown;
+  started_at: string | null; // when it first played
+  expires_at: string;
+};
 
 class Refusal extends Error {
   constructor(public status: number, message: string) {
@@ -57,7 +70,7 @@ async function save(id: string, links: string[], info: unknown): Promise<void> {
   if (Number(live.headers.get("content-range")?.split("/")[1]) >= MAX_LINKS) {
     throw new Refusal(503, "Too many temporary links are in use. Try again later.");
   }
-  const expires_at = new Date(Date.now() + LIFETIME * 1000).toISOString();
+  const expires_at = new Date(Date.now() + WAIT * 1000).toISOString();
   await (await table("POST", "", { id, links, info, expires_at })).body?.cancel();
 }
 
@@ -66,6 +79,15 @@ async function find(id: string): Promise<Row> {
   const rows: Row[] = await (await table("GET", `?id=eq.${id}&expires_at=gt.${now}`)).json();
   if (!rows.length) throw new Refusal(410, "This link has expired");
   return rows[0];
+}
+
+// Only the first player starts the clock, even if several open the link at once
+async function start(id: string): Promise<void> {
+  const now = Date.now();
+  await (await table("PATCH", `?id=eq.${id}&started_at=is.null`, {
+    started_at: new Date(now).toISOString(),
+    expires_at: new Date(now + LIFETIME * 1000).toISOString(),
+  })).body?.cancel();
 }
 
 /* --- Making a stand-in --- */
@@ -164,7 +186,21 @@ async function make(request: Request): Promise<unknown> {
 
 const PATH = /\/go\/([0-9a-f]{32})(?:\/(\d{1,3}))?\.([a-z0-9]{2,4})$/;
 
-async function open(path: RegExpExecArray): Promise<Response> {
+// Whether a page's video player is loading this. Programs can fake it, but that only makes the
+// link expire sooner.
+function isPlayer(request: Request): boolean {
+  if (request.method !== "GET") return false;
+  const use = request.headers.get("Sec-Fetch-Dest");
+  if (use) {
+    const isMedia = use === "video" || use === "audio";
+    // "same-origin" is the video in a tab of its own
+    return isMedia && request.headers.get("Sec-Fetch-Site") !== "same-origin";
+  }
+  // Browsers from before 2023
+  return (request.headers.get("Referer") ?? "").startsWith(ROOM_ORIGIN + "/");
+}
+
+async function open(request: Request, path: RegExpExecArray): Promise<Response> {
   const [, id, number, type] = path;
   const row = await find(id);
   const headers = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
@@ -176,6 +212,10 @@ async function open(path: RegExpExecArray): Promise<Response> {
   }
   const link = row.links[Number(number ?? 0)];
   if (!link) throw new Refusal(404, "Not found");
+  if (!row.started_at && isPlayer(request)) {
+    // The video should still play if this fails. The next viewer's player tries again.
+    await start(id).catch((error) => console.error("start:", error));
+  }
   return new Response(null, {
     status: 302,
     headers: { ...headers, Location: link, "Referrer-Policy": "no-referrer" },
@@ -200,7 +240,9 @@ export async function handle(request: Request): Promise<Response> {
       return answer(200, await make(request));
     }
     const path = PATH.exec(pathname);
-    if (path && (request.method === "GET" || request.method === "HEAD")) return await open(path);
+    if (path && (request.method === "GET" || request.method === "HEAD")) {
+      return await open(request, path);
+    }
     return answer(404, { error: "Not found" });
   } catch (error) {
     if (error instanceof Refusal) return answer(error.status, { error: error.message });

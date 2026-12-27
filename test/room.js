@@ -488,8 +488,8 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/links.js');
 
 /* === EXPIRING VIDEO LINKS === */
-/* Raw videos longer than 1 hour get a stand-in link that stops working after 6 hours. Delete
-   this line to turn it off. */
+/* Raw videos longer than 1 hour get a stand-in link that stops working 6 hours after the
+   video starts playing. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/expire.js');
 
 
