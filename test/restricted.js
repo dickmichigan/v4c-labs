@@ -8,7 +8,8 @@
  * video's place, unless that one is already playing or gone. This page has to stay open meanwhile.
  *
  * Copies look like YouTube videos with a purple icon, from the RESTRICTED VIDEOS section of
- * room.css, and links.js hides their links.
+ * room.css. Everywhere the room shows their link, it is the one of the original YouTube video. For
+ * people without this file, the service sends anyone who opens a copy's own link there too.
  *
  * Only for moderators and up, who also need to be allowed to add raw videos. For everyone else
  * CyTube does what it always did. This is only checked here, because the service can't tell who
@@ -200,11 +201,27 @@
 
   /* --- Copies in the playlist --- */
 
+  // A copy's link is SERVICE/v/YOUTUBE_ID-TOKEN.mp4
+  function originalOf(media) {
+    var start = SERVICE + "/v/";
+    var id = media && String(media.id).indexOf(start) === 0 &&
+      /^([\w-]{11})-[0-9a-f]{32}\.mp4$/.exec(media.id.slice(start.length));
+    return id ? "https://www.youtube.com/watch?v=" + id[1] : null;
+  }
+
+  // CyTube and the v4c script use this for the titles, "Retrieve playlist links" and recent videos
+  var format = window.formatURL;
+  window.formatURL = function (media) {
+    return originalOf(media) || format.apply(this, arguments);
+  };
+
   function draw() {
     $(queue).children(".queue_entry").each(function () {
       var media = $(this).data("media");
       if (media && String(media.id).indexOf(SERVICE + "/v/") === 0) {
         $(this).addClass("v4c-copy source-yt").removeClass("raw-video");
+        // For the ones that were there before this file loaded
+        $(this).children(".qe_title").attr("href", formatURL(media));
       }
     });
   }

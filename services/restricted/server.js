@@ -8,7 +8,8 @@
  *   GET  /prepare/ID       How far along it is.
  *   POST /playlist         { "room": name, "links": [] } from a room's bot, with BOT_KEY: the copies
  *                          that are in its playlist now.
- *   GET  /v/TOKEN.mp4      The copy itself.
+ *   GET  /v/TOKEN.mp4      The copy itself. TOKEN starts with the YouTube ID, so that the room can
+ *                          link to the original. Browsers that open this as a page go there too.
  *
  * Only those videos, of up to 2 hours, are copied. That is checked here, with yt-dlp. A video that
  * is blocked where this server runs, in the US, can't be copied.
@@ -249,7 +250,9 @@ async function fetchCopy(id, title, folder, infoFile) {
     const target = path.join(folder, "video.mp4");
     await download(id, infoFile, target, jobs.get(id));
     const { size } = fs.statSync(target);
-    const copy = { token: randomBytes(16).toString("hex"), title, size, free: Date.now() };
+    const copy = {
+      token: `${id}-${randomBytes(16).toString("hex")}`, title, size, free: Date.now(),
+    };
     fs.renameSync(target, fileOf(copy));
     copies.set(id, copy);
     jobs.delete(id);
@@ -334,6 +337,14 @@ function tick() {
 /* --- Requests --- */
 
 function sendFile(req, res, token) {
+  // Only when it is opened as a page, not by a video player or CyTube. Also for deleted copies.
+  if (req.headers["sec-fetch-dest"] === "document" && token.length > 32) {
+    res.writeHead(302, {
+      Location: `https://www.youtube.com/watch?v=${token.slice(0, 11)}`,
+      "Cache-Control": "no-store", Vary: "Sec-Fetch-Dest",
+    });
+    return res.end();
+  }
   const copy = [...copies.values()].find((c) => c.token === token);
   if (!copy) return answer(res, 404, { error: "This copy has been deleted" });
   const headers = {
@@ -342,6 +353,7 @@ function sendFile(req, res, token) {
     "Access-Control-Allow-Origin": "*",
     "Cache-Control": "private, max-age=600",
     "X-Robots-Tag": "noindex",
+    Vary: "Sec-Fetch-Dest",
   };
   const fd = fs.openSync(fileOf(copy));
   const { size } = fs.fstatSync(fd);
@@ -401,7 +413,7 @@ const ID = /^[\w-]{11}$/;
 
 async function handle(req, res) {
   const { pathname } = new URL(req.url, "http://localhost");
-  const file = /^\/v\/([0-9a-f]{32})\.mp4$/.exec(pathname);
+  const file = /^\/v\/((?:[\w-]{11}-)?[0-9a-f]{32})\.mp4$/.exec(pathname);
   if (file && (req.method === "GET" || req.method === "HEAD")) return sendFile(req, res, file[1]);
   if (req.method === "OPTIONS") return answer(res, 200, {});
   if (req.method === "POST" && pathname === "/playlist") {
