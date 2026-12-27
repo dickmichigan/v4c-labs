@@ -14,9 +14,11 @@
  * Pregorian is how v4c looks where there is room for two columns, and the same as Gregorian on
  * phones and other narrow windows. Dark Room Theme in Feature Toggles works with it. Until someone
  * uses that switch in this room, it starts as they have it in other rooms, and on on phones.
- * Gregorian is always dark.
  *
- * The theme editor (editor.js) adds its saved profiles to the list, and uses window.RoomThemes.
+ * Gregorian is shelved: nobody can choose it, and anyone who had it gets DEFAULT. To bring it back,
+ * delete "shelved: true" below and turn the THEME EDITOR line in room.js back on. The editor
+ * (editor.js) only changes Gregorian. It adds its saved profiles to the list, and uses
+ * window.RoomThemes. Gregorian is always dark.
  *
  * Every theme here is built on Slate and the Fluid layout. To add one, add it to THEMES.
  *
@@ -33,7 +35,7 @@
   var THEMES = {
     // v4c-no-profile keeps the editor's changes to Gregorian out of this one
     pregorian: { label: "Pregorian", wide: ["v4c-pregorian"], narrow: ["v4c-gregorian", "v4c-no-profile"], darkOption: true },
-    gregorian: { label: "Gregorian", wide: ["v4c-gregorian"], narrow: ["v4c-gregorian"] }
+    gregorian: { label: "Gregorian", wide: ["v4c-gregorian"], narrow: ["v4c-gregorian"], shelved: true }
   };
 
   var DEFAULT = "pregorian"; // "" would be the legacy themes. room.js has this name too
@@ -48,8 +50,15 @@
   var html = document.documentElement;
   var body = document.body;
 
-  function known(name) { return Object.prototype.hasOwnProperty.call(THEMES, name) ? name : ""; }
-  var current = known(getOrDefault(THEME_KEY, DEFAULT)); // DEFAULT is for anyone who hasn't chosen
+  function known(name) {
+    return Object.prototype.hasOwnProperty.call(THEMES, name) && !THEMES[name].shelved ? name : "";
+  }
+  var chosen = getOrDefault(THEME_KEY, DEFAULT); // DEFAULT is for anyone who hasn't chosen
+  if (chosen && !known(chosen)) { // a shelved theme
+    chosen = DEFAULT;
+    setOpt(THEME_KEY, chosen);
+  }
+  var current = known(chosen);
   var side = getOrDefault(SIDE_KEY, "left") === "right" ? "right" : "left";
 
   // The legacy choices, which are for all rooms
@@ -193,7 +202,7 @@
   function fillNames() {
     var profiles = RoomThemes.profiles;
     names.empty();
-    Object.keys(THEMES).forEach(function (name) {
+    Object.keys(THEMES).filter(known).forEach(function (name) {
       $("<option>").val(name).text(THEMES[name].label).appendTo(names);
     });
     var saved = profiles ? profiles.list() : [];

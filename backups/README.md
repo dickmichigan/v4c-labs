@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-27-labs-launch` | Pregorian as the only room theme with Gregorian and the theme editor shelved, and Christmas Theme and Annoying Alerts on by default, plus everything before it. The first version published to `?labs` for the main room |
 | `2026-12-27-info-button` | The Info button that opens and closes the links bar in Pregorian (`info.js`), plus everything before it |
 | `2026-12-27-chat-notices` | An x on the poll, join, leave and connection notices in chat, a poll notice that goes to the poll, and Annoying Alerts as only the pulsing outline (`alerts.js`), plus everything before it |
 | `2026-12-27-pregorian-playlist` | Pregorian with the playlist background, title emoji sized to the text and no "Add as temporary" checkbox, plus everything before it |
@@ -36,7 +37,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-v4c-parity` | Exact copy of the main room's CSS and JavaScript |
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
-To restore a version, copy its files over the ones in `test/`.
+To restore a version, copy its files over the ones in `test/`. `labs/` is different: it holds the versions published to `?labs`, which `labs/publish.sh --restore NAME` puts back.
 `resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
