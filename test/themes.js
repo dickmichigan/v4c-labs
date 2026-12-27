@@ -9,6 +9,8 @@
  * card are saved separately, for this room only, and the legacy ones stay as they were. Other
  * rooms never hear of them.
  *
+ * Anyone who hasn't chosen gets DEFAULT, with the video on the left.
+ *
  * Every theme here is built on Slate and the Fluid layout. To add one, add it to THEMES.
  *
  * To remove all this, delete the line in room.js that loads this file. Everyone who chose a new
@@ -24,6 +26,7 @@
     gregorian: { label: "Gregorian", html: ["lightsout"], body: ["v4c-gregorian"] }
   };
 
+  var DEFAULT = "gregorian"; // "" would be the legacy themes
   var THEME_KEY = CHANNEL.name + "_theme"; // a name from THEMES, or "" for the legacy ones
   var SIDE_KEY = CHANNEL.name + "_videoSide";
   var SLATE = "/css/themes/slate.css";
@@ -35,7 +38,7 @@
   var body = document.body;
 
   function known(name) { return Object.prototype.hasOwnProperty.call(THEMES, name) ? name : ""; }
-  var current = known(getOrDefault(THEME_KEY, ""));
+  var current = known(getOrDefault(THEME_KEY, DEFAULT)); // DEFAULT is for anyone who hasn't chosen
   var side = getOrDefault(SIDE_KEY, "left") === "right" ? "right" : "left";
 
   // The legacy choices, which are for all rooms
