@@ -1503,14 +1503,9 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   line-height: 22px;
   pointer-events: none;
 }
-#v4c-complete-list.v4c-complete-more {
-  border-top: 0;
-  -webkit-mask-image: linear-gradient(transparent, #000 24%);
-  mask-image: linear-gradient(transparent, #000 24%);
-}
-/* The text fades sooner than the box, so that the messages behind it don't show through */
-.v4c-complete-more > :nth-child(1) { opacity: 0.6; }
-.v4c-complete-more > :nth-child(2) { opacity: 0.75; }
+/* With more matches further up, the text fades out towards the top. The box stays solid. */
+.v4c-complete-more > :nth-child(1) { opacity: 0.3; }
+.v4c-complete-more > :nth-child(2) { opacity: 0.6; }
 #v4c-complete-list > div {
   overflow: hidden;
   padding: 0 8px;
