@@ -2,6 +2,10 @@
 
 Makes temporary copies of YouTube videos of up to 2 hours that are age-restricted, or blocked in a major region but not in the US, for roitest2. `server.js` says how it works. `test/restricted.js` is the part in the room. It is its own Fly.io app, apart from the bots.
 
+`bot-restricted.cjs` is for the roitest2 bot. It keeps videos from playing before their copy is ready, without a moderator in the room. It says how to install it.
+
+The disk is 5 GB, so only a few long films fit at once. While there are copies, the server is in the room as a guest named `VideoCopies`, because it can't see the playlist otherwise.
+
 ## Setup
 
 The app is `roitest2-videos-4d8b8c`. To set it up again under another name, change it in `fly.toml` and in `SERVICE` in `test/restricted.js`.
@@ -19,4 +23,4 @@ The app is `roitest2-videos-4d8b8c`. To set it up again under another name, chan
 
 ## Undo
 
-Delete the RESTRICTED VIDEOS section in `test/room.js`, and CyTube treats these videos as before. `fly apps destroy NAME` deletes the server, its copies and the sign-in, and ends its cost.
+Delete the RESTRICTED VIDEOS section in `test/room.js`, and CyTube treats these videos as before. In the bot, delete the line that starts `lib/restricted.js`, and deploy it again. `fly apps destroy NAME` deletes the server, its copies and the sign-in, and ends its cost.
