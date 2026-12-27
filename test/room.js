@@ -466,6 +466,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/themes.js').done(funct
   $.getScript('https://dickmichigan.github.io/v4c-labs/test/editor.js');
 });
 
+/* === INFO BUTTON === */
+/* A button in the top bar that opens and closes the bar of links under it. Delete this line to
+   remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/info.js');
+
 /* === SCROLLING TITLES === */
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');

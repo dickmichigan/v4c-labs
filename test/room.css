@@ -2012,6 +2012,24 @@ body.v4c-gregorian.v4c-no-profile:not(.fw):not(.v4c-typing) #videowrap .embed-re
   text-shadow: 1px 0 rgba(0,0,0,0.5), 0 1px rgba(0,0,0,0.5), -1px 0 rgba(0,0,0,0.5), 0 -1px rgba(0,0,0,0.5);
 }
 
+/* === INFO BUTTON === */
+/* The Info button that info.js puts in the top bar, and the bar of links that it opens and closes.
+   Only Pregorian has it, on wide windows (v4c-pregorian) and narrow ones (v4c-no-profile).
+   Delete this section, and the line in room.js that loads info.js, to undo it. */
+body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
+:is(.v4c-pregorian, .v4c-no-profile) .v4c-info-moving > .navbar.lower {
+  max-height: 60px;
+  overflow: hidden;
+  transition: max-height 0.2s, min-height 0.2s, visibility 0.2s;
+}
+:is(.v4c-pregorian, .v4c-no-profile) .v4c-info-closed > .navbar.lower {
+  min-height: 0;
+  max-height: 0;
+  overflow: hidden;
+  visibility: hidden; /* so Tab skips the links */
+}
+#v4c-info .dropdown-menu .icon { height: 18px; }
+
 /* === THEME CARDS === */
 /* The two cards that themes.js makes in Options > General. The one in use has a brighter outline,
    and the other is faded. Delete this section, and the line in room.js that loads themes.js, to
