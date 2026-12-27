@@ -345,33 +345,41 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
    which CyTube uses to complete names, so nothing is sent. Delete this section to undo it. */
 $("#chatline").attr("enterkeyhint", "send");
 
-/* === SEND BUTTON ON MOBILE === */
-/* A square button with an arrow at the right end of the chat box, which does the same as Enter.
-   room.css shows it only on phones and tablets. Delete this section, and the SEND BUTTON ON
-   MOBILE section of room.css, to undo it. */
+/* === TAB AND SEND BUTTONS ON MOBILE === */
+/* Two square buttons at the right end of the chat box. The first does the same as the Tab key,
+   which completes names and emotes, and goes to the next match when it is pressed again. The
+   second does the same as Enter. room.css shows them only on phones and tablets. Delete this
+   section, and the TAB AND SEND BUTTONS ON MOBILE section of room.css, to undo it. */
 
 (function () {
   var chat = document.getElementById("chatline");
   if (!chat || document.getElementById("v4c-send")) return;
 
-  var button = $('<button type="button" id="v4c-send" title="Send" aria-label="Send">' +
-    '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">' +
-    '<path d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg></button>');
+  // Presses the key that CyTube and the v4c script listen for, so their own code does the work
+  function makeButton(id, label, keyCode, icon) {
+    return $('<button type="button">').attr({ id: id, title: label, "aria-label": label })
+      .html('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' + icon + "</svg>")
+      // Keeps the keyboard as it is, open or closed
+      .on("mousedown", function (e) { e.preventDefault(); })
+      .on("click", function () {
+        $(chat).trigger($.Event("keydown", { which: keyCode, keyCode: keyCode }));
+        chat.scrollLeft = chat.scrollWidth; // shows the end of a long message
+      });
+  }
 
-  button
-    // Keeps the keyboard as it is, open or closed
-    .on("mousedown", function (e) { e.preventDefault(); })
-    // The key that CyTube and the v4c script listen for, so their commands and limits still work
-    .on("click", function () { $(chat).trigger($.Event("keydown", { which: 13, keyCode: 13 })); })
-    .insertAfter(chat);
+  var tab = makeButton("v4c-tab", "Complete a name or emote", 9,
+    '<path d="M3 12h14M11 6l6 6-6 6M21 5v14" fill="none" stroke="currentColor" stroke-width="2"/>');
+  var send = makeButton("v4c-send", "Send", 13,
+    '<path d="M2 21 23 12 2 3v7l15 2-15 2z" fill="currentColor"/>');
+  var buttons = tab.add(send);
 
   // CyTube hides the chat box until you have a name. Cinema mode moves it out of the chat, and
   // afterwards puts it back beside the form it came from, instead of in it.
   var form = chat.closest("form");
   function match() {
     if (form && chat.parentNode.id === "chatwrap") form.prepend(chat);
-    button.prop("hidden", chat.style.display === "none");
-    if (chat.nextElementSibling !== button[0]) button.insertAfter(chat);
+    buttons.prop("hidden", chat.style.display === "none");
+    if (chat.nextElementSibling !== tab[0]) buttons.insertAfter(chat);
   }
   var changes = new MutationObserver(match);
   changes.observe(chat, { attributes: true, attributeFilter: ["style"] });

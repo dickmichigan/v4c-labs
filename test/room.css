@@ -1486,13 +1486,15 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   body.fw.fw-chat-open:not(.fw-overlay) #pmbar { bottom: 40px; }
 }
 
-/* === SEND BUTTON ON MOBILE === */
-/* The square button from room.js at the right end of the chat box, inside its outline.
-   Delete this section, and SEND BUTTON ON MOBILE in room.js, to undo it. */
+/* === TAB AND SEND BUTTONS ON MOBILE === */
+/* The square buttons from room.js at the right end of the chat box, inside its outline.
+   Delete this section, and TAB AND SEND BUTTONS ON MOBILE in room.js, to undo it. */
+#v4c-tab,
 #v4c-send { display: none; }
 @media (max-width: 767px), (any-pointer: coarse) and (max-width: 991px) {
   #chatwrap > form { position: relative; }
-  body #chatline#chatline { padding-right: 46px; } /* text stops before it */
+  body #chatline#chatline { padding-right: 83px; } /* text stops before it */
+  #v4c-tab:not([hidden]),
   #v4c-send:not([hidden]) {
     position: absolute;
     top: 0;
@@ -1509,13 +1511,14 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
     color: #ddd;
     touch-action: manipulation; /* quick taps don't zoom in */
   }
-  #v4c-send:active { background: #3a3d42; color: #fff; }
-  #v4c-send:focus:not(:focus-visible) { outline: none; }
-  #chatline:disabled + #v4c-send { opacity: 0.5; pointer-events: none; }
+  #v4c-tab:not([hidden]) { right: 37px; } /* shares a line with the send button */
+  :is(#v4c-tab, #v4c-send):active { background: #3a3d42; color: #fff; }
+  :is(#v4c-tab, #v4c-send):focus:not(:focus-visible) { outline: none; }
+  #chatline:disabled ~ :is(#v4c-tab, #v4c-send) { opacity: 0.5; pointer-events: none; }
 
   /* In cinema mode, beside the ticket and the same size. See CINEMA MODE for the numbers. */
-  body.fw #chatline#chatline { padding-right: 80px; }
-  body.fw #v4c-send:not([hidden]) {
+  body.fw #chatline#chatline { padding-right: 115px; }
+  body.fw :is(#v4c-tab, #v4c-send):not([hidden]) {
     top: auto;
     right: auto;
     bottom: 47px;
@@ -1526,8 +1529,10 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
     border: 0;
     background: #3a3d42;
   }
-  body.fw.fw-chat-open:not(.fw-overlay) #v4c-send { bottom: 2px !important; }
+  body.fw #v4c-tab:not([hidden]) { left: calc(var(--v4c-cinema-width) - 3 * var(--v4c-cinema-line) + 8px); }
+  body.fw.fw-chat-open:not(.fw-overlay) :is(#v4c-tab, #v4c-send) { bottom: 2px !important; }
   body.fw.fw-chat-right #v4c-send { right: 37px !important; left: auto !important; }
+  body.fw.fw-chat-right #v4c-tab { right: 72px !important; left: auto !important; }
 }
 
 /* === CINEMA MODE === */
@@ -1851,6 +1856,8 @@ body.v4c-roundslop:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   .v4c-roundslop #v4c-add-buttons .btn + .btn,
   .v4c-roundslop #v4c-add-extras .btn:not([hidden]) ~ .btn,
   .v4c-roundslop #v4c-emotes-bar > .btn + .btn { position: relative; border-left-color: transparent; }
+  body.v4c-roundslop:not(.fw) #v4c-send { border-left-color: transparent; }
+  body.v4c-roundslop:not(.fw) #v4c-send::before,
   .v4c-roundslop #v4c-add-buttons .btn + .btn::before,
   .v4c-roundslop #v4c-add-extras .btn:not([hidden]) ~ .btn::before,
   .v4c-roundslop #v4c-emotes-bar > .btn + .btn::before {
