@@ -2,10 +2,11 @@
  * Puts a stand-in link in the playlist for long raw videos, in place of the real one. It sends
  * viewers on to the real video, and stops working 6 hours after the video was added.
  *
- * It covers raw files and custom videos (.json info files) of 10 minutes or longer, and ones
- * whose length can't be read. The real link goes to the service in
- * supabase/functions/go/index.ts before the video is added, so CyTube never gets it. If the
- * service can't be reached, the video isn't added, and a message says why.
+ * It covers raw files and custom videos (.json info files) longer than 1 hour, and ones whose
+ * length can't be read. links.js hides links from 10 minutes, which is a separate limit. The
+ * real link goes to the service in supabase/functions/go/index.ts before the video is added, so
+ * CyTube never gets it. If the service can't be reached, the video isn't added, and a message
+ * says why.
  *
  * Not covered:
  *   - videos added by someone without this script, such as before allowing the room's JavaScript
@@ -23,7 +24,7 @@
   window.RoomExpire = true;
 
   var SERVICE = "https://fpwzedjhwlpdnjwottwm.supabase.co/functions/v1/go";
-  var MIN_SECONDS = 10 * 60; // the same limit as in links.js
+  var LONG = 60 * 60; // seconds, the same limit as in the service
   var LENGTH_TIME = 8000; // ms to wait for a video's length
   var SERVICE_TIME = 20000; // ms
 
@@ -73,7 +74,7 @@
       function done() {
         clearTimeout(timer);
         probe.onloadedmetadata = probe.onerror = null;
-        var short = probe.duration > 0 && probe.duration < MIN_SECONDS;
+        var short = probe.duration > 0 && probe.duration <= LONG;
         probe.removeAttribute("src");
         probe.load(); // stops the download
         resolve(short);

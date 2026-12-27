@@ -18,7 +18,7 @@
 
 const ROOM_ORIGIN = "https://cytu.be";
 const LIFETIME = 6 * 60 * 60; // seconds
-const MIN_SECONDS = 10 * 60; // the same limit as in links.js and expire.js
+const LONG = 60 * 60; // seconds, the same limit as in expire.js
 const MAX_LINKS = 1000; // working links at one time, in case someone floods it
 const MAX_INFO = 100 * 1024; // bytes, CyTube's own limit for an info file
 const MAX_URL = 2000;
@@ -137,7 +137,7 @@ async function make(request: Request): Promise<unknown> {
 
   const info = await readInfo(url);
   const sources = Array.isArray(info?.sources) ? info.sources : [];
-  if (info?.duration > 0 && info.duration < MIN_SECONDS) return { keep: "short" };
+  if (info?.duration > 0 && info.duration <= LONG) return { keep: "short" };
   // A stream's file points to its parts by where it is, so it can't be opened from elsewhere
   // deno-lint-ignore no-explicit-any
   if (!sources.length || !sources.every((s: any) => /^(video|audio)\//.test(s?.contentType))) {
