@@ -944,6 +944,16 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
 }
 
+/* === RESTRICTED VIDEOS === */
+/* Copies of restricted YouTube videos look like YouTube videos, with a purple icon. restricted.js
+   adds the class. Delete this section, and the line in room.js that loads restricted.js, to undo
+   it. */
+#rightpane .v4c-copy > .qe_title {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEUAAADj5+fp+/uVM+uLMNuiOP+HLtQAAACwi9AAAAAAAACzlM4kDDjLxcW8qswAAADMtLTH2Njs2P6pVvKtnrq5q8TVx+LX+PiypL+hvb24tbSnwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADzi5zJAAAAQHRSTlP+////////Av+a0v////+h/////z4+//8+P1A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHebJwAAANVJREFUeNqlk4kOgyAQRKcrCAjetef//2cXbYgWKE06iYk6j9WFHSjWwyBWY87eA189MjIb0ABOyEjCcRUP8PpKVgnJCugVbm9ffMgTM7DAwMnY3hDp2G4gvF9H8oRgG/AF+IW2VttuGDrr7zzBJdZmZCVaSqgVAdCUlA7ARHSKRDQFIPi0J4kigMbrDkkBXa1pVy4GWu5uDE8ZoK4v9B/w9RPFnyy1md2o4lYXD6t43MeB0ceBKY5ccWjvwJwbew7Gcw3OnA2O+SV6SplCeJVaTJON/wtkQw5It1hMTQAAAABJRU5ErkJggg==");
+  background-position: left;
+  background-repeat: no-repeat;
+  background-size: 1.7em 1.7em;
+}
 /* === HIDDEN VIDEO LINKS === */
 /* Titles whose link links.js has taken away no longer look clickable. Delete this section, and
    the line in room.js that loads links.js, to undo it. */

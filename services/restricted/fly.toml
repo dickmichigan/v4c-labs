@@ -2,7 +2,6 @@ app = "roitest2-videos-4d8b8c"
 primary_region = "iad"
 
 [env]
-  ROOM = "roitest2"
   DATA_DIR = "/data"
 
 # The spare YouTube account's sign-in, stored only as a Fly secret, base64 encoded
