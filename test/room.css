@@ -1810,8 +1810,10 @@ body.v4c-roundslop:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   pointer-events: none;
 }
 
-/* Where the columns stack, the two rows are one box */
+/* Where the columns stack, the chat keeps a flat top, flush with the video above it, and the two
+   rows of buttons are one box */
 @media (max-width: 991px) {
+  body.v4c-roundslop:not(.fw) #chatwrap :is(#userlist, #messagebuffer, #v4c-alerts) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
   body.v4c-roundslop:not(.fw):not(.hd) #mainpage #leftcontrols::before { border-radius: 0 !important; }
 }
 @media (max-width: 767px) {
