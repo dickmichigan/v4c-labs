@@ -1776,7 +1776,7 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
 body.v4c-roundslop {
   --v4c-round: 3px;
   --v4c-button-line: rgba(255, 255, 255, 0.12); /* between buttons. A higher last number is brighter */
-  --v4c-button-line-gap: 5%; /* above and below each line, as a share of the button's height */
+  --v4c-button-line-gap: 15%; /* above and below each line, as a share of the button's height */
 }
 
 /* Boxes that stand on their own */
