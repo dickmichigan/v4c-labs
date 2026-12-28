@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-28-achievements` | The medal beside the notepad, with the viewer's level and achievements (`achievements.js`), plus everything before it. It needs `supabase/achievements`, which isn't in this folder |
 | `2026-12-28-full-word` | While the autocomplete list is open, the chat box shows the chosen word in full and the typed letters only show in the list, and Enter completes the word before it sends (`complete.js`), plus everything before it |
 | `2026-12-28-remove-video` | The crossed out box that removes the video, and the eye keeping the sound on phones too (`curtain.js`), without Hide Vid and with `eye.js` shelved, plus everything before it |
 | `2026-12-27-suggestion-box` | The suggestion box beside the labs button (`suggest.js`), plus everything before it. It needs `supabase/functions/suggest`, which isn't in this folder. Also in `labs/` |
@@ -60,10 +61,10 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`. `labs/` is different: it holds the versions published to `?labs`, which `labs/publish.sh --restore NAME` puts back.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js`, `achievements.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
-- The service behind the stand-in links, in `supabase/functions/go/`, and the one behind the suggestion box, in `supabase/functions/suggest/`.
+- The service behind the stand-in links, in `supabase/functions/go/`, and the one behind the suggestion box, in `supabase/functions/suggest/`. Also who has earned which achievement, in Supabase.
 - Settings kept in CyTube itself: emotes, chat filters, MOTD, permissions and playlist.
 - The shared scripts and styles that the room loads from v4c.xyz, and the images from anax.feralhosting.com. A restored version uses whatever those sites serve at the time.
