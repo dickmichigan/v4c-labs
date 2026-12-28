@@ -1,28 +1,31 @@
 /*
  * Completes names and emotes in the chat box with the Tab key, or the Tab button on phones.
  *
- * The first Tab shows the rest of the first match in faded letters, and a small list of the
- * matches above the chat box. While the faded letters are there:
+ * The first Tab opens a small list of the matches above the chat box, and the chat box shows the
+ * chosen one in full. The letters typed so far are only seen in the list, where the rest of each
+ * match is faded. While the list is open:
  *
  *   Tab, Up        shows the next match, going up the list
  *   Shift+Tab,
  *   Down           goes back down
- *   Holding Tab    completes the word shown, without a space. The faded letters fill in from
- *                  the left meanwhile, and empty again if Tab is let go too early.
+ *   Holding Tab    completes the word shown, without a space. Its faded letters in the list fill
+ *                  in from the left meanwhile, and empty again if Tab is let go too early.
  *   Tab twice,
  *   quickly        completes the word that was shown before the first of the two, without a space
- *   Space          completes the word
- *   Enter, Send    sends the message with the word completed
+ *   Space, Enter   completes the word, with a space after it. Enter again sends the message.
+ *   Send button    sends the message with the word completed
  *   Tapping a row
  *   of the list    completes that word instead, with a space after it. So does clicking it.
  *   Swiping the
  *   list           scrolls through the matches, and so does the mouse wheel. The match shown in
  *                  the chat box stays the same.
  *   Typing         narrows the matches down
- *   Backspace      removes the faded letters and leaves what was typed. Escape does the same.
+ *   Backspace      deletes the last typed letter, which finds more matches. With no letters left,
+ *                  the word is gone and the list closes.
+ *   Escape         goes back to only the typed letters
  *
  * Anything else, such as the Left key or a click elsewhere, completes the word without a space.
- * With no faded letters, Up and Down go through sent messages as usual. A completed word
+ * With the list closed, Up and Down go through sent messages as usual. A completed word
  * pulses brighter once.
  *
  * Because Tab can be held, it shows the next match when it is let go, not when it is pressed.
@@ -32,8 +35,9 @@
  * shows a small picture beside each emote. Bot commands are in COMMANDS below, a fixed list
  * that has to be changed by hand when the bot's commands change.
  *
- * Until then the chat box only holds what was typed. A text box can't have letters in two
- * colors, so its own text is made invisible and a copy with the faded letters is drawn over it.
+ * Until then the chat box really only holds what was typed, so that typing and deleting letters
+ * works as usual, also with a phone's keyboard. Its own text and cursor are made invisible, and a
+ * copy with the full word, and a cursor after it, is drawn over them.
  *
  * It is the New Autocomplete option in the labs menu (labs-menu.js), which starts turned on. While it is off,
  * Tab does the v4c script's own completion. The choice is saved in the viewer's browser.
@@ -77,7 +81,7 @@
   var hold = null; // while Tab is down: { step, filling, timer }, with a step of 0 if it opened the list
   var lastTap = null; // of Tab: { time, step, matches, index: of the word shown before it, run }
   var tapped = false; // whether the Tab button's next click has been handled already
-  var paddingBefore = null; // the chat box's own right padding, while it is changed
+  var entered = false; // while Enter is held down after completing a word
   var pictures = {}; // by emote name, kept until the word is done so that they don't load again
   var listed = null; // the matches that the rows of the list are for
 
@@ -87,10 +91,10 @@
   copy.id = "v4c-complete-copy";
   copy.setAttribute("aria-hidden", "true");
   var line = document.createElement("span");
-  var lead = document.createElement("span");
-  var rest = makeRest("");
+  var lead = document.createElement("span"); // up to the end of the word
+  var cursor = document.createElement("i");
   var tail = document.createElement("span");
-  line.append(lead, rest, tail);
+  line.append(lead, cursor, tail);
   copy.append(line);
   var pulse = null; // drawn over a word that was just completed
 
@@ -187,6 +191,13 @@
     if (done) startPulse(before, done);
   }
 
+  // With a space after it, unless there is one already or no room for it
+  function acceptWithSpace() {
+    var full = chat.maxLength > 0 &&
+      (word.before + choice() + word.after).length >= chat.maxLength;
+    accept(full || /^\s/.test(word.after) ? "" : " ");
+  }
+
   /* --- Holding Tab --- */
 
   function press(step, time) {
@@ -209,7 +220,6 @@
   function fill() {
     hold.filling = true;
     hold.timer = setTimeout(accept, FILL, "");
-    copy.classList.add("v4c-complete-filling");
     list.classList.add("v4c-complete-filling");
   }
 
@@ -224,7 +234,6 @@
     if (!hold) return;
     clearTimeout(hold.timer);
     hold = null;
-    copy.classList.remove("v4c-complete-filling");
     list.classList.remove("v4c-complete-filling");
   }
 
@@ -234,10 +243,6 @@
   function draw(onlyMoved) {
     stopHold(); // what it was filling in has changed
     chat.classList.toggle("v4c-completing", !!word);
-    if (paddingBefore !== null) {
-      chat.style.removeProperty("padding-right");
-      paddingBefore = null;
-    }
     if (!word) {
       pictures = {};
       listed = null;
@@ -272,22 +277,14 @@
 
   function drawCopy() {
     var width = cover(copy);
-    lead.textContent = word.before + word.typed;
-    var old = rest;
-    rest = makeRest(choice().slice(word.typed.length)); // a new one, so that it starts unfilled
-    old.replaceWith(rest);
+    lead.textContent = word.before + choice();
     tail.textContent = word.after;
-
-    // In a long message, moves the text left to make room for the faded letters. The cursor is
-    // the chat box's own, so the chat box has to scroll as well, which takes extra padding.
-    var typedEnd = lead.getBoundingClientRect().width;
-    var extra = Math.min(rest.getBoundingClientRect().width + 2, width * 0.7);
-    if (typedEnd + extra - chat.scrollLeft > width) {
-      paddingBefore = parseFloat(getComputedStyle(chat).paddingRight);
-      chat.style.setProperty("padding-right", paddingBefore + extra + "px", "important");
-      chat.scrollLeft = Math.ceil(typedEnd + extra - width);
-    }
-    line.style.transform = "translateX(" + -chat.scrollLeft + "px)";
+    copy.classList.toggle("v4c-complete-focus", document.activeElement === chat);
+    // In a long message, moves the text left until the end of the word is in view
+    var end = lead.getBoundingClientRect().width + 2; // and the cursor
+    line.style.transform = "translateX(" + -Math.max(chat.scrollLeft, Math.ceil(end - width)) + "px)";
+    // Starts the blinking over, so that the cursor is visible while it moves
+    cursor.getAnimations().forEach(function (blink) { blink.currentTime = 0; });
   }
 
   // A brighter copy of the word fades in and out over it. The chat box has the real text, so
@@ -393,14 +390,20 @@
 
   /* --- Keys and typing --- */
 
-  // Before the v4c script's own handler, which then sends the completed text on Enter
+  // Before the v4c script's own handler
   function onKey(e) {
     if (!on || e.target !== chat) return; // when off, nothing else here has anything to do
+    if (e.key !== "Enter" || !e.repeat) entered = false;
     var shortcut = e.ctrlKey || e.metaKey || e.altKey;
     if (e.key === "Tab" && !shortcut) {
       e.preventDefault();
       e.stopPropagation();
       if (!e.repeat) press(e.shiftKey ? -1 : 1, e.timeStamp);
+    } else if (e.key === "Enter" && (word || entered)) {
+      e.preventDefault();
+      e.stopPropagation(); // or the v4c script sends the message
+      if (word) acceptWithSpace();
+      entered = true; // holding it any longer doesn't send the message either
     } else if (!word) {
       return;
     } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !shortcut) {
@@ -412,7 +415,7 @@
     } else if (e.key === "ArrowRight") {
       e.preventDefault(); // the cursor is already past the word
       accept("");
-    } else if (/^(Enter|Arrow.*|Home|End|Page.*)$/.test(e.key) ||
+    } else if (/^(Arrow.*|Home|End|Page.*)$/.test(e.key) ||
       // AltGr types letters on some keyboards
       shortcut && e.key.length === 1 && !e.getModifierState("AltGraph")) {
       accept("");
@@ -429,13 +432,6 @@
     if (tapped) press(1, e.timeStamp);
   }
 
-  function onBeforeInput(e) {
-    if (!word || e.inputType !== "deleteContentBackward") return;
-    // Some phone keyboards don't allow this, and delete a typed letter too
-    if (choice().length > word.typed.length) e.preventDefault();
-    cancel();
-  }
-
   function onInput() {
     if (!word) return;
     var value = chat.value;
@@ -449,7 +445,7 @@
       word.typed = typed;
       return accept(" ");
     }
-    if (typed.length <= word.typed.length || /\s/.test(typed)) return cancel();
+    if (!typed || /\s/.test(typed)) return cancel();
 
     var chosen = choice();
     word.typed = typed;
@@ -498,9 +494,7 @@
     var row = e.target.closest("[data-index]");
     if (e.type !== "click" || !row || !word) return; // holding a row does nothing
     word.index = +row.dataset.index;
-    var full = chat.maxLength > 0 &&
-      (word.before + choice() + word.after).length >= chat.maxLength;
-    accept(full || /^\s/.test(word.after) ? "" : " ");
+    acceptWithSpace();
   }
 
   // Keeps the cursor in the chat box, and a phone's keyboard as it is
@@ -519,7 +513,6 @@
   document.addEventListener("contextmenu", onClick, true); // on a name, the v4c script types it
   list.addEventListener("mousedown", onListPress);
   list.addEventListener("scroll", onScroll);
-  chat.addEventListener("beforeinput", onBeforeInput);
   chat.addEventListener("input", onInput);
   chat.addEventListener("blur", onBlur);
   window.addEventListener("resize", onMove);
@@ -545,7 +538,6 @@
       document.removeEventListener("pointercancel", stopHold, true);
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("contextmenu", onClick, true);
-      chat.removeEventListener("beforeinput", onBeforeInput);
       chat.removeEventListener("input", onInput);
       chat.removeEventListener("blur", onBlur);
       window.removeEventListener("resize", onMove);
