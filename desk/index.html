@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Suggestion desk</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f1f1ec);--soft:light-dark(#5c5c58,#a9a9a2);--plane:light-dark(#ecece8,#282826);--line:light-dark(#c9c9c4,#454542);
+--incomplete:light-dark(#d0d0ca,#5b5b56);--progress:#ffe600;--complete:light-dark(#111,#f1f1ec);--beta:#5aa9ff;--rejected:light-dark(#d2402f,#e0604f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1000px;margin:auto;padding:0 16px}
+header{padding-top:28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(32px,6vw,46px);font-weight:500;line-height:1.05}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--beta);outline-offset:2px}
+.plain{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);background:none}
+#strip{display:flex;height:18px;margin:22px 0 0;background:var(--plane)}
+#strip i{display:block}
+#tabs{display:flex;flex-wrap:wrap;gap:4px 20px;margin:4px 0 18px}
+#tabs button{display:flex;align-items:center;gap:7px;min-height:44px;min-width:44px;padding:0;border:0;border-bottom:3px solid transparent;background:none}
+#tabs button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.dot{width:11px;height:11px;flex:none;background:var(--c)}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.tools input,.tools select,.edit input,.edit select,textarea{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.tools input{grid-column:auto}
+#say{margin:14px 0 0;padding:10px 14px;background:var(--plane)}
+#fresh{margin:10px 0 0;color:var(--soft);font-size:14px}
+#list{margin:18px 0 60px;border-top:2px solid var(--ink)}
+article{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:10px 28px;padding:20px 0;border-bottom:1px solid var(--line)}
+.who{margin:0;color:var(--soft);font-size:14px}.who b{color:var(--ink);font-size:16px}
+.msg{margin:4px 0 0;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch}
+.shot{display:inline-block;min-height:44px;color:inherit}
+.edit{display:grid;gap:8px;align-content:start}
+label{display:grid;gap:3px;font-size:14px;color:var(--soft)}label>*{color:var(--ink)}
+.edit select{border:0;background:var(--plane)}.edit [id^=status]{border-left:14px solid var(--c)}
+.talk{grid-column:1}
+.talk ul{margin:0;padding:0;list-style:none}
+.talk li{display:flex;gap:10px;align-items:start;margin-top:8px;padding:8px 0 8px 12px;background:var(--plane)}
+.talk li p{flex:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.talk li small{display:block;color:var(--soft);font-size:13px}
+.talk li button{width:44px;height:44px;margin:-8px 0;border:0;background:none;font-size:20px}
+.talk form{display:flex;align-items:end;gap:8px;margin-top:10px}
+textarea{height:auto;min-height:44px;max-height:240px;padding:9px 12px;resize:vertical;field-sizing:content}
+.talk form button,#enter button{flex:none;min-height:44px;height:44px;padding:0 16px;border:0;background:var(--ink);color:var(--bg);font-weight:500}
+button:disabled,select:disabled,input:disabled,textarea:disabled{opacity:.5;cursor:default}
+.empty{padding:50px 0;text-align:center;color:var(--soft)}
+@media(max-width:680px){select{padding:0 6px!important}h1{font-size:clamp(27px,8.5vw,40px)}.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}article{grid-template-columns:minmax(0,1fr)}.edit{grid-template-columns:1fr 1fr}.talk{grid-column:auto}}
+#enter{display:grid;gap:14px;max-width:360px;margin:28px 0 60px}
+#enter input{width:100%;height:48px;padding:0 12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+#enter button{height:48px;margin-top:4px}
+.buttons{display:flex;flex-wrap:wrap;justify-content:end;gap:8px}
+.shot img{display:block;max-width:min(100%,320px);max-height:220px;margin-top:10px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>Suggestion desk</h1><div id="buttons" class="buttons" hidden><button id="refresh" class="plain" type="button">Refresh</button><button id="leave" class="plain" type="button">Sign out</button></div></div>
+<div id="desk" hidden>
+<div id="strip" aria-hidden="true"></div>
+<div id="tabs" role="group" aria-label="Show by status"></div>
+<div class="tools">
+<input id="search" type="search" placeholder="Search messages, names, comments" aria-label="Search">
+<select id="category" aria-label="Category"></select>
+<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="user">By username</option><option value="status">By status</option><option value="category">By category</option></select>
+</div>
+</div>
+<p id="say" role="status" hidden></p>
+<p id="fresh"></p>
+</header>
+<main>
+<form id="enter" hidden>
+<label>Email<input id="email" type="email" autocomplete="username" required></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+<button type="submit">Sign in</button>
+</form>
+<div id="list" hidden></div>
+</main>
+<script>
+{
+// Everything is in Supabase, and only the owner's account can read or change any of it. The rules
+// for that are in supabase/desk/table.sql. The key below is meant to be public: on its own it opens
+// nothing.
+const PROJECT = "fpwzedjhwlpdnjwottwm";
+const API = `https://${PROJECT}.supabase.co`;
+const KEY = "sb_publishable_SOI2ih6qGkN3uUiEPX7ncw_JB2Nv0lQ";
+const MOST = 1000; // the most suggestions Supabase sends at once
+const QUERY = `suggestions?select=id,sent_at,username,message,screenshot,desk_notes(status,category),desk_comments(id,at,text)&order=id.desc&desk_comments.order=id&limit=${MOST}`;
+const SHOTS = API + "/storage/";
+const STATUSES = [["Incomplete", "incomplete"], ["In Progress", "progress"], ["Complete", "complete"], ["Beta", "beta"], ["Rejected", "rejected"]];
+const COLOR = Object.fromEntries(STATUSES.map(([name, key]) => [name, `var(--${key})`]));
+const USUAL = ["Suggestion", "Bug", "Complaint"];
+const NONE = "No category";
+const OTHER = "+new"; // the "New category..." choice, never saved
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const keep = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem("desk-" + k)) ?? d; } catch { return d; } },
+  set: (k, v) => { try { v === "" ? localStorage.removeItem("desk-" + k) : localStorage.setItem("desk-" + k, JSON.stringify(v)); } catch {} }
+};
+
+let names = USUAL;
+let rows = [], notes = {}, loading = false, loaded = false;
+let session = keep.get("session", null), renewing = null;
+let tab = keep.get("tab", "All");
+const cards = new Map();
+const messages = {}; // what #say shows, by where it came from
+const queue = {}; // one save at a time for each suggestion
+
+$("sort").value = keep.get("sort", "new");
+if (!$("sort").value) $("sort").value = "new";
+
+const noteOf = id => { const n = notes["s" + id] || {}; return { status: COLOR[n.status] ? n.status : "Incomplete", category: String(n.category || ""), comments: Array.isArray(n.comments) ? n.comments : [] }; };
+const when = iso => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+
+function say(where, text) {
+  messages[where] = text;
+  const all = Object.values(messages).filter(Boolean).join(" ");
+  $("say").textContent = all;
+  $("say").hidden = !all;
+}
+
+// Signing in. The session is kept in this browser until Sign out.
+async function auth(path, body, token) {
+  return fetch(`${API}/auth/v1/${path}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) }, body: JSON.stringify(body) });
+}
+function keepSession(s) {
+  session = s && { access: s.access_token, refresh: s.refresh_token, until: Date.now() + s.expires_in * 1000 };
+  keep.set("session", session || "");
+}
+async function renew() {
+  const saved = keep.get("session", null); // another tab may have renewed it already
+  if (saved && saved.access !== session.access) { session = saved; if (session.until - Date.now() > 60000) return; }
+  const r = await auth("token?grant_type=refresh_token", { refresh_token: session.refresh });
+  if (r.ok) return keepSession(await r.json());
+  if (r.status < 500 && r.status !== 429) signedOut("You were signed out. Please sign in again.");
+  throw new Error("renew " + r.status);
+}
+function signedOut(why) {
+  keepSession(null);
+  rows = []; notes = {}; loaded = false;
+  cards.clear();
+  $("list").replaceChildren();
+  $("fresh").textContent = "";
+  for (const where in messages) messages[where] = "";
+  say("enter", why || "");
+  show();
+}
+function show() {
+  $("enter").hidden = !!session;
+  for (const id of ["buttons", "desk", "list"]) $(id).hidden = !session;
+}
+
+async function rest(path, method = "GET", body, prefer) {
+  if (!session) throw new Error("signed out");
+  if (session.until - Date.now() < 60000) await (renewing ||= renew().finally(() => { renewing = null; }));
+  const r = await fetch(`${API}/rest/v1/${path}`, { method, headers: { apikey: KEY, Authorization: "Bearer " + session.access, "Content-Type": "application/json", ...(prefer && { Prefer: prefer }) }, body: body && JSON.stringify(body) });
+  if (r.status === 401) signedOut("You were signed out. Please sign in again.");
+  if (!r.ok) throw new Error("rest " + r.status);
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
+}
+
+const change = (id, next) => { notes = { ...notes, ["s" + id]: { ...noteOf(id), ...next } }; draw(); };
+const failed = () => { if (session) say("save", "That could not be saved. Check your connection and try again."); };
+
+// Shows a new status or category at once, and puts the old one back if it can't be saved
+function save(id, next) {
+  const before = noteOf(id), key = "s" + id;
+  change(id, next);
+  queue[key] = (queue[key] || Promise.resolve())
+    .then(() => rest("desk_notes?on_conflict=suggestion_id", "POST", { suggestion_id: id, ...next }, "resolution=merge-duplicates,return=minimal"))
+    .then(() => say("save", ""), () => {
+      const now = noteOf(id);
+      for (const k in next) if (now[k] === next[k]) change(id, { [k]: before[k] });
+      failed();
+    });
+}
+
+function makeCard(row) {
+  const id = row.id;
+  const status = el("select", { id: "status-" + id }, ...STATUSES.map(([name]) => el("option", { textContent: name })));
+  const category = el("select", { id: "category-" + id });
+  const own = el("input", { id: "own-" + id, maxLength: 40, placeholder: "Name it", enterKeyHint: "done", hidden: true });
+  own.setAttribute("aria-label", "New category");
+  const comments = el("ul");
+  const draft = el("textarea", { id: "comment-" + id, rows: 1, maxLength: 2000, placeholder: "Add a comment", value: keep.get("draft-" + id, "") });
+  draft.setAttribute("aria-label", "Comment");
+  const add = el("button", { type: "submit", textContent: "Add" });
+  const form = el("form", {}, draft, add);
+  const words = el("div", {}, el("p", { className: "who" }, el("b", { textContent: row.username }), ` · ${when(row.sent_at)} · #${id}`), el("p", { className: "msg", textContent: row.message }));
+  if (typeof row.screenshot === "string" && row.screenshot.startsWith(SHOTS)) words.append(el("a", { className: "shot", href: row.screenshot, target: "_blank", rel: "noopener", title: "Open the screenshot" }, el("img", { src: row.screenshot, alt: "Screenshot", loading: "lazy" })));
+  const card = el("article", {}, words,
+    el("div", { className: "edit" }, el("label", {}, "Status", status), el("label", {}, "Category", category, own)),
+    el("div", { className: "talk" }, comments, form));
+
+  status.onchange = () => save(id, { status: status.value });
+  category.onchange = () => {
+    if (category.value !== OTHER) return save(id, { category: category.value.slice(1) });
+    category.hidden = true;
+    own.hidden = false;
+    own.value = "";
+    own.focus();
+  };
+  own.onkeydown = e => { if (e.key === "Enter") own.blur(); if (e.key === "Escape") { own.value = ""; own.blur(); } };
+  own.onblur = () => {
+    const name = own.value.trim();
+    own.hidden = true;
+    category.hidden = false;
+    if (name) save(id, { category: names.find(n => n.toLowerCase() === name.toLowerCase()) || name });
+    else draw();
+  };
+  draft.oninput = () => keep.set("draft-" + id, draft.value);
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const text = draft.value.trim();
+    if (!text || add.disabled) return;
+    add.disabled = true;
+    try {
+      const [made] = await rest("desk_comments?select=id,at,text", "POST", { suggestion_id: id, text }, "return=representation");
+      if (draft.value.trim() === text) { draft.value = ""; keep.set("draft-" + id, ""); }
+      say("save", "");
+      change(id, { comments: [...noteOf(id).comments, made] });
+    } catch { failed(); }
+    add.disabled = false;
+  };
+  let shown = "", choices = "";
+  return { card, update() {
+    const n = noteOf(id);
+    status.value = n.status;
+    status.style.setProperty("--c", COLOR[n.status]);
+    if (choices !== names.join("\n")) {
+      choices = names.join("\n");
+      category.replaceChildren(el("option", { value: "=", textContent: NONE }), ...names.map(c => el("option", { value: "=" + c, textContent: c })), el("option", { value: OTHER, textContent: "New category..." }));
+    }
+    if (own.hidden) category.value = "=" + n.category;
+    const now = JSON.stringify(n.comments);
+    if (now === shown) return;
+    shown = now;
+    comments.replaceChildren(...n.comments.map(c => {
+      const x = el("button", { type: "button", textContent: "×", title: "Delete comment" });
+      x.setAttribute("aria-label", "Delete comment");
+      x.onclick = async () => {
+        if (x.dataset.sure) {
+          try {
+            await rest("desk_comments?id=eq." + c.id, "DELETE");
+            say("save", "");
+            change(id, { comments: noteOf(id).comments.filter(o => o.id !== c.id) });
+          } catch { failed(); }
+          return;
+        }
+        x.dataset.sure = 1; x.textContent = "Delete?"; x.style.cssText = "width:auto;font-size:14px;padding:0 10px";
+        setTimeout(() => { if (x.isConnected) { delete x.dataset.sure; x.textContent = "×"; x.style.cssText = ""; } }, 4000);
+      };
+      return el("li", {}, el("p", {}, String(c.text), el("small", { textContent: when(c.at) })), x);
+    }));
+  } };
+}
+
+function draw() {
+  const count = { All: rows.length };
+  for (const [name] of STATUSES) count[name] = 0;
+  const used = new Set();
+  for (const r of rows) { const n = noteOf(r.id); count[n.status]++; if (n.category) used.add(n.category); }
+
+  $("strip").replaceChildren(...STATUSES.filter(([n]) => count[n]).map(([n]) => { const i = el("i"); i.style.cssText = `flex:${count[n]};background:${COLOR[n]}`; return i; }));
+  if (!$("tabs").children.length) $("tabs").append(...["All", ...STATUSES.map(s => s[0])].map(name => {
+    const b = el("button", { type: "button", id: "tab-" + name.toLowerCase().replace(" ", "-") });
+    if (COLOR[name]) { const d = el("span", { className: "dot" }); d.style.setProperty("--c", COLOR[name]); b.append(d); }
+    b.append(el("span"));
+    b.dataset.name = name;
+    b.onclick = () => { tab = name; keep.set("tab", tab); draw(); };
+    return b;
+  }));
+  for (const b of $("tabs").children) { b.lastChild.textContent = `${b.dataset.name} ${count[b.dataset.name]}`; b.setAttribute("aria-pressed", b.dataset.name === tab); }
+
+  names = [...new Set([...USUAL, ...used])].sort((a, b) => a.localeCompare(b));
+  const list = JSON.stringify(names);
+  if ($("category").dataset.list !== list) {
+    $("category").dataset.list = list;
+    const was = $("category").value || keep.get("category", "all");
+    $("category").replaceChildren(el("option", { value: "all", textContent: "All categories" }), el("option", { value: "none", textContent: NONE }), ...names.map(n => el("option", { value: "=" + n, textContent: n })));
+    $("category").value = was;
+    if (!$("category").value) $("category").value = "all";
+  }
+
+  const find = $("search").value.trim().toLowerCase(), cat = $("category").value, sort = $("sort").value;
+  const seen = rows.filter(r => {
+    const n = noteOf(r.id);
+    return (tab === "All" || n.status === tab) && (cat === "all" || (cat === "none" ? !n.category : n.category === cat.slice(1))) &&
+      (!find || [r.message, r.username, "#" + r.id, n.category, ...n.comments.map(c => c.text)].join("\n").toLowerCase().includes(find));
+  });
+  const order = STATUSES.map(s => s[0]);
+  const by = { new: () => 0, old: (a, b) => a.id - b.id, user: (a, b) => a.username.localeCompare(b.username),
+    status: (a, b) => order.indexOf(noteOf(a.id).status) - order.indexOf(noteOf(b.id).status),
+    category: (a, b) => (noteOf(a.id).category || "\uffff").localeCompare(noteOf(b.id).category || "\uffff") }[sort];
+  seen.sort((a, b) => by(a, b) || b.id - a.id);
+
+  const wanted = seen.map(r => { if (!cards.has(r.id)) cards.set(r.id, makeCard(r)); const c = cards.get(r.id); c.update(); return c.card; });
+  const here = [...$("list").children];
+  if (!wanted.length) $("list").replaceChildren(el("p", { className: "empty", textContent: !loaded ? "" : rows.length ? "Nothing matches these filters." : "No suggestions yet. They appear here once someone sends one." }));
+  else if (here.length !== wanted.length || here.some((e, i) => e !== wanted[i])) $("list").replaceChildren(...wanted);
+}
+
+async function load() {
+  if (loading || !session) return;
+  loading = true;
+  $("refresh").disabled = true;
+  if (!loaded) $("fresh").textContent = "Loading suggestions...";
+  try {
+    await Promise.all(Object.values(queue)); // so that what comes back includes the last changes
+    const [found, owner] = await Promise.all([rest(QUERY), rest("desk_owners?select=id")]);
+    if (!owner.length) signedOut("That account can't open the suggestion desk.");
+    else {
+      rows = found;
+      notes = Object.fromEntries(rows.map(r => ["s" + r.id, { ...r.desk_notes, comments: r.desk_comments }]));
+      loaded = true;
+      say("load", "");
+      $("fresh").textContent = `Updated ${new Date().toLocaleTimeString([], { timeStyle: "short" })}${rows.length === MOST ? `, showing the newest ${MOST}` : ""}`;
+    }
+  } catch {
+    if (session) {
+      say("load", "The suggestions could not be loaded. Check your connection, then press Refresh.");
+      if (!loaded) $("fresh").textContent = "";
+    }
+  }
+  loading = false;
+  $("refresh").disabled = false;
+  draw();
+}
+
+$("enter").onsubmit = async e => {
+  e.preventDefault();
+  const button = $("enter").querySelector("button");
+  button.disabled = true;
+  say("enter", "");
+  try {
+    const r = await auth("token?grant_type=password", { email: $("email").value.trim(), password: $("password").value });
+    if (r.ok) {
+      keepSession(await r.json());
+      $("password").value = "";
+      show();
+      draw();
+      load();
+    } else say("enter", r.status === 400 ? "That email and password don't match." : r.status === 429 ? "Too many tries. Wait a few minutes, then try again." : `Signing in isn't working right now (${r.status}).`);
+  } catch { say("enter", "Couldn't reach the server. Check your connection and try again."); }
+  button.disabled = false;
+};
+$("leave").onclick = () => {
+  auth("logout?scope=local", {}, session.access).catch(() => {});
+  signedOut();
+};
+
+$("refresh").onclick = load;
+$("search").oninput = draw;
+$("category").onchange = () => { keep.set("category", $("category").value); draw(); };
+$("sort").onchange = () => { keep.set("sort", $("sort").value); draw(); };
+show();
+draw();
+load();
+}
+</script>
+</body>
+</html>
