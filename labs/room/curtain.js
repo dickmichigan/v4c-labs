@@ -23,8 +23,9 @@
 (function () {
   if (window.RoomCurtain || !window.Player || !window.socket) return;
 
-  var ICON = '<svg viewBox="0 0 20 16" width="19" height="15" aria-hidden="true">' +
-    '<path d="M1 1h18v14H1zM6.5 4.5l7 7M13.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  var ICON = '<svg viewBox="0 0 20 16" width="16.25" height="13" aria-hidden="true">' +
+    '<path d="M5 1h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4zM7 5l6 6M13 5l-6 6" ' +
+    'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   var eye, box, curtain;
   var closed = false; // the curtain
