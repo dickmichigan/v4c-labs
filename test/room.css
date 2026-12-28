@@ -2246,6 +2246,90 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
 @media (any-pointer: coarse) and (max-width: 991px) { #v4c-suggest textarea { font-size: 16px; } } /* iPhones zoom the page in on smaller text */
 @media (hover: none) { .v4c-suggest-hint { display: none; } } /* no Ctrl key */
 
+/* === ACHIEVEMENTS === */
+/* The medal beside the notepad and the box that it opens, from achievements.js. Delete this section,
+   and the line in room.js that loads that file, to undo it. */
+#v4c-achieve-open {
+  float: right;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: none;
+  opacity: 0.85;
+}
+#v4c-achieve-open[hidden], #v4c-achieve[hidden], #v4c-achieve [hidden], #v4c-achieve-tip[hidden] { display: none; }
+#v4c-achieve-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
+#v4c-achieve {
+  position: fixed;
+  z-index: 1040; /* over the top bar, under CyTube's windows */
+  width: 340px;
+  max-width: calc(100vw - 20px);
+  border: 1px solid #4b4f55;
+  border-radius: 5px !important; /* over the square corners above */
+  background: #1c1e22;
+  color: #ddd;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  outline: 0;
+}
+#v4c-achieve::before { /* the arrow, a turned square with two of its sides outlined */
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: var(--v4c-arrow, 50%);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: solid #4b4f55;
+  border-width: 1px 0 0 1px;
+  background: #1c1e22;
+  transform: rotate(45deg);
+}
+#v4c-achieve.v4c-above::before { top: auto; bottom: -8px; border-width: 0 1px 1px 0; }
+.v4c-achieve-scroll { position: relative; padding: 12px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(160, 160, 160, 0.6) transparent; }
+.v4c-achieve-card { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid #4b4f55; border-radius: 5px !important; background: #282b30; }
+.v4c-achieve-level { flex: none; width: 56px; text-align: center; }
+.v4c-achieve-level small { display: block; font-size: 11px; line-height: 12px; }
+.v4c-achieve-level b { display: block; color: #fff; font-size: 32px; line-height: 34px; }
+.v4c-achieve-progress { flex: 1; min-width: 0; }
+.v4c-achieve-progress strong { display: block; overflow: hidden; color: #fff; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.v4c-achieve-bar { height: 10px; margin: 5px 0; overflow: hidden; border-radius: 5px !important; background: #111316; }
+.v4c-achieve-bar i { display: block; height: 100%; border-radius: 5px !important; background: #ffd23f; transition: width 0.4s; }
+.v4c-achieve-xp { display: flex; justify-content: space-between; min-height: 16px; font-size: 12px; line-height: 16px; }
+.v4c-achieve-xp span + span { color: #aaa; }
+.v4c-achieve-note { margin: 8px 0 0; color: #ffd23f; }
+.v4c-achieve-note:empty { display: none; }
+.v4c-achieve-head { display: flex; justify-content: space-between; margin: 12px 0 8px; }
+.v4c-achieve-head span { color: #aaa; }
+.v4c-achieve-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
+.v4c-achieve-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 13px; cursor: default; }
+.v4c-achieve-portrait { display: block; width: 60px; height: 60px; padding: 5px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 5px !important; }
+.v4c-achieve-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.v4c-achieve-item:not(.v4c-earned) .v4c-achieve-portrait { filter: grayscale(0.75); opacity: 0.45; }
+.v4c-achieve-item:not(.v4c-earned) { color: #999; }
+.v4c-achieve-item:is(:hover, :focus-visible) .v4c-achieve-portrait { border-color: #fff; }
+.v4c-achieve-item:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+#v4c-achieve-tip {
+  position: fixed;
+  z-index: 1041;
+  width: 200px;
+  padding: 8px 10px;
+  border: 1px solid #6b7078;
+  border-radius: 5px !important;
+  background: #0f1013;
+  color: #ddd;
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: none;
+}
+#v4c-achieve-tip strong { color: #fff; }
+#v4c-achieve-tip b { float: right; margin-left: 8px; color: #ffd23f; }
+#v4c-achieve-tip p { margin: 3px 0; }
+#v4c-achieve-tip small { color: #aaa; font-size: 11px; }
+@media (max-width: 767px) { #v4c-achieve-open { height: 44px; } }
+
 /* === THEME CARDS === */
 /* The two cards that themes.js makes in Options > General. The one in use has a brighter outline,
    and the other is faded. Delete this section, and the line in room.js that loads themes.js, to

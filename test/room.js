@@ -207,6 +207,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/labs-menu.js');
    the SUGGESTION BOX section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/suggest.js');
 
+/* === ACHIEVEMENTS === */
+/* The medal to the right of the notepad, which shows the viewer's level and achievements. Delete this
+   line, and the ACHIEVEMENTS section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/achievements.js');
+
 /* === CHRISTMAS THEME === */
 /* An option in the labs menu, on at first: lights, snow and a black background. Delete this
    line to remove it. */
