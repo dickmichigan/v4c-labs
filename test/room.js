@@ -338,9 +338,16 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/mobile.js');
 /* Starts the video by itself on phones. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 
+/* === HIDE AND REMOVE VIDEO === */
+/* The eye covers the video, which plays on with sound. The crossed out box to its left also takes
+   the video off the page, to save bandwidth. Delete this line, and the HIDE AND REMOVE VIDEO
+   section of room.css, to go back to the v4c script's eye and Hide Vid. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/curtain.js');
+
 /* === EYE BUTTON ON MOBILE === */
-/* The eye mutes the video as well as covering it. Delete this line to turn it off. */
-$.getScript('https://dickmichigan.github.io/v4c-labs/test/eye.js');
+/* Shelved, so the sound plays on when the eye covers the video on phones, as on desktop. eye.js
+   mutes it there. Take out the two slashes to bring it back. */
+// $.getScript('https://dickmichigan.github.io/v4c-labs/test/eye.js');
 
 /* === STAY CONNECTED ON MOBILE === */
 /* Mutes the video and keeps phones connected for 3 minutes after leaving the page. Delete this

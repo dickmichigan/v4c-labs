@@ -781,11 +781,11 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
 }
 
 /* === VIDEO CONTROLS ON MOBILE === */
-/* On phones, the rows under the chat go: the add video box, then the volume, the eye that
-   covers the video, reload and a larger Skip Vid, then Emotes, Poll, Throttle, Self Clear. They
+/* On phones, the rows under the chat go: the add video box, then the volume, the box that removes
+   the video, the eye that covers it, reload and a larger Skip Vid, then Emotes, Poll, Throttle, Self Clear. They
    share four columns, so that their edges line up. The last one is as wide as Skip Vid, and
-   holds Paste with Add, Skip Vid, and Self Clear. The other three are equal: the volume takes
-   two, and the eye and reload are in line with Throttle.
+   holds Paste with Add, Skip Vid, and Self Clear. The other three are equal, and hold two of the
+   six smaller buttons each.
    The Cinema button only shows in cinema mode, as a way out. The hidden buttons still work for
    scripts that press them. Delete this section to undo it. */
 @media (max-width: 767px) {
@@ -796,8 +796,7 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
 
   body:not(.hd) #mainpage #plcontrol,
   #videocontrols > #fullscreenbtn,
-  #videocontrols > #getplaylist,
-  #videocontrols > #plctrlsHideVid { display: none !important; }
+  #videocontrols > #getplaylist { display: none !important; }
 
   body:not(.hd) #mainpage #videocontrols {
     display: flex;
@@ -806,7 +805,7 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
     height: 40px; /* the Skip box, which the other buttons follow */
   }
   body:not(.hd) #mainpage #videocontrols > .btn {
-    flex: 0 0 calc(var(--v4c-column) * 2 / 3); /* the three volume buttons */
+    flex: 0 0 calc(var(--v4c-column) / 2);
     min-width: 0;
     height: 100%;
     margin: 0;
@@ -815,8 +814,8 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
   }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonIndicator { font-size: 14px; }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 1px solid #4b4f55; }
-  body:not(.hd) #mainpage #videocontrols > #curtaintoggle { order: 1; flex: 1 1 0; }
-  body:not(.hd) #mainpage #videocontrols > #mediarefresh { order: 2; flex: 1 1 0; }
+  body:not(.hd) #mainpage #videocontrols > :is(#v4c-remove-video, #curtaintoggle) { order: 1; }
+  body:not(.hd) #mainpage #videocontrols > #mediarefresh { order: 2; }
   body:not(.hd) #mainpage #videocontrols > #voteskip {
     order: 3;
     flex: 0 0 var(--v4c-last);
@@ -842,6 +841,19 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
   #leftcontrols > #newpollbtn { order: -2; }
   body:not(.fw) #leftcontrols > #fw-leftcontrols-toggle { display: none !important; } /* Cinema */
 }
+
+/* === HIDE AND REMOVE VIDEO === */
+/* The eye and the crossed out box (curtain.js) are orange while the video is covered or removed.
+   They replace the v4c script's Hide Vid. Delete this section, and the line in room.js that loads
+   curtain.js, to undo it. */
+#videocontrols > #plctrlsHideVid { display: none !important; }
+#v4c-remove-video > svg { vertical-align: -2px; }
+:is(#v4c-remove-video, #curtaintoggle):focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
+html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the themes */
+  background: #b8690a none !important;
+  color: #fff !important;
+}
+@media (hover: hover) { html #videocontrols > .v4c-on.v4c-on.v4c-on:hover { background-color: #d07a12 !important; } } /* or it sticks after a tap */
 
 /* === YOUR SKIP VOTE === */
 /* Skip Vid is green while your vote is in, and another click takes it back (skip.js). It is dim
@@ -1955,9 +1967,10 @@ body.v4c-gregorian:not(.hd) #mainpage #videocontrols > .btn:nth-last-child(1 of 
 
 /* Everything touches. Dark Room Theme gives each button a black outline and its own shade, and
    puts black lines around the chat box, all with !important. Transparent outlines keep every size
-   the same. The highlight under the mouse and your skip vote keep their colors. */
+   the same. The highlight under the mouse, your skip vote and the lit
+   video buttons keep their colors. */
 body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols) .btn { border-color: transparent !important; }
-body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols) .btn-default:not(:hover, :focus, :active, .active, .v4c-voted) { background-color: transparent !important; }
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols) .btn-default:not(:hover, :focus, :active, .active, .v4c-voted, .v4c-on) { background-color: transparent !important; }
 body.v4c-gregorian:not(.fw) #chatwrap :is(#messagebuffer, #userlist) { border-top-color: transparent !important; }
 @media (min-width: 992px) {
   body.v4c-gregorian:not(.fw):not(.hd) #chatwrap :is(#chatline, #guestlogin > *):not(:focus) { border-color: transparent !important; }
@@ -2023,7 +2036,7 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols > #emotelistbtn { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols > #selfClearbtn { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
   body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #videocontrols) > .btn { border-right-width: 0 !important; border-left-width: 0 !important; }
-  body.v4c-gregorian:not(.hd) :is(#leftcontrols > #checkitout, #leftcontrols > #newpollbtn, #videocontrols > #curtaintoggle)::after {
+  body.v4c-gregorian:not(.hd) :is(#leftcontrols > #checkitout, #leftcontrols > #newpollbtn, #videocontrols > #v4c-remove-video)::after {
     content: "";
     position: absolute;
     top: var(--v4c-button-line-gap);

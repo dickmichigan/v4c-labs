@@ -253,8 +253,10 @@
       restoreVolume(video);
       start(video);
       showButton();
-    } else if (hushed() || $(e.target).closest("#curtaintoggle").length) {
+    } else if (hushed() || (window.V4CEye && $(e.target).closest("#curtaintoggle").length)) {
       return; // the eye turns the sound off and on by itself
+    } else if ($(e.target).closest("#v4c-remove-video").length) {
+      return; // curtain.js is about to take the video away
     } else if (video.quiet && video.kind.playing(video.player) &&
         (onButton || !video.soundRefused)) {
       turnSoundOn(video);
