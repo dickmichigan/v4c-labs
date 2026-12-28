@@ -23,8 +23,8 @@
 (function () {
   if (window.RoomCurtain || !window.Player || !window.socket) return;
 
-  var ICON = '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">' +
-    '<path d="M4 4h12v12H4zM1 1l18 18M19 1L1 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  var ICON = '<svg viewBox="0 0 20 16" width="19" height="15" aria-hidden="true">' +
+    '<path d="M1 1h18v14H1zM6.5 4.5l7 7M13.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 
   var eye, box, curtain;
   var closed = false; // the curtain

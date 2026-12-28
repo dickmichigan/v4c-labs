@@ -847,7 +847,7 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
    They replace the v4c script's Hide Vid. Delete this section, and the line in room.js that loads
    curtain.js, to undo it. */
 #videocontrols > #plctrlsHideVid { display: none !important; }
-#v4c-remove-video > svg { vertical-align: -2px; }
+#v4c-remove-video > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
 :is(#v4c-remove-video, #curtaintoggle):focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the themes */
   background: #b8690a none !important;
