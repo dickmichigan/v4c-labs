@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-28-full-word` | While the autocomplete list is open, the chat box shows the chosen word in full and the typed letters only show in the list, and Enter completes the word before it sends (`complete.js`), plus everything before it |
 | `2026-12-28-remove-video` | The crossed out box that removes the video, and the eye keeping the sound on phones too (`curtain.js`), without Hide Vid and with `eye.js` shelved, plus everything before it |
 | `2026-12-27-suggestion-box` | The suggestion box beside the labs button (`suggest.js`), plus everything before it. It needs `supabase/functions/suggest`, which isn't in this folder. Also in `labs/` |
 | `2026-12-27-freep-mode` | The Freep Mode option (`freep.js`), and the double tap of Tab back at 0.2 seconds, plus everything before it. Also in `labs/` |
