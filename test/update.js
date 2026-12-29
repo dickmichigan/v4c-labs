@@ -29,7 +29,8 @@
 
   function get(name, method) {
     // The added time skips copies saved by the browser, the same way CyTube loads the scripts
-    return fetch(FILES + name + "?_=" + Date.now(), { method: method || "GET", cache: "no-store" });
+    // It waits for the page's own downloads, so that it doesn't slow down opening the room
+    return fetch(FILES + name + "?_=" + Date.now(), { method: method || "GET", cache: "no-store", priority: "low" });
   }
 
   // Resolves to { text, time }. A file that has been deleted counts as empty.

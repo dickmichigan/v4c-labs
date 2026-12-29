@@ -1253,9 +1253,9 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 /* === NO MOTD ON LOAD WHEN SIGNED IN === */
 /* The v4c script moves the MOTD into "Channel Info & Rules" in the menu, but until then it
    shows at the top of the page. This hides it there for anyone signed in to an account,
-   whose page has a log out form. room.js opens it once for those new to the room.
+   whose page has a log out form in the top bar. room.js opens it once for those new to the room.
    Delete this section to undo it. */
-body:has(#logoutform) #mainpage #motdrow { display: none; }
+nav:has(#logoutform) ~ #mainpage #motdrow { display: none; }
 #motd_modal #motdwrap { display: block; } /* the v4c styles hide it on phones */
 
 /* === EMOJI IN THE VIDEO TITLE === */
@@ -1660,6 +1660,9 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
   height: 22px;
   padding: 0 8px;
 }
+#v4c-complete-list > .v4c-complete-ahead { contain: inline-size; } /* not in view, so it doesn't count for the width */
+#v4c-complete-list > p { margin: 0; } /* blank space in place of the rows further away */
+:is(#v4c-complete-list, #v4c-complete-copy)[hidden] { display: none; }
 #v4c-complete-list > div > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1887,10 +1890,11 @@ html body.fw.v4c-cozy :is(#v4c-cinema-exit, #v4c-tab, #v4c-send):not([hidden]) {
 
 /* === CINEMA SCROLLBAR === */
 /* The page's own scrollbar in cinema mode is thin and black, so it can't be seen until the mouse is
-   at the right edge of the window. room.js marks that with data-v4c-edge. The chat's scrollbar
+   at the right edge of the window. room.js marks those with data-v4c-cinema and data-v4c-edge, because
+   html:has(> body.fw) slowed down every new message. The chat's scrollbar
    already works this way everywhere. Delete this section, and CINEMA SCROLLBAR in room.js, to undo it. */
-html:has(> body.fw) { scrollbar-width: thin; scrollbar-color: #000 #000; }
-html[data-v4c-edge]:has(> body.fw) { scrollbar-color: #77787c #000; }
+html[data-v4c-cinema] { scrollbar-width: thin; scrollbar-color: #000 #000; }
+html[data-v4c-edge][data-v4c-cinema] { scrollbar-color: #77787c #000; }
 
 /* === AUTOPLAY ON MOBILE === */
 /* The "Tap for Sound" and "Tap to Play" button that autoplay.js puts on the video */
@@ -2268,19 +2272,21 @@ body.v4c-gregorian.v4c-no-profile:not(.fw):not(.v4c-typing) #videowrap .embed-re
 /* White Chat is an old option of the v4c script's, in Audio & Misc Settings. Its stylesheet makes the
    letters in chat black and outlines the names in white, for a white chat box. The dark colors here
    and in Dark Room Theme won over its white box, so the letters were black on black. This makes the
-   box white again, with every theme. The script adds #whiteChat to the page only while the option
-   is on, so nobody else sees a change. Delete this section to undo it. */
-html body:has(#whiteChat) #chatwrap#chatwrap :is(#messagebuffer, #userlist, #chatline):is(div, input) {
+   box white again, with every theme. WHITE CHAT in room.js puts the class on the page only while
+   the option is on, so nobody else sees a change. #whiteChat is only here so that these win over the
+   dark colors. Finding the option with body:has(#whiteChat) instead made the browser restyle half of
+   the page for every chat message and every press of Tab. Delete this section to undo it. */
+html:is(.v4c-white-chat, #whiteChat) body #chatwrap#chatwrap :is(#messagebuffer, #userlist, #chatline):is(div, input) {
   background-color: #fff !important;
   color: #000 !important;
 }
 /* Private messages too. The other line is for a hint in the suggestion box, which is always dark. */
-html body:has(#whiteChat) .pm-buffer.linewrap.linewrap { background-color: #fff !important; color: #000; }
-body:has(#whiteChat) #v4c-suggest .v4c-suggest-hint { color: #9aa0a6; }
+html:is(.v4c-white-chat, #whiteChat) body .pm-buffer.linewrap.linewrap { background-color: #fff !important; color: #000; }
+:is(.v4c-white-chat, #whiteChat) body #v4c-suggest .v4c-suggest-hint { color: #9aa0a6; }
 /* Links are white in the dark themes. Video notices keep theirs, which have black outlines. */
-body:has(#whiteChat) #messagebuffer a:not(.av *, .mv *) { color: #0645ad; }
-html body:has(#whiteChat) #chatwrap#chatwrap #chatline { background-image: none !important; caret-color: #000; }
-html body:has(#whiteChat) #chatwrap#chatwrap #chatline.v4c-completing { caret-color: transparent; }
+:is(.v4c-white-chat, #whiteChat) body #messagebuffer a:not(.av *, .mv *) { color: #0645ad; }
+html:is(.v4c-white-chat, #whiteChat) body #chatwrap#chatwrap #chatline { background-image: none !important; caret-color: #000; }
+html:is(.v4c-white-chat, #whiteChat) body #chatwrap#chatwrap #chatline.v4c-completing { caret-color: transparent; }
 
 /* === INFO BUTTON === */
 /* The Info button that info.js puts in the top bar, and the bar of links that it opens and closes.
