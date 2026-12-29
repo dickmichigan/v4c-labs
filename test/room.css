@@ -856,30 +856,31 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
 @media (hover: hover) { html #videocontrols > .v4c-on.v4c-on.v4c-on:hover { background-color: #d07a12 !important; } } /* or it sticks after a tap */
 
 /* === MUTE BUTTON === */
-/* The speaker to the right of the eye (mute.js), crossed out and orange while the sound is off. Then
-   the volume, which is only for reading, and - and +. On phones it makes seven before Skip Vid.
+/* The speaker and the volume to the right of the eye (mute.js), which are one button, orange while
+   the sound is off. Then - and +. On phones that makes six before Skip Vid.
    Delete this section, and the line in room.js that loads mute.js, to undo it. */
-#v4c-mute > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
+#v4c-mute > svg { margin: -3px 0 -3px -2px; vertical-align: 1px; } /* taller than the text, without making the row taller, and centered with the number */
 #videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
 /* The - and + have the same small space on every side, about 4px */
-/* No lines between the speaker and its number, or between - and + */
-#videocontrols > :is(#v4c-volume, #volumeButtonUp) { border-left-color: transparent !important; }
-#videocontrols > :is(#v4c-mute, #volumeButtonDown) { border-right-color: transparent !important; }
-body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volumeButtonUp#volumeButtonUp)::after { content: none; }
-#videocontrols > #v4c-volume { padding-right: 7px; padding-left: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
+/* No line between - and + */
+#videocontrols > #volumeButtonUp { border-left-color: transparent !important; }
+#videocontrols > #volumeButtonDown { border-right-color: transparent !important; }
+body.v4c-gregorian:not(.hd) #videocontrols > #volumeButtonUp#volumeButtonUp::after { content: none; }
+#videocontrols > #v4c-mute { padding-right: 8px; padding-left: 8px; }
+#v4c-volume { margin-left: 4px; font-variant-numeric: tabular-nums; }
 #videocontrols > #volumeButtonDown { padding-right: 2px; padding-left: 2px; } /* there is space beside the - in its picture */
 #videocontrols > #volumeButtonUp { padding-right: 3px; padding-left: 3px; }
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 @media (max-width: 767px) {
   /* Shares of the space before Skip Vid. The padding moves each pair closer together. */
   #controlsrow { --v4c-buttons: var(--v4c-column) * 3; --v4c-pair: 6px; }
-  body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-buttons) * .15); }
-  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(35px, var(--v4c-buttons) * .172); padding-left: 3px; text-align: left; }
+  body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-buttons) * .162); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-mute { flex: 0 0 max(56px, var(--v4c-buttons) * .286); }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonDown { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-left: var(--v4c-pair); }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-right: var(--v4c-pair); }
-  body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #v4c-volume, #volumeButtonDown, #volumeButtonUp) { order: 1; }
+  body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #volumeButtonDown, #volumeButtonUp) { order: 1; }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 0; }
-  body:not(.hd) #mainpage #videocontrols > #v4c-volume { font-size: 13px; line-height: 38px; }
+  body:not(.hd) #mainpage #v4c-volume { font-size: 13px; }
   /* The box that removes the video is now the first in the row, in place of the volume */
   body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #v4c-remove-video::after { content: none; }
   body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #volumeButtonDown#volumeButtonDown::after { content: ""; }
