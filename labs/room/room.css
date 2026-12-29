@@ -796,7 +796,7 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
 
   body:not(.hd) #mainpage #plcontrol,
   #videocontrols > #fullscreenbtn,
-  #videocontrols > #getplaylist { display: none !important; }
+  #mainpage #getplaylist { display: none !important; }
 
   body:not(.hd) #mainpage #videocontrols {
     display: flex;
@@ -854,6 +854,57 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
   color: #fff !important;
 }
 @media (hover: hover) { html #videocontrols > .v4c-on.v4c-on.v4c-on:hover { background-color: #d07a12 !important; } } /* or it sticks after a tap */
+
+/* === MUTE BUTTON === */
+/* The speaker and the volume to the right of the eye (mute.js), which are one button, orange while
+   the sound is off. Then - and +. On phones that makes six before Skip Vid.
+   They are part of Compact Control Bar (compact-bar.js), and hidden on desktop while that is off.
+   Delete this section, and the line in room.js that loads mute.js, to undo it. */
+.v4c-classic-bar #v4c-mute { display: none !important; }
+#v4c-mute > svg { margin: -3px 0 -3px -2px; vertical-align: 1px; } /* taller than the text, without making the row taller, and centered with the number */
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
+/* The - and + have the same small space on every side, about 4px */
+/* No line between - and + */
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonUp { border-left-color: transparent !important; }
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonDown { border-right-color: transparent !important; }
+:where(html:not(.v4c-classic-bar)) body.v4c-gregorian:not(.hd) #videocontrols > #volumeButtonUp#volumeButtonUp::after { content: none; }
+:where(html:not(.v4c-classic-bar)) #videocontrols > #v4c-mute { padding-right: 8px; padding-left: 8px; }
+#v4c-volume { margin-left: 4px; font-variant-numeric: tabular-nums; }
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonDown { padding-right: 2px; padding-left: 2px; } /* there is space beside the - in its picture */
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonUp { padding-right: 3px; padding-left: 3px; }
+/* On desktop, the space between the icons follows the owner's picture */
+@media (min-width: 768px) {
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #curtaintoggle { padding-right: 12px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #v4c-mute { padding-right: 7px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonDown { padding-right: 3px; padding-left: 5.4px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonUp { padding-right: 6.7px; padding-left: 4.6px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #mediarefresh { padding-right: 7px; padding-left: 7px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #voteskip { padding-left: 7.3px; }
+}
+#v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
+@media (max-width: 767px) {
+  /* Shares of the space before Skip Vid. The padding moves each pair closer together. */
+  #controlsrow { --v4c-buttons: var(--v4c-column) * 3; --v4c-pair: 6px; }
+  body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-buttons) * .162); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-mute { flex: 0 0 max(56px, var(--v4c-buttons) * .286); }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonDown { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-left: var(--v4c-pair); }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-right: var(--v4c-pair); }
+  body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #volumeButtonDown, #volumeButtonUp) { order: 1; }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 0; }
+  body:not(.hd) #mainpage #v4c-volume { font-size: 13px; }
+  /* The box that removes the video is now the first in the row, in place of the volume */
+  body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #v4c-remove-video::after { content: none; }
+  body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #volumeButtonDown#volumeButtonDown::after { content: ""; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown#volumeButtonDown { border-top-left-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #v4c-remove-video#v4c-remove-video { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
+  #v4c-mute > svg { vertical-align: 2px; }
+}
+@media (max-width: 359px) { #controlsrow { --v4c-pair: 3px; } }
+
+/* === COMPACT CONTROL BAR === */
+/* The rest of that option (compact-bar.js): no fullscreen button on desktop. Phones never show it
+   (VIDEO CONTROLS ON MOBILE). Delete this section, and that one in room.js, to undo it. */
+:where(html:not(.v4c-classic-bar)) #videocontrols > #fullscreenbtn { display: none !important; }
 
 /* === YOUR SKIP VOTE === */
 /* Skip Vid is green while your vote is in, and another click takes it back (skip.js). It is dim
@@ -2193,8 +2244,64 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
 #v4c-labs .caret { margin: 0; }
 @media (max-width: 767px) {
   #v4c-labs > button { height: 44px; }
-  #v4c-labs > .dropdown-menu { top: auto; bottom: 100%; } /* it is last in the phone menu, which would cut it off */
+  #v4c-labs > .dropdown-menu { top: auto; bottom: calc(100% - 10px); } /* it is last in the phone menu, which would cut it off */
 }
+
+/* === PATCH NOTES === */
+/* The top button in the beaker's menu and the popup that it opens, from patch-notes.js. While an update
+   is ready, Refresh and Update takes the button's place. Delete this section, and the line in room.js
+   that loads that file, to undo it. */
+#v4c-labs .v4c-patch-notes > a { margin-bottom: 5px; }
+#v4c-labs.v4c-update-ready .v4c-patch-notes { display: none; }
+#v4c-patch-notes .modal-dialog { min-width: 0 !important; max-width: 700px !important; }
+#v4c-patch-notes textarea {
+  height: 60vh;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  tab-size: 4;
+  resize: none;
+  cursor: auto;
+}
+@media (max-width: 767px) {
+  #v4c-patch-notes textarea { font-size: 12px; tab-size: 2; }
+}
+
+/* === ROOM UPDATES === */
+/* The purple beaker with a refresh icon, and Refresh and Update at the top of its menu, while a newer
+   version of the room is ready, from update.js. The pulse and the glare play only once. Delete this section, and the line in room.js that
+   loads that file, to undo it. */
+#v4c-labs { --v4c-update: #b98aff; }
+#v4c-labs > button { position: relative; }
+#v4c-labs.v4c-update-ready > button { opacity: 1; }
+#v4c-labs.v4c-update-ready > button > svg:not(.v4c-update-badge) path[fill="#fff"] { fill: var(--v4c-update); }
+#v4c-labs.v4c-update-ready > button > svg:not(.v4c-update-badge) path[stroke="#fff"] { stroke: var(--v4c-update); }
+#v4c-labs .v4c-update-badge {
+  position: absolute;
+  right: 8px;
+  top: calc(50% + 3px);
+  overflow: visible;
+}
+.v4c-update-badge path { stroke: #111; stroke-width: 9; } /* the gap around the icon */
+.v4c-update-badge path + path { stroke: var(--v4c-update); stroke-width: 3.2; }
+#v4c-labs.v4c-update-pulse > button > svg { animation: v4c-update-pulse 1.4s ease-in-out 2; }
+@keyframes v4c-update-pulse {
+  50% { filter: brightness(1.6) drop-shadow(0 0 5px var(--v4c-update)); }
+}
+/* The green glare, from the bottom left to the top right */
+#v4c-labs .v4c-update-glare > g { transform: translate(-15px, 15px); }
+#v4c-labs.v4c-update-pulse .v4c-update-glare > g { animation: v4c-update-glare 1.4s linear 2; }
+@keyframes v4c-update-glare {
+  to { transform: translate(15px, -15px); }
+}
+#v4c-labs .v4c-update > a { margin-bottom: 5px; }
+#v4c-labs .v4c-update > a,
+#v4c-labs .v4c-update > a:is(:hover, :focus) {
+  background: rgba(155, 89, 255, 0.28);
+  color: #fff;
+}
+#v4c-labs .v4c-update > a:is(:hover, :focus) { background: rgba(155, 89, 255, 0.45); }
+#v4c-labs .v4c-update .fa { color: var(--v4c-update); }
 
 /* === SUGGESTION BOX === */
 /* The notepad beside the beaker and the box that it opens, from suggest.js. Delete this section, and

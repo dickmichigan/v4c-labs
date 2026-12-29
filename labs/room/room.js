@@ -202,6 +202,16 @@ $('body').addClass("halloween");
    this line, and the LABS MENU section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/labs-menu.js');
 
+/* === PATCH NOTES === */
+/* The top button in the beaker's menu, which opens a list of what each push to ?labs changed. Delete
+   this line, and the PATCH NOTES section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/patch-notes.js');
+
+/* === ROOM UPDATES === */
+/* Turns the beaker purple when a newer version of the room is ready, and adds Refresh and Update to
+   the top of its menu. Delete this line, and the ROOM UPDATES section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/update.js');
+
 /* === SUGGESTION BOX === */
 /* The notepad to the right of the beaker, which sends the owner a suggestion. Delete this line, and
    the SUGGESTION BOX section of room.css, to remove it. */
@@ -344,6 +354,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/autoplay.js');
    section of room.css, to go back to the v4c script's eye and Hide Vid. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/curtain.js');
 
+/* === MUTE BUTTON === */
+/* The speaker and volume to the right of the eye, one button that mutes the video for the viewer,
+   with - and + next to it. Delete this line, and the MUTE BUTTON section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/mute.js');
+
 /* === EYE BUTTON ON MOBILE === */
 /* Shelved, so the sound plays on when the eye covers the video on phones, as on desktop. eye.js
    mutes it there. Take out the two slashes to bring it back. */
@@ -355,9 +370,8 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/curtain.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/background.js');
 
 /* === CONNECTION INTERRUPTIONS === */
-/* Hides short connection drops: no notices, alerts or video reload. Adds two options to the labs
-   menu: Hide Connection Interruptions, on at first, and Connection Details, which lists when and why
-   the viewer's connection dropped. Delete this line to remove it all. */
+/* Hides short connection drops: no notices, alerts or video reload. Adds an option to
+   the labs menu, Hide Connection Interruptions, on at first. Delete this line to remove it all. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/connection.js');
 
 /* === SEND KEY IN CHAT === */
@@ -570,6 +584,13 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/info.js');
 /* === SCROLLING TITLES === */
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/titles.js');
+
+/* === COMPACT CONTROL BAR === */
+/* The shorter row of buttons under the video, on desktop. It is an option in the labs menu, on until
+   a viewer turns it off. Phones always have the same row. It needs the mute button. Delete this line,
+   and the COMPACT CONTROL BAR and MUTE BUTTON sections here and in room.css, to go back to the older
+   row for everyone. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/compact-bar.js');
 
 /* === RESTRICTED VIDEOS === */
 /* Lets moderators and up add YouTube videos of up to 2 hours that are age-restricted, or blocked

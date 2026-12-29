@@ -2,13 +2,7 @@
  * The labs button in the top bar: a small beaker to the left of the clocks, with an arrow. It opens
  * a menu like Feature Toggles, with only the options that this version of the room adds.
  *
- * The files with those options add them with RoomLabsMenu.add:
- *   christmas.js  Christmas Theme
- *   alerts.js     Annoying Alerts
- *   complete.js   New Autocomplete
- *   text-size.js  Chat Text Size Buttons
- *   freep.js      Freep Mode
- *   connection.js Hide Connection Interruptions, Connection Details
+ * The files with those options add them with RoomLabsMenu.add. ORDER below lists them all.
  *
  * The styles are in the LABS MENU section of room.css. To remove the button, delete that section and
  * the line in room.js that loads this file. The options then stay as each viewer last had them.
@@ -16,7 +10,24 @@
 (function () {
   if (window.RoomLabsMenu) return;
 
+  // The menu's order, by when each option was added, with the oldest at the top. The files can load
+  // in any order, so put a new option's key at the end here. One that is missing goes to the bottom.
+  var ORDER = [
+    "annoyingAlerts",    // Annoying Alerts, alerts.js
+    "christmas",         // Christmas Theme, christmas.js
+    "tabComplete",       // New Autocomplete, complete.js
+    "hideInterruptions", // Hide Connection Interruptions, connection.js
+    "textSize",          // Chat Text Size Buttons, text-size.js
+    "freep",             // Freep Mode, freep.js
+    "compactBar"         // Compact Control Bar, compact-bar.js
+  ];
+
   var options = {}; // by key: { value, onToggle, item }
+
+  function rank(key) {
+    var i = ORDER.indexOf(key);
+    return i < 0 ? ORDER.length : i;
+  }
 
   var list = $('<ul class="dropdown-menu dropdown-menu-right">');
   var menu = $('<div id="v4c-labs" class="dropdown">').append(
@@ -48,8 +59,8 @@
           draw(option);
           option.onToggle({ value: option.value });
         });
-        // By name, because the files can load in any order
-        var after = list.children().filter(function () { return $(this).text().trim() > label; }).first();
+        option.item.data("rank", rank(key));
+        var after = list.children().filter(function () { return $(this).data("rank") > rank(key); }).first();
         if (after.length) option.item.insertBefore(after);
         else option.item.appendTo(list);
       }

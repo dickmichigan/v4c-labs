@@ -1,5 +1,5 @@
 /*
- * Makes short connection drops go unnoticed, and records why they happen.
+ * Makes short connection drops go unnoticed.
  *
  * CyTube's page reconnects by itself within a second or two of losing the server. This can't stop
  * the drops, which happen between the viewer and CyTube's server, but it hides what follows them.
@@ -28,10 +28,6 @@
  * starts turned on. Turned off, everything is as CyTube and the v4c script make it. The choice is
  * saved in the viewer's browser.
  *
- * Connection Details, another option in that menu that starts turned off, lists the
- * latest drops in chat, with the time and cause of each, and adds a line for every new one. Only
- * this viewer sees them. The list is kept in the viewer's browser and is never sent anywhere.
- *
  * Being kicked, first opening the room, longer drops and tabs that left the room on purpose
  * (share.js) look as they always did.
  *
@@ -43,74 +39,16 @@
   var QUIET_FOR = 10000; // ms without a connection before chat says so
   var SEND_WITHIN = 60000; // ms a message can wait before it is too old to send
   var REJOIN_WAIT = 15000; // ms for the server to let the viewer back in
-  var KEEP = 50; // drops to remember
-  var LIST = 10; // drops to list when the option is turned on
-  var BEAT = 10000; // ms
-  var ASLEEP = 90000; // ms without a beat. Browsers slow hidden pages to one a minute
 
   var START_ON = true; // hiding, for anyone who hasn't chosen
   var HIDE_KEY = CHANNEL.name + "_hideInterruptions";
-  var KEY = CHANNEL.name + "_connectionDetails";
-  var LOG_KEY = CHANNEL.name + "_connectionLog";
-
-  var CAUSES = {
-    "transport close": "the server or the network closed the connection",
-    "transport error": "the network failed",
-    "ping timeout": "nothing arrived from the server for over 2 minutes",
-    "io server disconnect": "the server ended the connection",
-    "io client disconnect": "this page ended the connection"
-  };
 
   var hide = getOrDefault(HIDE_KEY, START_ON) === true;
-  var details = getOrDefault(KEY, false) === true;
-  var drop = null; // the current one, or null while connected
-  var since = Date.now(); // when this connection started, or when this file loaded
+  var dropped = false; // whether the connection is down
   var told = false; // whether chat has said that the connection is lost
   var quietTimer = 0;
 
   function gone() { return window.KICKED || window.RoomLeft === true; }
-
-  /* --- The record --- */
-
-  function read() {
-    try {
-      var saved = JSON.parse(localStorage.getItem(LOG_KEY));
-      return Array.isArray(saved) ? saved : [];
-    } catch (e) { return []; }
-  }
-
-  function save(entry) {
-    var list = read().filter(function (old) { return old.at !== entry.at; }); // another tab may have added some
-    list.push(entry);
-    try { localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(-KEEP))); } catch (e) { /* full or blocked */ }
-  }
-
-  // A page that the browser or computer put to sleep misses beats
-  var beat = Date.now();
-  var slept = null; // the last long gap: { until, ms }
-  function onBeat() {
-    var now = Date.now();
-    if (now - beat > ASLEEP) slept = { until: now, ms: now - beat };
-    beat = now;
-  }
-  setInterval(onBeat, BEAT);
-
-  function length(ms) {
-    var s = Math.round(ms / 1000);
-    if (s < 60) return s + "s";
-    var m = Math.round(s / 60);
-    return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + m % 60 + "m";
-  }
-
-  function describe(entry) {
-    var parts = [CAUSES[entry.reason] || entry.reason || "unknown cause"];
-    if (entry.asleep) parts.push("this page had been asleep for " + length(entry.asleep));
-    else if (entry.hidden) parts.push("this page was in the background");
-    if (entry.offline) parts.push("this device was offline");
-    parts.push("connected for " + length(entry.up) + " before that");
-    parts.push(entry.down === null ? "not back yet when last recorded" : "back after " + length(entry.down));
-    return new Date(entry.at).toLocaleString() + ": " + parts.join(", ") + ".";
-  }
 
   function say(text) {
     $("<div/>").addClass("server-msg-reconnect").text(text).appendTo("#messagebuffer");
@@ -132,18 +70,7 @@
   // CyTube looks these two up each time, so replacing them is enough
   Callbacks.disconnect = function (reason) {
     if (gone()) return siteDisconnect.apply(this, arguments);
-    onBeat();
-    var now = Date.now();
-    drop = {
-      at: now,
-      reason: String(reason || ""),
-      up: now - since,
-      down: null,
-      hidden: document.hidden,
-      offline: navigator.onLine === false,
-      asleep: slept && now - slept.until < 5000 ? slept.ms : 0
-    };
-    save(drop);
+    dropped = true;
     lastChat = Math.max(lastChat, LASTCHAT.time);
     skipVote = $("#voteskip").attr("aria-pressed") === "true" ? PL_CURRENT : null; // see skip.js
     told = false;
@@ -159,16 +86,10 @@
     var last = chat && chat.lastElementChild;
     var result = siteConnect.apply(this, arguments);
     var line = chat && chat.lastElementChild;
-    if (drop && !told && line !== last && line.matches(".server-msg-reconnect")) line.remove();
+    if (dropped && !told && line !== last && line.matches(".server-msg-reconnect")) line.remove();
 
-    since = Date.now();
-    if (drop) {
-      if (hide) startResync();
-      drop.down = since - drop.at;
-      save(drop);
-      if (details) say("Connection lost " + describe(drop));
-    }
-    drop = null;
+    if (dropped && hide) startResync();
+    dropped = false;
     told = false;
     if (held.length) sendWhenBack();
     return result;
@@ -421,36 +342,24 @@
     };
   }
 
-  /* --- The options --- */
+  /* --- The option --- */
 
   function setHide(value) {
     hide = value;
     setOpt(HIDE_KEY, hide);
     if (hide) return;
     resyncUntil = 0;
-    if (drop) tellLost();
+    if (dropped) tellLost();
     Object.keys(leaving).forEach(function (name) { finish(name, leaving[name].waiting); });
   }
 
-  function setDetails(value) {
-    details = value;
-    setOpt(KEY, details);
-    if (!details) return;
-    var list = read().slice(-LIST);
-    if (!list.length) return say("Connection Details is on. No drops recorded in this browser yet.");
-    say("Latest connection drops in this browser:");
-    list.forEach(function (entry) { say(describe(entry)); });
-  }
-
   var tries = 0;
-  (function addOptions() {
+  (function addOption() {
     if (window.RoomLabsMenu) {
-      RoomLabsMenu.add("connectionDetails", "Connection Details",
-        function (option) { setDetails(option.value); }, details);
       RoomLabsMenu.add("hideInterruptions", "Hide Connection Interruptions",
         function (option) { setHide(option.value); }, hide);
-    } else if (++tries < 240) setTimeout(addOptions, 250); // the menu is still loading
+    } else if (++tries < 240) setTimeout(addOption, 250); // the menu is still loading
   })();
 
-  window.RoomConnection = { drops: read };
+  window.RoomConnection = true;
 })();
