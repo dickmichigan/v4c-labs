@@ -560,6 +560,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/skip.js');
 /* A bell on each playlist item that pings you when it plays. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 
+/* === HIDE PLAYLIST BUTTONS === */
+/* Makes "Hide playlist buttons by default" in Options work for moderators, and without a refresh.
+   Delete this line to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-buttons.js');
+
 /* === POLL SOUND === */
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
