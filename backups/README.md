@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-playlist-buttons` | "Hide playlist buttons by default" working for moderators (`playlist-buttons.js`), and double-tapping Tab no longer completing a word (`complete.js`), plus everything before it. Also in `labs/`, as 12/29.1, without the achievements |
 | `2026-12-29-snappier` | Tab moving through the autocomplete list when it is pressed instead of let go, a faster list (`complete.js`), and less work for the browser on every message (`room.css`, `room.js`, `titles.js`, `users.js`), plus everything before it |
 | `2026-12-29-russia-region` | YouTube videos blocked in Russia get copied like those in the other major regions (`restricted.js` and the video server), plus everything before it. Also in `labs/`, as 12/28.3, along with sending on Enter in autocomplete (`complete.js`), the White Chat fix and the purple arrow (`room.css`) |
 | `2026-12-29-fading-options` | The quick options in cinema mode disappearing 2 seconds after the mouse last moved over the video (`quick-options.js`), plus everything before it. Also in `labs/` as `2026-12-28-cozy-mode`, without the achievements |
@@ -67,7 +68,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`. `labs/` is different: it holds the versions published to `?labs`, which `labs/publish.sh --restore NAME` puts back.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js`, `achievements.js`, `update.js`, `patch-notes.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js`, `achievements.js`, `update.js`, `patch-notes.js`, `playlist-buttons.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 

@@ -555,6 +555,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/skip.js');
 /* A bell on each playlist item that pings you when it plays. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/bells.js');
 
+/* === HIDE PLAYLIST BUTTONS === */
+/* Makes "Hide playlist buttons by default" in Options work for moderators, and without a refresh.
+   Delete this line to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-buttons.js');
+
 /* === POLL SOUND === */
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/polls.js');
@@ -642,8 +647,8 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/quick-options.js'
 
 
 /* === CINEMA SCROLLBAR === */
-/* Marks when the mouse is at the right edge of the window, where the page's scrollbar is. room.css
-   uses it to show that scrollbar in cinema mode. Delete this section, and the CINEMA SCROLLBAR
+/* Marks cinema mode, and when the mouse is at the right edge of the window, where the page's scrollbar
+   is. room.css uses both to show that scrollbar only then. Delete this section, and the CINEMA SCROLLBAR
    section of room.css, to undo it. */
 (function () {
   if (window.RoomEdge) return;
@@ -657,6 +662,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/quick-options.js'
   document.addEventListener("mousemove", check, { passive: true });
   document.addEventListener("mouseover", check, { passive: true }); // going into an embedded player
   root.addEventListener("mouseleave", function () { mark(false); });
+  function follow() { root.toggleAttribute("data-v4c-cinema", document.body.classList.contains("fw")); }
+  new MutationObserver(follow).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  follow();
 })();
 
 
@@ -699,6 +707,22 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/quick-options.js'
   function light(on) { chat.classList.toggle("v4c-clock-hover", on); }
   chat.addEventListener("mouseover", function (e) { light(!!e.target.closest(".timestamp")); });
   chat.addEventListener("mouseleave", function () { light(false); });
+})();
+
+
+/* === WHITE CHAT === */
+/* Puts a class on the page while the v4c script's White Chat option is on, for the WHITE CHAT section
+   of room.css. The script adds and removes #whiteChat in the chat's box when the option changes.
+   Delete this section, and that one, to undo it. */
+(function () {
+  var wrap = document.getElementById("chatwrap");
+  if (!wrap || window.RoomWhiteChat) return;
+  function match() {
+    document.documentElement.classList.toggle("v4c-white-chat", !!document.getElementById("whiteChat"));
+  }
+  window.RoomWhiteChat = new MutationObserver(match);
+  window.RoomWhiteChat.observe(wrap, { childList: true });
+  match();
 })();
 
 

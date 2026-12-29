@@ -233,10 +233,11 @@
     }
 
     function openBox(entry, locked) {
-      closeBox();
+      // Before closing the last one, or the browser has to lay out the page twice
       var row = entry[0].getBoundingClientRect();
-      user = { entry: entry, name: entry.data("name"), expanded: false,
-        top: row.top + row.height / 2 - NAME_MIDDLE - chat.getBoundingClientRect().top };
+      var top = row.top + row.height / 2 - NAME_MIDDLE - chat.getBoundingClientRect().top;
+      closeBox();
+      user = { entry: entry, name: entry.data("name"), expanded: false, top: top };
       box = make("div");
       box.id = "v4c-user";
       box.addEventListener("touchmove", onSwipe, { passive: false });
