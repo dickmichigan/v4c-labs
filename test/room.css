@@ -855,6 +855,18 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
 }
 @media (hover: hover) { html #videocontrols > .v4c-on.v4c-on.v4c-on:hover { background-color: #d07a12 !important; } } /* or it sticks after a tap */
 
+/* === MUTE BUTTON === */
+/* The speaker to the right of the eye (mute.js), crossed out and orange while the sound is off. On
+   phones it makes seven buttons before Skip Vid, which share the space equally. Delete this section,
+   and the line in room.js that loads mute.js, to undo it. */
+#v4c-mute > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
+#v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
+@media (max-width: 767px) {
+  body:not(.hd) #mainpage #videocontrols > .btn { flex-basis: calc(var(--v4c-column) * 3 / 7); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-mute { order: 1; }
+  #v4c-mute > svg { vertical-align: 2px; }
+}
+
 /* === YOUR SKIP VOTE === */
 /* Skip Vid is green while your vote is in, and another click takes it back (skip.js). It is dim
    for people who can't vote. Delete
