@@ -17,6 +17,10 @@
  *
  * Refreshing the page brings the video back.
  *
+ * On desktop, viewers can turn off Compact Control Bar (compact-bar.js) for the older row of buttons.
+ * The box is then gone, Hide Vid is back, and the eye only moves the curtain, as in the v4c script.
+ * Switching between the two always brings the video back.
+ *
  * To remove it, delete the line in room.js that loads this file, and the HIDE AND REMOVE VIDEO
  * section of room.css. The eye then only moves the curtain, and Hide Vid comes back.
  */
@@ -28,6 +32,8 @@
     'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   var eye, box, curtain;
+  var classic = false; // the older row of buttons, without the box
+  var eyeTitle = ""; // from the v4c script
   var closed = false; // the curtain
   var closedAt = 0;
   var wanted = false; // whether the video should be removed, which waits for the curtain
@@ -192,6 +198,7 @@
   }
 
   function onEye() {
+    if (classic) return curtain.toggleClass("curtainClosed");
     if (closed) open();
     else close();
     show();
@@ -211,6 +218,31 @@
     else remove();
   }
 
+  // Brings the video back first, so that it never stays hidden by a button that is gone
+  function setClassic(value) {
+    if (!box || value === classic) return; // setUp calls this again
+    if (classic) {
+      // Hide Vid also turns the sound off. Another click turns it on again.
+      var hideVid = $("#plctrlsHideVid");
+      if (hideVid.data("hideMutedByButton")) {
+        curtain.addClass("curtainClosed"); // the eye may have opened it since
+        hideVid.trigger("click");
+      }
+    } else {
+      open();
+    }
+    classic = value;
+    show();
+    if (classic) {
+      box.detach(); // not just hidden, so that the eye gets the row's round corner
+      eye.attr("title", eyeTitle).removeAttr("aria-label");
+    } else {
+      box.insertBefore(eye);
+    }
+  }
+
+  window.RoomCurtain = { removed: function () { return removed; }, setClassic: setClassic };
+
   // The v4c script adds the eye and the curtain once it has loaded
   var tries = 0;
   (function setUp() {
@@ -221,11 +253,11 @@
       return;
     }
     closed = curtain.hasClass("curtainClosed");
+    eyeTitle = eye.attr("title");
     box = $('<button type="button" id="v4c-remove-video" class="btn btn-sm btn-default">')
       .html(ICON).on("click", onBox).insertBefore(eye);
     eye.off("click").on("click", onEye); // in place of the v4c script's own, which only moves the curtain
     show();
+    if (window.RoomCompactBar) RoomCompactBar.arrange(); // or it does so when it loads
   })();
-
-  window.RoomCurtain = { removed: function () { return removed; } };
 })();
