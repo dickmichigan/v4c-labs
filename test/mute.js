@@ -236,7 +236,7 @@
         .observe(from, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["style"] });
     }
     showNumber();
-    $("#volumeButtonDown").html(sign("M1 5h8")).insertAfter(number);
+    $("#volumeButtonDown").html(sign("M2 5h6")).insertAfter(number);
     $("#volumeButtonUp").html(sign("M1 5h8M5 1v8"))
       .insertAfter($("#volumeButtonDown")[0] || number);
   }
