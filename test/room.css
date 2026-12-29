@@ -1034,7 +1034,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   background-image: linear-gradient(rgba(125, 195, 70, 0.15), rgba(125, 195, 70, 0.15)) !important;
 }
 #rightpane #queue#queue > .v4c-same-user::before { /* the number, a little fainter */
-  background-image: linear-gradient(rgba(125, 195, 70, 0.1), rgba(125, 195, 70, 0.1));
+  background-image: linear-gradient(rgba(125, 195, 70, 0.125), rgba(125, 195, 70, 0.125));
 }
 
 /* How many videos the person has, and how long they are together. The highlight's green, but lighter,
@@ -1077,7 +1077,7 @@ html.lightsout #rightpane #queue#queue > .my_queued_media.queue_active { backgro
   background-image: linear-gradient(rgba(190, 145, 245, 0.15), rgba(190, 145, 245, 0.15)) !important;
 }
 #rightpane #queue#queue > .my_queued_media:not(.v4c-same-user)::before { /* the number, a little fainter */
-  background-image: linear-gradient(rgba(190, 145, 245, 0.1), rgba(190, 145, 245, 0.1));
+  background-image: linear-gradient(rgba(190, 145, 245, 0.125), rgba(190, 145, 245, 0.125));
 }
 
 /* === PLAYLIST DRAGGING === */
