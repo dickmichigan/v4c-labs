@@ -349,6 +349,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
    section of room.css, to go back to the v4c script's eye and Hide Vid. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/curtain.js');
 
+/* === MUTE BUTTON === */
+/* The speaker to the right of the eye, which mutes the video for the viewer. Delete this line, and
+   the MUTE BUTTON section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/mute.js');
+
 /* === EYE BUTTON ON MOBILE === */
 /* Shelved, so the sound plays on when the eye covers the video on phones, as on desktop. eye.js
    mutes it there. Take out the two slashes to bring it back. */
