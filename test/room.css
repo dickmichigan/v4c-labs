@@ -714,7 +714,7 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 /* === NO VIDEO SIZE BUTTONS === */
 /* Hides the + and - above the video, now that the gaps can be dragged instead.
    Delete this section to undo it. */
-:where(body:not(.v4c-pregorian)) #resize-video-smaller, :where(body:not(.v4c-pregorian)) #resize-video-larger { display: none !important; }
+#resize-video-smaller, #resize-video-larger { display: none !important; }
 
 /* === FLAT BUTTON ROWS === */
 /* The rows of buttons under the video and the chat: one flat dark grey bar each, with a
