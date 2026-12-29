@@ -923,9 +923,9 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 /* === PLAYLIST BOXES === */
 /* Playlist numbers centered in a dark grey column, in line with the left of the video,
    with the item count and total time in a matching bar. Everything is flush, with a 1px
-   faint grey line between items. Delete this section to undo it. */
+   faint line between items. For brighter lines, raise the 0.1 in all three. Delete this section to undo it. */
 #rightpane #queue {
-  padding-left: 34px; /* the number column */
+  padding-left: 28px; /* the number column */
   counter-reset: v4c-item;
   list-style: none;
 }
@@ -936,34 +936,34 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   border: 0;
   counter-increment: v4c-item;
 }
-#rightpane #queue > li + li { border-top: 1px solid #4b4f55; }
+#rightpane #queue > li + li { border-top: 1px solid rgba(255, 255, 255, 0.1); }
 #rightpane #queue > li::before {
   content: counter(v4c-item);
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -34px;
+  left: -28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
+  width: 28px;
   background-color: #222428;
   color: #ccc;
   font-size: 12px;
 }
 #rightpane #queue > li + li::before { /* carries the line across the number */
   top: -1px;
-  border-top: 1px solid #4b4f55;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 #rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
 #rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
 #rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
 #rightpane #plmeta {
   padding: 4px 0;
-  border-top: 1px solid #4b4f55 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
   background-color: #222428 !important;
 }
-#rightpane #plcount { margin-left: 40px; } /* in line with the titles */
+#rightpane #plcount { margin-left: 34px; } /* in line with the titles */
 #rightpane #pllength { margin-right: 6px; }
 
 /* === PLAYLIST BELLS === */
