@@ -844,9 +844,10 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
 
 /* === HIDE AND REMOVE VIDEO === */
 /* The eye and the crossed out box (curtain.js) are orange while the video is covered or removed.
-   They replace the v4c script's Hide Vid. Delete this section, and the line in room.js that loads
+   They replace the v4c script's Hide Vid, except on desktop while Compact Control Bar
+   (compact-bar.js) is off. Delete this section, and the line in room.js that loads
    curtain.js, to undo it. */
-#videocontrols > #plctrlsHideVid { display: none !important; }
+:where(html:not(.v4c-classic-bar)) #videocontrols > #plctrlsHideVid { display: none !important; }
 #v4c-remove-video > svg { margin: -3px 0; vertical-align: 2px; } /* taller than the text, without making the row taller */
 :is(#v4c-remove-video, #curtaintoggle):focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the themes */
