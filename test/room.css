@@ -862,14 +862,14 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
    undo it. */
 #v4c-mute > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
 #videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
-/* Even gaps: 10px at the ends of each pair, and between the speaker and its number */
+/* Even gaps of about 11px between the speaker, its number, - and + */
 #videocontrols > #v4c-mute { padding-right: 5px; padding-left: 10px; }
 /* No lines between the speaker and its number, or between - and + */
 #videocontrols > :is(#v4c-volume, #volumeButtonUp) { border-left-color: transparent !important; }
 #videocontrols > :is(#v4c-mute, #volumeButtonDown) { border-right-color: transparent !important; }
 body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volumeButtonUp#volumeButtonUp)::after { content: none; }
-#videocontrols > #v4c-volume { padding-right: 10px; padding-left: 5px; pointer-events: none; font-variant-numeric: tabular-nums; }
-#videocontrols > #volumeButtonDown { padding-right: 3px; padding-left: 8px; } /* there is space beside the - in its picture */
+#videocontrols > #v4c-volume { padding-right: 7px; padding-left: 5px; pointer-events: none; font-variant-numeric: tabular-nums; }
+#videocontrols > #volumeButtonDown { padding-right: 3px; padding-left: 3px; } /* there is space beside the - in its picture */
 #videocontrols > #volumeButtonUp { padding-right: 9px; padding-left: 4px; }
 @media (hover: hover) { html #videocontrols > #v4c-mute:hover + .v4c-on.v4c-on.v4c-on { background-color: #d07a12 !important; } } /* they light up as one */
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
