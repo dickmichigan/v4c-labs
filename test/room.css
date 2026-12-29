@@ -856,14 +856,25 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
 @media (hover: hover) { html #videocontrols > .v4c-on.v4c-on.v4c-on:hover { background-color: #d07a12 !important; } } /* or it sticks after a tap */
 
 /* === MUTE BUTTON === */
-/* The speaker to the right of the eye (mute.js), crossed out and orange while the sound is off. On
-   phones it makes seven buttons before Skip Vid, which share the space equally. Delete this section,
-   and the line in room.js that loads mute.js, to undo it. */
+/* The speaker to the right of the eye (mute.js), crossed out and orange while the sound is off. Then
+   the volume, which is only for reading and turns the same orange while the sound is off, and - and +. On
+   phones it makes seven before Skip Vid, which share the space equally. Delete this section, and the
+   line in room.js that loads mute.js, to undo it. */
 #v4c-mute > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
+#videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
+#v4c-volume { pointer-events: none; font-variant-numeric: tabular-nums; }
+html #videocontrols > #v4c-volume#v4c-volume.v4c-silent { color: #b8690a !important; } /* the mute button's orange */
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 @media (max-width: 767px) {
   body:not(.hd) #mainpage #videocontrols > .btn { flex-basis: calc(var(--v4c-column) * 3 / 7); }
-  body:not(.hd) #mainpage #videocontrols > #v4c-mute { order: 1; }
+  body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #v4c-volume, #volumeButtonDown, #volumeButtonUp) { order: 1; }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 0; }
+  body:not(.hd) #mainpage #videocontrols > #v4c-volume { font-size: 13px; line-height: 38px; }
+  /* The box that removes the video is now the first in the row, in place of the volume */
+  body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #v4c-remove-video::after { content: none; }
+  body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #volumeButtonDown#volumeButtonDown::after { content: ""; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown#volumeButtonDown { border-top-left-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #v4c-remove-video#v4c-remove-video { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
   #v4c-mute > svg { vertical-align: 2px; }
 }
 

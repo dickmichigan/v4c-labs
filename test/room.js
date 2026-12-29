@@ -350,8 +350,8 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/autoplay.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/curtain.js');
 
 /* === MUTE BUTTON === */
-/* The speaker to the right of the eye, which mutes the video for the viewer. Delete this line, and
-   the MUTE BUTTON section of room.css, to remove it. */
+/* The speaker to the right of the eye, which mutes the video for the viewer, with the volume, - and + next
+   to it. Delete this line, and the MUTE BUTTON section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/mute.js');
 
 /* === EYE BUTTON ON MOBILE === */

@@ -5,8 +5,13 @@
  * the box next to it (curtain.js). It stays muted for the next videos and after a refresh, until the
  * sound is turned on again. That brings back the volume from before.
  *
- * It always shows whether there is sound, whatever turned it off: this button, the number between
- * the volume buttons, or the player's own controls. On phones that also goes for a video that the
+ * It also puts the volume next to it: the number, then - and +. The number is only for reading, with
+ * orange text while the sound is off. It copies the v4c script's own number button, which is hidden
+ * because that script keeps coloring it. The - and + are the v4c script's volume buttons with other
+ * icons.
+ *
+ * It always shows whether there is sound, whatever turned it off: this button, turning the
+ * volume down to zero, or the player's own controls. On phones that also goes for a video that the
  * browser only plays without sound at first (autoplay.js).
  *
  * To remove it, delete the MUTE BUTTON sections of room.js and room.css. Anyone who was muted has to
@@ -34,6 +39,7 @@
   var FIXED_VOLUME = probe.volume !== 0.5;
 
   var button = null;
+  var number = null;
   var muted = VOLUME === 0;
   var before = VOLUME > 0 ? VOLUME : Number(getOpt(KEY)); // the volume to bring back
   if (!(before > 0 && before <= 1)) before = 0.5;
@@ -96,9 +102,8 @@
     if (window.PLAYER) PLAYER.setVolume(volume);
   }
 
-  // The number between the volume buttons. The v4c script updates it with this handler.
+  // The volume number. The v4c script updates it with this handler.
   function updateNumber() {
-    if (muted) $("#volumeButtonIndicator").data("preMutedVolume", before); // what clicking it brings back
     $(document).triggerHandler("visibilitychange.v4cVol");
   }
 
@@ -124,6 +129,7 @@
     if (!button) return;
     var off = silent();
     if (button.data("silent") === off) return;
+    number.toggleClass("v4c-silent", off);
     var title = off ? "Unmute" : "Mute";
     button.data("silent", off).html(off ? OFF : ON).toggleClass("v4c-on", off)
       .attr({ title: title, "aria-label": title });
@@ -202,8 +208,26 @@
   document.addEventListener("loadstart", onMedia, true);
   document.addEventListener("play", onMedia, true);
   document.addEventListener("visibilitychange", settle);
-  $(document).on("click.v4cMute", "#volumeButtonUp, #volumeButtonDown, #volumeButtonIndicator", onVolumeButton);
+  $(document).on("click.v4cMute", "#volumeButtonUp, #volumeButtonDown", onVolumeButton);
   setInterval(check, CHECK_EVERY);
+
+  // Text, and whether the viewer has hidden the volume controls in the v4c script's options
+  function copyNumber(from) {
+    number.text(from.textContent)[0].style.display = from.style.display;
+  }
+
+  function addVolume() {
+    var from = $("#volumeButtonIndicator")[0];
+    number = $('<span id="v4c-volume" class="btn btn-sm btn-default">').insertAfter(button);
+    if (from) {
+      copyNumber(from);
+      new MutationObserver(function () { copyNumber(from); })
+        .observe(from, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+    }
+    $("#volumeButtonDown").html('<span class="glyphicon glyphicon-minus"></span>').insertAfter(number);
+    $("#volumeButtonUp").html('<span class="glyphicon glyphicon-plus"></span>')
+      .insertAfter($("#volumeButtonDown")[0] || number);
+  }
 
   // The v4c script adds the eye once it has loaded
   var tries = 0;
@@ -215,6 +239,7 @@
     }
     button = $('<button type="button" id="v4c-mute" class="btn btn-sm btn-default">')
       .on("pointerdown", onPress).on("click", onClick).insertAfter(eye);
+    addVolume();
     show();
     if (muted) updateNumber();
   })();
