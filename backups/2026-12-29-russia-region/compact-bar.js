@@ -2,17 +2,19 @@
  * Compact Control Bar, an option in the labs menu (labs-menu.js). It starts turned on.
  *
  * It is the row of buttons under the video, on desktop only. While it is on:
+ *   - the box that removes the video is to the left of the eye, and both are lit while in use (curtain.js)
  *   - the mute button with the volume (mute.js) is to the right of the eye, followed by a plain - and +
  *   - the playlist links button is in the row on the left, after Manage playlists
  *   - there is no fullscreen button, and the icons are closer together
- * While it is off, the row is as it was before that: the v4c script's volume buttons with the number
- * between them, then reload, fullscreen and playlist links. The sound stays as it is. If it was off,
- * a click on the number turns it on.
+ * While it is off, the row is the v4c script's own: the eye, the volume buttons with the number between
+ * them, reload, fullscreen, playlist links and Hide Vid. Switching brings back a hidden video. The sound
+ * stays as it is. If it was off, a click on the number turns it on.
  *
  * Phones, and windows as narrow as one, always have the same row, whatever the option says.
  *
  * This puts the buttons in their places. For the rest, the page has the class "v4c-classic-bar"
- * while the older row shows, which the MUTE BUTTON and COMPACT CONTROL BAR sections of room.css use.
+ * while the older row shows, which the HIDE AND REMOVE VIDEO, MUTE BUTTON and
+ * COMPACT CONTROL BAR sections of room.css use.
  *
  * To remove the option and keep the compact row, make "on" always true and take out addOption. To go
  * back to the older row, see the MUTE BUTTON and COMPACT CONTROL BAR sections of room.js.
@@ -41,6 +43,8 @@
     var compact = on || phone.matches;
     document.documentElement.classList.toggle("v4c-classic-bar", !compact);
     $("#getplaylist").insertAfter(compact ? "#showplaylistmanager" : "#fullscreenbtn");
+
+    if (window.RoomCurtain) RoomCurtain.setClassic(!compact); // curtain.js also calls this again
 
     var mute = $("#v4c-mute"); // mute.js calls this again once it is there
     if (!mute.length) return;
