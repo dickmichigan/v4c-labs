@@ -119,6 +119,8 @@
 
   var SPACE_LEFT = 26; // px between the playlist buttons and the line
   var SPACE_RIGHT = 12; // at least this much before the buttons on the right
+  var NAME_MAX = 15; // letters of a name that show
+  var NAME_FADE = 12; // where a longer one starts to fade
   var line = document.createElement("div");
   line.id = "v4c-user-total";
   var row = document.getElementById("rightcontrols");
@@ -135,6 +137,17 @@
   function bold(text) {
     var b = document.createElement("b");
     b.textContent = text;
+    return b;
+  }
+
+  // A name that is too long is cut off, with its last letters fading out
+  function shortName(name) {
+    if (name.length <= NAME_MAX) return bold(name);
+    var b = bold(name.slice(0, NAME_FADE));
+    var end = document.createElement("span");
+    end.className = "v4c-name-end";
+    end.textContent = name.slice(NAME_FADE, NAME_MAX);
+    b.appendChild(end);
     return b;
   }
 
@@ -171,7 +184,7 @@
       seconds += (media && Number(media.seconds)) || 0; // livestreams have no length
     });
     line.textContent = "";
-    line.append(bold(chosen), " ~ ", bold(theirs.length), theirs.length === 1 ? " Video, " : " Videos, ",
+    line.append(shortName(chosen), " ~ ", bold(theirs.length), theirs.length === 1 ? " Video, " : " Videos, ",
       bold(clock(seconds)), " Playlist Time");
     place();
   }

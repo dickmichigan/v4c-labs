@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-playlist-total-names` | The line with a highlighted person's total in its final form, with bold name and numbers and long names fading out (`playlist-names.js`), plus everything before it |
 | `2026-12-29-playlist-user-total` | The line with a highlighted person's number of videos and total time (`playlist-names.js`), the fainter, yellower green and the purple matched to it (`room.css`), plus everything before it |
 | `2026-12-29-drag-time-until` | The time until a dragged video would play, on the green line (`playlist-drag.js`), plus everything before it |
 | `2026-12-29-playlist-names` | The time till a video plays to the left of the name, and a click on a name highlighting everything from that person (`playlist-names.js`), plus everything before it. The one below is from just before it |
