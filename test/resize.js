@@ -434,16 +434,6 @@
 
   window.addEventListener("resize", schedule);
 
-  // The + and - above the video, which only Pregorian shows, change CyTube's own column widths.
-  // A dragged width would hide that, so it goes first.
-  function onSizeButton(e) {
-    if (!state.video || !e.target.closest("#resize-video-smaller, #resize-video-larger")) return;
-    state.video = null;
-    refresh();
-    save();
-  }
-  document.addEventListener("click", onSizeButton, true);
-
   // The body's classes, without the ones that never move the columns: users.js adds one each
   // time its box opens or closes, and the v4c-rz ones are this file's own
   function layoutClasses() {
@@ -483,7 +473,6 @@
       onChange.disconnect();
       onMove.disconnect();
       window.removeEventListener("resize", schedule);
-      document.removeEventListener("click", onSizeButton, true);
       layer.remove();
       style.remove();
       root.style.removeProperty("--v4c-lift-video");
