@@ -202,6 +202,16 @@ $('body').addClass("halloween");
    this line, and the LABS MENU section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/labs-menu.js');
 
+/* === PATCH NOTES === */
+/* The top button in the beaker's menu, which opens a list of what each push to ?labs changed. Delete
+   this line, and the PATCH NOTES section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/patch-notes.js');
+
+/* === ROOM UPDATES === */
+/* Turns the beaker purple when a newer version of the room is ready, and adds Refresh and Update to
+   the top of its menu. Delete this line, and the ROOM UPDATES section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/update.js');
+
 /* === SUGGESTION BOX === */
 /* The notepad to the right of the beaker, which sends the owner a suggestion. Delete this line, and
    the SUGGESTION BOX section of room.css, to remove it. */
