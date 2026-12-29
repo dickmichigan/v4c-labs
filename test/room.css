@@ -1024,7 +1024,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   z-index: 1040; /* over the top bar, under CyTube's windows */
   pointer-events: none;
 }
-#v4c-drag-line { height: 3px; background: #5cb870; }
+#v4c-drag-line { height: 3px; background: rgba(92, 184, 112, 0.6); } /* for a fainter line, lower the 0.6 */
 #v4c-drag-label {
   max-width: min(320px, 80vw);
   padding: 4px 8px;
