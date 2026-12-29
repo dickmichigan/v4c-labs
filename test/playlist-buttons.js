@@ -11,11 +11,25 @@
  *
  * Right-clicking a video still opens its buttons.
  *
+ * It also marks the playlist while the v4c script's "Toggle playlist collapse" button has hidden all
+ * the buttons, for THIN PLAYLIST ROWS in room.css. That section works without this file for buttons
+ * that are hidden in the ways above.
+ *
  * To remove it, delete the line in room.js that loads this file.
  */
 (function () {
   if (window.RoomPlaylistButtons || !window.saveUserOptions) return;
   window.RoomPlaylistButtons = true;
+
+  /* --- Toggle playlist collapse --- */
+
+  // The v4c script adds the button later, and handles the click before it gets here
+  var queue = $("#queue");
+  function markCollapsed() { queue.toggleClass("v4c-collapsed", queue.data("shrink") === true); }
+  $("#plcontrol").on("click", "#shrinkplaylist", markCollapsed);
+  markCollapsed();
+
+  /* --- The two options --- */
 
   var MODERATOR = 2; // the v4c script's option is only for this rank and up
   var KEY = CHANNEL.name + "_displayOpts"; // where the v4c script saves Hide Options
