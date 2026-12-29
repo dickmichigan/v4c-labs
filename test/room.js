@@ -586,6 +586,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-drag.js');
    move it to. Delete this line, and the PLAYLIST NUMBERS section of room.css, to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-number.js');
 
+/* === PLAYLIST COUNT === */
+/* Counts the videos that are really in the playlist, because CyTube's own count can be too high.
+   Delete this line to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-count.js');
+
 /* === POLL SOUND === */
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
