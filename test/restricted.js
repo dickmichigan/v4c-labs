@@ -4,8 +4,9 @@
  *
  * Adding one: CyTube refuses age-restricted videos, because YouTube doesn't let them play on other
  * sites. When it does, this asks the service for a copy, and adds it once it is ready, in the place
- * that was chosen. Until then CyTube's progress bar fills up. CyTube adds region-blocked videos with a warning, so there the copy takes the
- * video's place, unless that one is already playing or gone. This page has to stay open meanwhile.
+ * that was chosen. Until then CyTube's progress bar fills up. CyTube adds region-blocked videos with
+ * a warning, so there the copy takes the video's place, unless that one is already playing or gone.
+ * Chat only says once that the video was added. This page has to stay open meanwhile.
  *
  * Copies look like YouTube videos with a purple icon, from the RESTRICTED VIDEOS section of
  * room.css. Everywhere the room shows their link, it is the one of the original YouTube video. For
@@ -65,6 +66,7 @@
   var busy = {}; // YouTube IDs that are waiting for a copy
   var blocked = {}; // YouTube ID -> its number in the playlist, or 0 until it is there
   var replaces = {}; // link of a copy -> number of the playlist item that it replaces
+  var moving = {}; // number of a copy -> number of the playlist item that it replaces
 
   // CyTube's answers don't say where the video should go
   var send = socket.emit;
@@ -188,15 +190,51 @@
     return item.length > 0 && !item.hasClass("queue_active");
   }
 
+  // Puts a copy that was just added in the place of the YouTube video. CyTube loses a video for good,
+  // but keeps counting it, if it is moved behind one that is gone. So the YouTube video is only
+  // deleted once CyTube says that the move is done, and there is no move if they are side by side.
+  function replace(copy, after, uid) {
+    if (!canReplace(uid)) return socket.emit("delete", copy);
+    var before = $(queue).children(".pluid-" + uid).prevAll(".queue_entry").not(".pluid-" + copy);
+    if (after === uid || after === (before.length ? before.first().data("uid") : "prepend")) {
+      return socket.emit("delete", uid);
+    }
+    moving[copy] = uid;
+    socket.emit("moveMedia", { from: copy, after: uid });
+  }
+
+  socket.on("moveVideo", function (data) {
+    if (!(data.from in moving)) return;
+    var uid = moving[data.from];
+    delete moving[data.from];
+    if (data.after === uid) socket.emit("delete", uid);
+  });
+
   socket.on("queue", function (data) {
     var media = data.item.media;
     if (data.item.queueby !== CLIENT.name) return;
     if (media.type === "yt" && blocked[media.id] === 0) blocked[media.id] = data.item.uid;
     if (replaces[media.id]) {
-      socket.emit("moveMedia", { from: data.item.uid, after: replaces[media.id] });
-      socket.emit("delete", replaces[media.id]);
+      var uid = replaces[media.id];
       delete replaces[media.id];
+      replace(data.item.uid, data.after, uid);
     }
+  });
+
+  // On everyone's page. The v4c script already said in chat that the YouTube video was added, and
+  // has just said it again for the copy that takes its place.
+  socket.on("queue", function (data) {
+    var original = originalOf(data.item.media);
+    var again = original && $(queue).children(".queue_entry").get().some(function (row) {
+      var media = $(row).data("media");
+      return media && media.type === "yt" && $(row).data("blame") === data.item.queueby &&
+        original.slice(-11) === media.id;
+    });
+    if (!again) return;
+    setTimeout(function () { // in case the v4c script says it after this
+      var line = $("#messagebuffer .chat-addvideo").has(".av-title-raw").last();
+      if (line.find(".av-queueby").text() === data.item.queueby) line.remove();
+    }, 0);
   });
 
   /* --- Copies in the playlist --- */
