@@ -714,7 +714,7 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 /* === NO VIDEO SIZE BUTTONS === */
 /* Hides the + and - above the video, now that the gaps can be dragged instead.
    Delete this section to undo it. */
-:where(body:not(.v4c-pregorian)) #resize-video-smaller, :where(body:not(.v4c-pregorian)) #resize-video-larger { display: none !important; }
+#resize-video-smaller, #resize-video-larger { display: none !important; }
 
 /* === FLAT BUTTON ROWS === */
 /* The rows of buttons under the video and the chat: one flat dark grey bar each, with a
@@ -1800,6 +1800,9 @@ html body.fw > #controlsrow { margin-top: 100vh; } /* the hidden top bar kept th
 
 /* The chat, and everything that lines up with its edge */
 html body.fw .fw-chat-panel { left: calc(-1 * var(--v4c-cinema-width)); width: var(--v4c-cinema-width); }
+/* No pale line between the chat and the video. The one from resize.js still shows while the
+   cursor is on the edge, and while dragging it. */
+html body.fw .fw-chat-panel.fw-chat-panel { border-right-width: 0; border-left-width: 0; }
 html body.fw #chatline,
 html body.fw #guestlogin { width: var(--v4c-cinema-width); height: var(--v4c-cinema-line); }
 html body.fw.fw-chat-open:not(.fw-chat-right) .fw-chat-controls { left: var(--v4c-cinema-width); }
@@ -1834,6 +1837,59 @@ body.fw #v4c-cinema-exit {
 body.fw.fw-chat-open:not(.fw-overlay) #v4c-cinema-exit { bottom: 2px; }
 body.fw.fw-chat-right #v4c-cinema-exit { right: 2px; left: auto; }
 body.fw #v4c-cinema-exit:is(:hover, :focus-visible) { background: #5d6368; color: #fff; }
+
+/* === CINEMA QUICK OPTIONS === */
+/* The bars of round buttons beside the video in cinema mode, near-black with soft white icons in
+   place of the v4c script's light grey with dark icons. They are faint until the mouse is on them.
+   Below that is Cozy Mode, the moon from cozy.js. Delete this section, and COZY MODE and
+   FADING QUICK OPTIONS in room.js, to undo it all. */
+html body.fw :is(.fw-chat-controls, .fw-aux-controls) { background: rgba(26, 27, 30, 0.92); }
+html body.fw :is(.fw-chat-controls, .fw-aux-controls) .button.button.button { border-color: rgba(228, 228, 232, 0.75); color: #e4e4e8; }
+html body.fw :is(.fw-chat-controls, .fw-aux-controls) .button.button.button:hover { background: #44474d; color: #fff; }
+html body.fw :is(.fw-chat-controls, .fw-aux-controls) .button .button-label { background: #1a1b1e; color: #e4e4e8; }
+.v4c-cozy-toggle svg { vertical-align: -3px; }
+/* Gone 2 seconds after the mouse last moved over the video. See quick-options.js. */
+html[data-v4c-idle] body.fw :is(.fw-chat-controls, .fw-aux-controls) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s, visibility 0s 0.6s;
+}
+/* The strips that notice the mouse over an embedded player while they are gone */
+.v4c-strip { display: none; }
+html[data-v4c-idle] body.fw .embed-responsive:has(iframe) > .v4c-strip {
+  position: absolute;
+  top: 0;
+  bottom: 80px; /* clear of the player's own controls */
+  left: 0;
+  z-index: 2;
+  display: block;
+  width: min(160px, 25%);
+}
+html[data-v4c-idle] body.fw:not(.fw-chat-right) .v4c-strip.v4c-strip.v4c-strip:not(.v4c-strip-chat),
+html[data-v4c-idle] body.fw.fw-chat-right .v4c-strip.v4c-strip.v4c-strip-chat { right: 0; left: auto; }
+html[data-v4c-idle] body.fw.fw-chat-open:not(.fw-chat-right) .v4c-strip.v4c-strip.v4c-strip-chat { left: var(--v4c-cinema-width); }
+html[data-v4c-idle] body.fw.fw-chat-open.fw-chat-right .v4c-strip.v4c-strip.v4c-strip-chat { right: var(--v4c-cinema-width); }
+
+/* Lowers the brightness of each pixel of the chat, the same as a Multiply layer of 70% grey, but
+   without a layer that would also cover the video behind a see-through chat. 1 is normal. */
+body.fw.v4c-cozy :is(.fw-chat-panel > .inner, #chatline, #guestlogin, #v4c-cinema-exit, #v4c-tab, #v4c-send, #emote_suggest, #v4c-complete-list, #v4c-complete-copy, .v4c-complete-pulse, #pmbar) {
+  filter: brightness(0.7);
+}
+/* The chat box and the buttons in it are plain black. The 2px stays, so the text doesn't move. */
+body.fw.v4c-cozy :is(#chatline, #guestlogin > *):is(input, span) {
+  border: 2px solid #000 !important;
+  background: #000 !important;
+}
+html body.fw.v4c-cozy #guestlogin { border-color: #000; background: #000 !important; }
+html body.fw.v4c-cozy :is(#v4c-cinema-exit, #v4c-tab, #v4c-send):not([hidden]) { border: 0; background: #000; }
+
+/* === CINEMA SCROLLBAR === */
+/* The page's own scrollbar in cinema mode is thin and black, so it can't be seen until the mouse is
+   at the right edge of the window. room.js marks that with data-v4c-edge. The chat's scrollbar
+   already works this way everywhere. Delete this section, and CINEMA SCROLLBAR in room.js, to undo it. */
+html:has(> body.fw) { scrollbar-width: thin; scrollbar-color: #000 #000; }
+html[data-v4c-edge]:has(> body.fw) { scrollbar-color: #77787c #000; }
 
 /* === AUTOPLAY ON MOBILE === */
 /* The "Tap for Sound" and "Tap to Play" button that autoplay.js puts on the video */

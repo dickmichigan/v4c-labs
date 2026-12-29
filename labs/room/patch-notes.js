@@ -72,6 +72,11 @@
       [
         "Added 'Compact Control Bar' option to consolidate buttons.",
         "Added live notifications for new updates, with patch notes."
+      ],
+      [
+        "Added Cozy Mode, a moon button in cinema mode that dims the chat.",
+        "Cleaned up cinema mode, with darker quick options that fade away and a hidden scrollbar.",
+        "Made new polls start with 5 options, and open in view on phones."
       ]
     ] }
   ];

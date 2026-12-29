@@ -559,6 +559,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/bells.js');
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/polls.js');
 
+/* === NEW POLL BOX === */
+/* The box for making a poll opens with 5 options, and on phones the page moves down to it. Delete
+   this line to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/new-poll.js');
+
 /* === CHAT NOTICES === */
 /* An x on the notices of polls and of people coming and going, a poll's notice that goes to the
    poll when clicked, and the Annoying Alerts option, which pulses the chat's outline for a new
@@ -622,6 +627,36 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/restricted.js');
       $("#fw-leftcontrols-toggle").trigger("click"); // the v4c script's own Cinema button
     })
     .appendTo("body");
+})();
+
+
+/* === COZY MODE === */
+/* The moon in cinema mode's quick options, which dims the chat. Delete this line to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/cozy.js');
+
+
+/* === FADING QUICK OPTIONS === */
+/* Hides cinema mode's quick options 2 seconds after the mouse last moved over the video. Delete this
+   line to keep them faintly visible. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/quick-options.js');
+
+
+/* === CINEMA SCROLLBAR === */
+/* Marks when the mouse is at the right edge of the window, where the page's scrollbar is. room.css
+   uses it to show that scrollbar in cinema mode. Delete this section, and the CINEMA SCROLLBAR
+   section of room.css, to undo it. */
+(function () {
+  if (window.RoomEdge) return;
+  window.RoomEdge = true;
+  var EDGE = 20; // px
+  var root = document.documentElement;
+  function mark(near) {
+    if (near !== root.hasAttribute("data-v4c-edge")) root.toggleAttribute("data-v4c-edge", near);
+  }
+  function check(e) { mark(e.clientX >= window.innerWidth - EDGE); }
+  document.addEventListener("mousemove", check, { passive: true });
+  document.addEventListener("mouseover", check, { passive: true }); // going into an embedded player
+  root.addEventListener("mouseleave", function () { mark(false); });
 })();
 
 
