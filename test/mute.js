@@ -6,6 +6,10 @@
  * eye and the box next to it (curtain.js). It stays muted for the next videos and after a refresh, until the
  * sound is turned on again. That brings back the volume from before.
  *
+ * The number stays the same while the sound is off, and - and + change it without turning the sound
+ * on. It is the volume that comes back. Only after turning the volume all the way down is it 0.00, and
+ * then + makes sound again.
+ *
  * The number copies the v4c script's own number button, which is hidden because that script keeps
  * coloring it. The - and + after it are the v4c script's volume buttons with other icons
  * (compact-bar.js). On desktop, viewers can turn off Compact Control Bar to have the v4c script's
@@ -45,6 +49,7 @@
   var before = VOLUME > 0 ? VOLUME : Number(getOpt(KEY)); // the volume to bring back
   if (!(before > 0 && before <= 1)) before = 0.5;
   setOpt(KEY, before);
+  var atZero = false; // muted by turning the volume down to zero with the - button
   var seen = null; // the player and video at the last check
   var seenId = "";
   var settled = 0; // when to believe the player's own volume again
@@ -112,6 +117,7 @@
     // Just after a change, the player may still report the volume from before it
     if (on && window.PLAYER && Date.now() > settled) PLAYER.getVolume(remember);
     muted = on;
+    atZero = false;
     settle();
     setVolume(on ? 0 : before);
     if (!on || FIXED_VOLUME) setPlayerMuted(on);
@@ -160,6 +166,7 @@
     } else if (++changed > 1) {
       changed = 0;
       muted = !muted;
+      atZero = false;
       if (!muted) remember(volume);
       updateNumber();
       VOLUME = volume;
@@ -187,7 +194,7 @@
   }
 
   // The volume buttons, whose own handlers have just run
-  function onVolumeButton() {
+  function onVolumeButton(e) {
     var state = $("#volumeButtonIndicator").data("mutedState");
     if (!window.PLAYER || typeof state !== "boolean") return;
     settle();
@@ -199,7 +206,22 @@
     }
     if (state === muted) return;
     muted = state;
+    atZero = muted && e.currentTarget.id === "volumeButtonDown";
     if (!muted) setPlayerMuted(false);
+    show();
+  }
+
+  // The - and + while the sound is off. The v4c script would start from zero, and turn the sound on.
+  // The older row of buttons (compact-bar.js) still works that way.
+  function onStep(e) {
+    var pressed = e.target.closest && e.target.closest("#volumeButtonUp, #volumeButtonDown");
+    if (!pressed || !muted || atZero || document.documentElement.classList.contains("v4c-classic-bar")) return;
+    e.stopPropagation();
+    // The same steps as the v4c script, but not down to zero, so that there is a volume to bring back
+    var volume = pressed.id === "volumeButtonUp" ?
+      before + (before >= 0.2 ? 0.05 : before >= 0.1 ? 0.02 : 0.01) :
+      before - (before <= 0.1 ? 0.01 : before <= 0.2 ? 0.02 : 0.05);
+    remember(Math.min(1, Math.max(0.01, Math.round(volume * 100) / 100)));
     show();
   }
 
@@ -213,6 +235,7 @@
   document.addEventListener("play", onMedia, true);
   document.addEventListener("visibilitychange", settle);
   $(document).on("click.v4cMute", "#volumeButtonUp, #volumeButtonDown, #volumeButtonIndicator", onVolumeButton);
+  document.addEventListener("click", onStep, true); // on the way down, before the v4c script's own
   setInterval(check, CHECK_EVERY);
 
   // The v4c script's number is "???" until there is a video. This has the volume that the next video
@@ -220,7 +243,9 @@
   function showNumber() {
     var from = $("#volumeButtonIndicator")[0];
     var text = from ? from.textContent : "";
-    if (!window.PLAYER || !/^[\d.]+$/.test(text)) text = (muted ? 0 : VOLUME >= 0 && VOLUME <= 1 ? VOLUME : 1).toFixed(2);
+    if (muted) text = (atZero ? 0 : before).toFixed(2);
+    // A zero here is from a player that hasn't caught up yet
+    else if (!window.PLAYER || !(Number(text) > 0)) text = (VOLUME >= 0 && VOLUME <= 1 ? VOLUME : 1).toFixed(2);
     if (number.text() !== text) number.text(text);
     // The viewer can hide the volume controls in the v4c script's options
     if (from) number[0].style.display = from.style.display;
