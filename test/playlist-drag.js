@@ -122,6 +122,14 @@
     if (drag.time.textContent !== text) drag.time.textContent = text;
   }
 
+  // Hides the grey line above this video, where the green one is
+  function markNext(next) {
+    if (drag.next === next) return;
+    if (drag.next) drag.next.classList.remove("v4c-drop-here");
+    if (next) next.classList.add("v4c-drop-here");
+    drag.next = next;
+  }
+
   /* --- Scrolling --- */
 
   function speed(distance, edge) { // distance from the edge of the list, negative past it
@@ -198,6 +206,7 @@
     var last = drag.rows[drag.rows.length - 1];
     var y = next ? next.getBoundingClientRect().top : last ? last.getBoundingClientRect().bottom : area.top;
     drawTime(next);
+    markNext(next);
     drag.line.style.width = area.width + "px";
     // The line is 3px tall and stays inside the list
     y = clamp(Math.round(y) - 1, area.top, Math.max(area.top, area.bottom - 3));
@@ -228,6 +237,7 @@
     ended.watch.disconnect();
     ended.label.remove();
     ended.line.remove();
+    if (ended.next) ended.next.classList.remove("v4c-drop-here");
     if (ended.row) ended.row.classList.remove("v4c-dragged");
     document.body.classList.remove("v4c-dragging");
     if (queue.hasPointerCapture(ended.id)) queue.releasePointerCapture(ended.id);
