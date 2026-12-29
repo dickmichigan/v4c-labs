@@ -1059,6 +1059,21 @@ html.lightsout #rightpane #queue#queue > .my_queued_media.queue_active { backgro
   pointer-events: none;
 }
 #v4c-drag-line { height: 3px; background: rgba(92, 184, 112, 0.6); } /* for a fainter line, lower the 0.6 */
+#v4c-drag-line > span { /* the time until it would play there, in the line's green but less faint, to be readable */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: #1c1e21;
+  color: rgba(92, 184, 112, 0.9);
+  font-size: 11px;
+  font-style: italic;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+#v4c-drag-line > span:empty { display: none; }
 #v4c-drag-label {
   max-width: min(320px, 80vw);
   padding: 4px 8px;
