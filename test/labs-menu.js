@@ -8,6 +8,7 @@
  *   complete.js   New Autocomplete
  *   text-size.js  Chat Text Size Buttons
  *   freep.js      Freep Mode
+ *   compact-bar.js Compact Control Bar
  *   connection.js Hide Connection Interruptions, Connection Details
  *
  * The styles are in the LABS MENU section of room.css. To remove the button, delete that section and
