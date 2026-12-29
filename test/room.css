@@ -2278,8 +2278,8 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
 #v4c-labs.v4c-update-ready > button > svg:not(.v4c-update-badge) path[stroke="#fff"] { stroke: var(--v4c-update); }
 #v4c-labs .v4c-update-badge {
   position: absolute;
-  right: 6px;
-  top: calc(50% + 1px);
+  right: 8px;
+  top: calc(50% + 3px);
   overflow: visible;
 }
 .v4c-update-badge path { stroke: #111; stroke-width: 9; } /* the gap around the icon */

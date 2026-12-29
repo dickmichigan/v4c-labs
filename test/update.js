@@ -101,7 +101,7 @@
   var ARROWS = '<path d="M20 5v5h-5M4 19v-5h5M5.6 9a7 7 0 0 1 11.6-2.6L20 10M4 14l2.8 3.6A7 7 0 0 0 18.4 15" ' +
     'fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
   // Drawn twice, so that the first one makes a gap between the icon and the beaker
-  var badge = $('<svg class="v4c-update-badge" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">' +
+  var badge = $('<svg class="v4c-update-badge" viewBox="0 0 24 24" width="10" height="10" aria-hidden="true">' +
     ARROWS + ARROWS + '</svg>');
   // A thin green band across the beaker, which only shows inside its outline
   var glare = $('<svg viewBox="0 0 24 24"><g class="v4c-update-glare" mask="url(#v4c-update-beaker)">' +
