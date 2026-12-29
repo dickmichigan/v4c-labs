@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-cozy-mode` | Cozy Mode, the moon in cinema mode that dims the chat (`cozy.js`), and the quick options in near-black with soft white icons, plus everything before it |
 | `2026-12-29-update-ready` | The beaker turning purple when an update is ready, with Refresh and Update in its menu (`update.js`), and Patch Notes in the same place the rest of the time (`patch-notes.js`), plus everything before it. `labs/` has a slightly newer version, `2026-12-28-update-ready`, without the achievements |
 | `2026-12-28-achievements` | The medal beside the notepad, with the viewer's level and achievements (`achievements.js`), plus everything before it. It needs `supabase/achievements`, which isn't in this folder |
 | `2026-12-28-full-word` | While the autocomplete list is open, the chat box shows the chosen word in full and the typed letters only show in the list, and Enter completes the word before it sends (`complete.js`), plus everything before it |

@@ -635,6 +635,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
 })();
 
 
+/* === COZY MODE === */
+/* The moon in cinema mode's quick options, which dims the chat. Delete this line to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/cozy.js');
+
+
 /* === CHAT CLOCKS === */
 /* Shrinks every chat timestamp to a clock icon. Clicking any clock shows all the times, and
    clicking any time shrinks them all again. The icon is in room.css, which only applies
