@@ -10,8 +10,6 @@
  *   Down           goes back down
  *   Holding Tab    completes the word shown, without a space. Its faded letters in the list fill
  *                  in from the left meanwhile, and empty again if Tab is let go too early.
- *   Tab twice,
- *   quickly        completes the word that was shown before the first of the two, without a space
  *   Space          completes the word, with a space after it
  *   Enter, Send    sends the message with the word completed
  *   Tapping a row
@@ -29,7 +27,7 @@
  * pulses brighter once.
  *
  * Tab shows the next match as soon as it is pressed. If it turns out to be held, the list goes back
- * to the match from before, which is the one that a hold completes. Tab twice does the same.
+ * to the match from before, which is the one that a hold completes.
  *
  * It offers the people in the room, with a colon after a name that starts the message, and
  * emotes and bot commands for words that start with a symbol, such as "/" or "$". The list
@@ -61,10 +59,6 @@
   var TAP = 200; // ms. Letting go of Tab later than this is a hold.
   var FILL = 220; // ms after that until the word is complete. The fill in room.css takes as long.
 
-  var DOUBLE = 200; // ms between the starts of two quick taps, at most
-  var RUN = 400; // ms. A tap this soon after another one can't start a double tap, so that going
-  // through the list quickly doesn't complete a word.
-
   // The roitest2 bot's own commands, by the rank that can use them. Only people with that rank
   // see them. ChozoBot's built-in commands are left out.
   var TRIGGER = "$";
@@ -84,7 +78,6 @@
   //   index: the one that is shown }
   var word = null;
   var hold = null; // while Tab is down: { from: the index before it, filling, timer }
-  var lastTap = null; // of Tab: { time, step, matches, index: of the word shown before it, run }
   var tapped = false; // whether the Tab button's next click has been handled already
   var pictures = new Map(); // by link, so that they don't load again
   var listed = null; // the matches that the rows of the list are for
@@ -236,21 +229,13 @@
 
   /* --- Holding Tab --- */
 
-  function press(step, time) {
+  function press(step) {
     stopHold();
     if (word && !textIsOurs()) cancel(); // another script changed the text
     var opened = !word;
     if (opened) start();
     if (!word) return;
-    var last = lastTap;
-    var since = last ? time - last.time : Infinity;
-    if (since < DOUBLE && !last.run && last.step === step && last.matches === word.matches) {
-      lastTap = null;
-      word.index = last.index; // the first tap has moved on from it
-      return accept("");
-    }
     var from = word.index;
-    lastTap = { time: time, step: step, matches: word.matches, index: from, run: since < RUN };
     if (!opened) move(step);
     hold = { from: from, filling: false, timer: setTimeout(fill, TAP) };
   }
@@ -496,7 +481,7 @@
     if (e.key === "Tab" && !shortcut) {
       e.preventDefault();
       e.stopPropagation();
-      if (!e.repeat) press(e.shiftKey ? -1 : 1, e.timeStamp);
+      if (!e.repeat) press(e.shiftKey ? -1 : 1);
     } else if (!word) {
       return;
     } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !shortcut) {
@@ -522,7 +507,7 @@
   // The Tab button on phones, which can be held too
   function onPointerDown(e) {
     tapped = on && e.isPrimary && e.button === 0 && !!e.target.closest && !!e.target.closest("#v4c-tab");
-    if (tapped) press(1, e.timeStamp);
+    if (tapped) press(1);
   }
 
   function onInput() {
