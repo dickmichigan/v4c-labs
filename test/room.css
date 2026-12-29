@@ -857,9 +857,9 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
 
 /* === MUTE BUTTON === */
 /* The speaker to the right of the eye (mute.js), crossed out and orange while the sound is off. Then
-   the volume, which is only for reading and turns the same orange while the sound is off, and - and
-   +. On phones it makes seven before Skip Vid. Delete this section, and the line in room.js that
-   loads mute.js, to undo it. */
+   the volume, which is only for reading and lights up with the speaker, and - and +. On phones it
+   makes seven before Skip Vid. Delete this section, and the line in room.js that loads mute.js, to
+   undo it. */
 #v4c-mute > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
 #videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
 #videocontrols > #v4c-mute { padding-right: 7px; }
@@ -870,7 +870,7 @@ body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volume
 #videocontrols > #v4c-volume { padding-right: 5px; padding-left: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
 #videocontrols > :is(#volumeButtonDown, #volumeButtonUp) { padding-right: 5px; padding-left: 5px; }
 #videocontrols > #volumeButtonUp { padding-right: 9px; } /* as far from the next button as the others are */
-html #videocontrols > #v4c-volume#v4c-volume.v4c-silent { color: #b8690a !important; } /* the mute button's orange */
+@media (hover: hover) { html #videocontrols > #v4c-mute:hover + .v4c-on.v4c-on.v4c-on { background-color: #d07a12 !important; } } /* they light up as one */
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 @media (max-width: 767px) {
   /* What is left after - and +, in fifths. The speaker and its number take a little less. */
