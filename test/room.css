@@ -796,7 +796,7 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
 
   body:not(.hd) #mainpage #plcontrol,
   #videocontrols > #fullscreenbtn,
-  #videocontrols > #getplaylist { display: none !important; }
+  #mainpage #getplaylist { display: none !important; }
 
   body:not(.hd) #mainpage #videocontrols {
     display: flex;
@@ -889,10 +889,11 @@ body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volume
 }
 @media (max-width: 359px) { #controlsrow { --v4c-pair: 3px; } }
 
-/* === NO FULLSCREEN OR PLAYLIST LINKS BUTTONS === */
-/* Takes these two out of the row on desktop. Phones never show them (VIDEO CONTROLS ON MOBILE).
-   The buttons still work for scripts that press them. Delete this section to undo it. */
-#videocontrols > :is(#fullscreenbtn, #getplaylist) { display: none !important; }
+/* === SHORTER BUTTON ROW === */
+/* Takes the fullscreen button out of the row on desktop. Phones never show it (VIDEO CONTROLS ON
+   MOBILE). room.js moves the playlist links button to the row on the left. Delete this section, and
+   that one in room.js, to undo it. */
+#videocontrols > #fullscreenbtn { display: none !important; }
 
 /* === YOUR SKIP VOTE === */
 /* Skip Vid is green while your vote is in, and another click takes it back (skip.js). It is dim
