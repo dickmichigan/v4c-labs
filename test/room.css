@@ -1050,7 +1050,11 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   pointer-events: none;
 }
 #v4c-user-total.v4c-in-row { max-width: none; font-size: 13px; }
-@media (max-width: 767px) { #v4c-user-total { font-size: 10px; } } /* leaves some space above and below */
+@media (max-width: 767px) {
+  /* 6px more between the buttons and the playlist, and the line in the middle of all 21px */
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow { padding-bottom: 6px; }
+  #v4c-user-total { font-size: 10px; line-height: 21px; }
+}
 #v4c-user-total .v4c-name-end { /* the last letters of a name that is too long */
   -webkit-mask-image: linear-gradient(to right, #000, transparent);
   mask-image: linear-gradient(to right, #000, transparent);
