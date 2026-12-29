@@ -77,16 +77,19 @@
 
   function rowOf(target) { return target.closest ? target.closest(ROW) : null; }
 
-  // First in line, so that titles.js measures a title after it has made room
-  var hovers = window.matchMedia("(hover: hover)");
-  document.addEventListener("mouseover", function (e) {
-    if (hovers.matches) showTime(rowOf(e.target));
+  // Goes by what is being used and not by the kind of device, because phones and tablets can have a
+  // mouse too. pointerover comes before the mouseover in titles.js, so that measures a title after it
+  // has made room.
+  var touch = false;
+  document.addEventListener("pointerover", function (e) {
+    touch = e.pointerType === "touch";
+    if (!touch) showTime(rowOf(e.target));
   }, true);
   document.documentElement.addEventListener("mouseleave", function () {
-    if (hovers.matches) hideTime();
+    if (!touch) hideTime();
   });
   document.addEventListener("click", function (e) {
-    if (!hovers.matches && e.isTrusted) showTime(rowOf(e.target));
+    if (touch && e.isTrusted) showTime(rowOf(e.target));
   }, true);
 
   socket.on("mediaUpdate", function () {
