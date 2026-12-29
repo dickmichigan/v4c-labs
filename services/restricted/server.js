@@ -39,7 +39,7 @@ const BOT_KEY = env.BOT_KEY; // a Fly secret that the bots have too
 const YTDLP = env.YTDLP || "yt-dlp";
 
 const MAX_LENGTH = 2 * 60 * 60; // seconds
-const REGIONS = ["US", "CA", "GB", "AU", "DE", "JP"]; // the same as in test/restricted.js
+const REGIONS = ["US", "CA", "GB", "AU", "DE", "JP", "RU"]; // the same as in test/restricted.js
 const KEEP = Number(env.KEEP_MS) || 10 * 60 * 1000; // after it's cleared
 const BLIND = 3 * 60 * 60 * 1000; // how long a bot's last list counts if it goes quiet
 const IDLE = Number(env.IDLE_MS) || 5 * 60 * 1000; // stops the server when there's nothing to do

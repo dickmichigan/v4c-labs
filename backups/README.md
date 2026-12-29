@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-russia-region` | YouTube videos blocked in Russia get copied like those in the other major regions (`restricted.js` and the video server), plus everything before it. Also in `labs/`, as 12/28.3, along with sending on Enter in autocomplete (`complete.js`), the White Chat fix and the purple arrow (`room.css`) |
 | `2026-12-29-fading-options` | The quick options in cinema mode disappearing 2 seconds after the mouse last moved over the video (`quick-options.js`), plus everything before it. Also in `labs/` as `2026-12-28-cozy-mode`, without the achievements |
 | `2026-12-29-cozy-black` | Cozy Mode at 70% with a plain black chat box and buttons, and the page's scrollbar hidden in cinema mode until the mouse is at the edge, plus everything before it |
 | `2026-12-29-cozy-mode` | Cozy Mode, the moon in cinema mode that dims the chat (`cozy.js`), and the quick options in near-black with soft white icons, plus everything before it |

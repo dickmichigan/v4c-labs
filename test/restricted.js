@@ -31,7 +31,7 @@
 
   var SERVICE = "https://roitest2-videos-4d8b8c.fly.dev";
   var MIN_RANK = 2; // moderator
-  var REGIONS = ["US", "CA", "GB", "AU", "DE", "JP"]; // the same as in the service
+  var REGIONS = ["US", "CA", "GB", "AU", "DE", "JP", "RU"]; // the service has the same ones
   var ASK_EVERY = 1000; // ms, until the copy is ready
   var ANSWER_TIME = 30000; // ms, because the server may have to start first
   var MISSES = 5; // answers in a row that can fail before giving up

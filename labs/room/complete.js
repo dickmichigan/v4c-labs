@@ -12,8 +12,8 @@
  *                  in from the left meanwhile, and empty again if Tab is let go too early.
  *   Tab twice,
  *   quickly        completes the word that was shown before the first of the two, without a space
- *   Space, Enter   completes the word, with a space after it. Enter again sends the message.
- *   Send button    sends the message with the word completed
+ *   Space          completes the word, with a space after it
+ *   Enter, Send    sends the message with the word completed
  *   Tapping a row
  *   of the list    completes that word instead, with a space after it. So does clicking it.
  *   Swiping the
@@ -81,7 +81,6 @@
   var hold = null; // while Tab is down: { step, filling, timer }, with a step of 0 if it opened the list
   var lastTap = null; // of Tab: { time, step, matches, index: of the word shown before it, run }
   var tapped = false; // whether the Tab button's next click has been handled already
-  var entered = false; // while Enter is held down after completing a word
   var pictures = {}; // by emote name, kept until the word is done so that they don't load again
   var listed = null; // the matches that the rows of the list are for
 
@@ -390,20 +389,14 @@
 
   /* --- Keys and typing --- */
 
-  // Before the v4c script's own handler
+  // Before the v4c script's own handler, which then sends the completed text on Enter
   function onKey(e) {
     if (!on || e.target !== chat) return; // when off, nothing else here has anything to do
-    if (e.key !== "Enter" || !e.repeat) entered = false;
     var shortcut = e.ctrlKey || e.metaKey || e.altKey;
     if (e.key === "Tab" && !shortcut) {
       e.preventDefault();
       e.stopPropagation();
       if (!e.repeat) press(e.shiftKey ? -1 : 1, e.timeStamp);
-    } else if (e.key === "Enter" && (word || entered)) {
-      e.preventDefault();
-      e.stopPropagation(); // or the v4c script sends the message
-      if (word) acceptWithSpace();
-      entered = true; // holding it any longer doesn't send the message either
     } else if (!word) {
       return;
     } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !shortcut) {
@@ -415,7 +408,7 @@
     } else if (e.key === "ArrowRight") {
       e.preventDefault(); // the cursor is already past the word
       accept("");
-    } else if (/^(Arrow.*|Home|End|Page.*)$/.test(e.key) ||
+    } else if (/^(Enter|Arrow.*|Home|End|Page.*)$/.test(e.key) ||
       // AltGr types letters on some keyboards
       shortcut && e.key.length === 1 && !e.getModifierState("AltGraph")) {
       accept("");
