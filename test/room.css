@@ -2340,12 +2340,13 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
 }
 
 /* === ROOM UPDATES === */
-/* The purple beaker with a refresh icon, and Refresh and Update at the top of its menu, while a newer
+/* The purple beaker and arrow, with a refresh icon, and Refresh and Update at the top of its menu, while a newer
    version of the room is ready, from update.js. The pulse and the glare play only once. Delete this section, and the line in room.js that
    loads that file, to undo it. */
 #v4c-labs { --v4c-update: #b98aff; }
 #v4c-labs > button { position: relative; }
 #v4c-labs.v4c-update-ready > button { opacity: 1; }
+#v4c-labs.v4c-update-ready > button > .caret { color: var(--v4c-update); }
 #v4c-labs.v4c-update-ready > button > svg:not(.v4c-update-badge) path[fill="#fff"] { fill: var(--v4c-update); }
 #v4c-labs.v4c-update-ready > button > svg:not(.v4c-update-badge) path[stroke="#fff"] { stroke: var(--v4c-update); }
 #v4c-labs .v4c-update-badge {
