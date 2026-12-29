@@ -581,6 +581,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/info.js');
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 
+/* === SHORTER BUTTON ROW === */
+/* Moves the playlist links button to the row on the left, after Manage playlists. Delete this line,
+   and the SHORTER BUTTON ROW section of room.css, to undo it. */
+$("#showplaylistmanager").after($("#getplaylist"));
+
 /* === RESTRICTED VIDEOS === */
 /* Lets moderators and up add YouTube videos of up to 2 hours that are age-restricted, or blocked
    in a major region, as temporary raw copies. Delete this line to turn it off. */
