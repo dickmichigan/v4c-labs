@@ -640,6 +640,25 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/cozy.js');
 
 
+/* === CINEMA SCROLLBAR === */
+/* Marks when the mouse is at the right edge of the window, where the page's scrollbar is. room.css
+   uses it to show that scrollbar in cinema mode. Delete this section, and the CINEMA SCROLLBAR
+   section of room.css, to undo it. */
+(function () {
+  if (window.RoomEdge) return;
+  window.RoomEdge = true;
+  var EDGE = 20; // px
+  var root = document.documentElement;
+  function mark(near) {
+    if (near !== root.hasAttribute("data-v4c-edge")) root.toggleAttribute("data-v4c-edge", near);
+  }
+  function check(e) { mark(e.clientX >= window.innerWidth - EDGE); }
+  document.addEventListener("mousemove", check, { passive: true });
+  document.addEventListener("mouseover", check, { passive: true }); // going into an embedded player
+  root.addEventListener("mouseleave", function () { mark(false); });
+})();
+
+
 /* === CHAT CLOCKS === */
 /* Shrinks every chat timestamp to a clock icon. Clicking any clock shows all the times, and
    clicking any time shrinks them all again. The icon is in room.css, which only applies
