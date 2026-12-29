@@ -1,0 +1,2490 @@
+
+
+@import 'https://v4c.xyz/v4c/v4c-script/v4c-script-release.css';
+@import 'https://use.fontawesome.com/releases/v5.2.0/css/all.css';
+
+.chat-msg-Bogdabot .username, .userlist-Bogdabot {color:#6dff8d!important;text-shadow:3px 3px 2px #804fd7!important;}
+.chat-msg-Metal___bulzeye .username, .userlist-Metal___bulzeye {color:#393f47 !important;}
+.chat-msg-BloodFalcon .username, .userlist-BloodFalcon {color:#8B0000 !important;}
+/*
+.username, .userlist_item {
+    color: #5fd14d;
+}
+
+.userlist_guest .username, #userlist .userlist_guest {
+    color: #5f456c!important;
+}
+*/
+
+/* move this to JS solution later this was half assed cause of a user_x complaint */
+
+a[onclick*="chatOnly"]:after {
+    content: "*   Requires refresh to restore room features."!important;
+    font-size: .78em!important;
+}
+
+/*
+
+#messagebuffer .av .av-title-raw {
+    color: #ffbc00;
+}
+#messagebuffer .mv .mv-title-raw {
+    color: #ff52b2;
+}
+
+#localClock, #utcClock, #nav-collapsible ul.navbar-right li a {
+  font-weight: bold;
+}
+
+#nav-collapsible ul.navbar-right li a {
+  color: #cff;
+}
+*/
+
+/*Pokeroll css*/
+
+.pokemote {
+max-height: 64px!important;
+max-width: 64px!important;
+}
+
+.pokerolltext {
+color: #9e9d9a!important;
+font-size: .7em!important;
+letter-spacing: .09em!important;
+}
+
+.pokerollform {color:#ffa85c;}
+
+@keyframes soy{0%{transform:translateY(-10px)}50%{transform:translateY(10px)}100%{transform:translateY(-10px)}}
+
+#chatwrap .soyanim img {animation:soy .1s infinite linear;-webkit-animation:soy .1s infinite linear;-moz-animation:soy .1s infinite linear;}
+
+#messagebuffer .chat-msg-v4cbot .username, #messagebuffer .chat-msg-Bogdabot .username {font-size: .8em!important;}
+
+.spoiler .channel-emote {background: black!important;}
+
+.queue_active { background-image: none; }
+
+#messagebuffer > div .username:before
+{
+  font: normal normal normal 14px/1 FontAwesome;
+  content: '';
+  color: #DDDDDD !important;
+}
+
+body .channel-emote {
+    max-width: 88px !important;
+    max-height: 60px !important;
+}
+
+#drinkcount {margin-top: 0}
+
+/* Put temp css below until merged. */
+
+.chat-msg-userlist_op .username, .userlist_op,
+.chat-msg-userlist_owner .username, .userlist_owner {
+    text-shadow: 1px 0 rgba(0,0,0,0.5), 0 1px rgba(0,0,0,0.5), -1px 0 rgba(0,0,0,0.5), 0 -1px rgba(0,0,0,0.5);
+}
+
+@keyframes rainbowShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* .userlist_item :nth-child(2)::before
+{
+    content: "\f219 ";     font: normal normal normal 14px/1 FontAwesome;
+} */
+
+.fake-highlight {
+background: #035FCF!important; color: #fff!important;
+}
+
+.ytcommentname { color: #8a8!important; }
+
+.av, .mv {
+    text-shadow: 1px 0 black, 0 1px black, -1px 0 black, 0 -1px black, 0 0 4px black;
+}
+
+
+/*.twinkling{
+	background-image:url(https://static.tumblr.com/803030bcf5cdb88b34235c7648aaa209/iskrcxk/rJHnwh7ns/tumblr_static_vmzakc8upfkwkosoww0s4wo0.jpg);
+	background-repeat: no-repeat;position:fixed;right:0;bottom:0;
+background-size: contain;
+	min-width:100%;
+	min-height:100%;
+	z-index:-1;
+	opacity:0;
+overflow: hidden;
+background-position: center; }
+*/
+
+.humanbean img {animation-timing-function: steps(1) !important;}
+
+.drugs {
+-webkit-animation: hue .7s linear 300;
+-moz-animation: hue .7s linear 300;
+animation: hue .7s linear 300;
+}
+
+.chat-msg-v4cbot code {
+background-color: transparent !important;
+}
+
+.spin-once {
+  animation-name: spin-once;
+  animation-duration: 2000ms;
+  animation-iteration-count: once;
+  animation-timing-function: linear; 
+  /* transform: rotate(3deg); */
+   /* transform: rotate(0.3rad);/ */
+   /* transform: rotate(3grad); */ 
+   /* transform: rotate(.03turn);  */
+}
+
+@keyframes spin-once {
+    from {
+        transform:rotateY(180deg);
+    }
+    to {
+        transform:rotateY(360deg);
+    }
+}
+
+.small-green-chat {
+font-size: 11px;
+color: #6dff8d;
+font-weight: 700;
+}
+
+@keyframes marquee {
+    0%   { transform: translate(0, 0); }
+    100% { transform: translate(-100%, 0); }
+}
+
+.spoiler img {background: black;}
+
+
+#lights{
+height:38px;
+width:100%;
+background-repeat:repeat-x;
+margin-top: -1.7em;
+}
+
+
+/* CHRISTMAS */
+/* The look of the Christmas Theme option, which christmas.js turns on by adding christmas to the
+   body's classes. */
+
+
+.christmas #lights { background-image: url('https://anax.feralhosting.com/tetr4/v4c-assets/etc/lights.webp'); }
+#xmas_bg {
+    background: url("https://anax.feralhosting.com/tetr4/v4c-assets/etc/snow.gif");
+    height: 100%;
+    image-rendering: crisp-edges;
+    width: 100%;
+    position: fixed;
+    pointer-events: none;
+    opacity: 0.25;
+    z-index: -2;
+}
+html .christmas #messagebuffer, html .christmas #userlist {
+  background-color: rgba(6,6,6,0.67) !important;
+}
+body.christmas {
+  background-color: black!important;
+}
+
+:where(.christmas) #chatline {background-image: url('https://anax.feralhosting.com/tetr4/v4c-assets/etc/snow.gif');}
+
+.mirror-x .mirror-y .emote-xmashat, .mirror-y .mirror-x .emote-xmashat {
+    top: 18px;
+    left: 16px;
+}
+
+
+/* END CHRISTMAS */
+
+/* HALLOWEEN */
+.halloween #lights { background-image: url('https://anax.feralhosting.com/tetr4/v4c-assets/etc/lights_halloween.webp'); }
+
+.halloween #userlist .userlist_item > span {
+    color: black;
+    text-shadow: 0 0 4px #a84aff;
+}
+
+.halloween .username, .halloween #userlist .userlist_item > span:nth-child(2) {
+    color: #7bab47;
+    text-shadow: 0 0 4px #0b6100;
+}
+
+.halloween .userlist_guest .username, .halloween #userlist .userlist_item .userlist_guest {
+    color: black!important;
+    text-shadow: 0 0 4px white!important;
+}
+
+.halloween .userlist_owner .username, .halloween .userlist_owner {
+    color: #e51818!important;
+    text-shadow: 0 0 4px #d90000!important;
+}
+
+.chat-msg-BONE_ .username, .userlist-BONE_.userlist_owner{
+color:#ffe940 !important;font-weight:bold !important;font-style:normal !important}
+
+.halloween .userlist_op .username, .halloween .userlist_op {
+    color: #ff8839 !important;
+    text-shadow: 0 0 4px #cf5600!important;
+}
+
+.halloween .chat-msg-v4cbot .username, .halloween .userlist-v4cbot {
+    color: #ff8681!important;
+    text-shadow: 0 4px 3px red!important;
+}
+
+@keyframes cv4_scroll_64_48 {
+    from {
+        background-position-x: 0%;
+    } to {
+    background-position-x: calc(21.4285714285714vh * 1.3333);
+    }
+}
+
+@keyframes cv4_scroll_64_24 {
+    from {
+        background-position-x: 0%;
+    } to {
+    background-position-x: calc(10.71428571428vh * 2.6666);
+    }
+}
+
+@keyframes cv4_scroll_64_16 {
+    from {
+        background-position-x: 0%;
+    } to {
+    background-position-x: calc(7.142857142857vh * 4.0);
+    }
+}
+
+@keyframes cv4_scroll_64_8 {
+    from {
+        background-position-x: 0%;
+    } to {
+    background-position-x: calc(3.5714285714vh * 8.0);
+    }
+}
+
+html body.halloween #chatwrap #messagebuffer, html body.halloween #chatwrap #userlist {
+    background-color: rgba(17,17,17,0.75) !important;
+}
+
+#cv4_bg, #cv4_bg > div {
+  image-rendering: pixelated;
+}
+
+#cv4_bg {
+    background: url(https://anax.feralhosting.com/tetr4/v4c-assets/cv4/bg.png);
+    height: 100%;
+    background-size: 100% 100%!important;
+    background-repeat: no-repeat!important;
+    width: 100%;
+    position: fixed;
+    pointer-events: none;
+    opacity: 0.4;
+    z-index: -2;
+}
+
+body.synchtube #cv4_bg {
+    background: url(https://anax.feralhosting.com/tetr4/v4c-assets/cv4/bg_rev.png);
+}
+
+body.halloween {
+  background-color: black!important;
+}
+
+.background_active #cv4_bg {
+  display: none;
+}
+
+#cv4_bg > div {
+    position: absolute;
+    width: 100%;
+    background-size: contain!important;
+    mix-blend-mode: lighten;
+    opacity: 0.5;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-play-state: running;
+}
+
+#cv4_top {
+    background: url(https://anax.feralhosting.com/tetr4/v4c-assets/cv4/fog_top.png);
+    height: 21.4285714285714%;
+    animation: cv4_scroll_64_48;
+    animation-duration: 4s;
+    top: 0;
+}
+
+#cv4_top2 {
+    background: url(https://anax.feralhosting.com/tetr4/v4c-assets/cv4/fog_top_2nd.png);
+    top: 21.4285714285714%;
+    height: 10.71428571428%;
+    animation: cv4_scroll_64_24;
+    animation-duration: 4.8s;
+}
+
+#cv4_top3 {
+  background: url(https://anax.feralhosting.com/tetr4/v4c-assets/cv4/fog_top_3rd.png);
+  height: 7.142857142857%;
+  top: 32.1428571428514%;
+  animation: cv4_scroll_64_16;
+    animation-duration: 8s;
+}
+
+#cv4_top4 {
+    top: 39.2857142857084%;
+    height: 7.142857142857%;
+    background: url(https://anax.feralhosting.com/tetr4/v4c-assets/cv4/fog_top_4th.png);
+    animation: cv4_scroll_64_16;
+    animation-duration: 17.6s;
+}
+
+#cv4_bot {
+    bottom: 28.5714285714284%;
+    height: 3.5714285714%;
+    animation: cv4_scroll_64_8;
+    animation-duration: 14.4s;
+    background: url(https://anax.feralhosting.com/tetr4/v4c-assets/cv4/fog_bottom_3rd.png);
+}
+
+#cv4_bot2 {
+    bottom: 21.4285714285714%;
+    height: 7.142857142857%;
+    animation: cv4_scroll_64_16;
+    animation-duration: 8s;
+    background: url(https://anax.feralhosting.com/tetr4/v4c-assets/cv4/fog_bottom_2nd.png);
+}
+
+#cv4_bot3 {
+    background: url(https://anax.feralhosting.com/tetr4/v4c-assets/cv4/fog_top.png);
+    height: 21.4285714285714%;
+    bottom: 0;
+    animation: cv4_scroll_64_48;
+    animation-duration: 4s;
+    transform: scaleY(-1);
+}
+
+/* END HALLOWEEN */
+
+.son .channel-emote {
+    max-width: 60px!important;
+    max-height: 40px!important;
+    vertical-align: bottom;
+}
+
+.rond {
+    font-size: 150%;
+    color: rgb(230, 219, 173);
+    font-style: italic;
+    letter-spacing: 2px;
+    text-shadow: 0px 0px 0px rgb(255, 156, 156), 1px 0px 0px rgb(255, 246, 224), 0px 1px 0px rgb(255, 156, 156), 2px 1px 0px rgb(255, 246, 224), 1px 2px 0px #ee9393, 3px 2px 0px #f4abab, 2px 3px 0px #dfc6b5, 4px 3px 0px #ee9393, 3px 4px 0px #f4abab, 5px 4px 0px #dfc6b5, 4px 5px 0px #DDB5DF, 6px 5px 0px #dfc6b5;
+    -webkit-transform: rotate(3deg)
+}
+
+.dfshrek {
+    font-size: 150%;
+    color: #B0C400;
+    font-style: italic;
+    letter-spacing: 2px;
+    text-shadow: 0px 0px 0px #85ad00, 1px 0px 0px #609903, 0px 1px 0px #489103, 2px 1px 0px #2b8504, 1px 2px 0px #098003, 3px 2px 0px #038020, 2px 3px 0px #019145, 4px 3px 0px #00a166, 3px 4px 0px #04b088, 5px 4px 0px #04c7ad, 4px 5px 0px #02d4d4, 6px 5px 0px #02c9e3;
+    -webkit-transform: rotate(3deg)
+}
+
+.chat-msg-Karmabot .username, .userlist-Karmabot{
+color:#ffff00 !important;font-weight:bold !important;font-style:normal !important}
+
+.image-embed-tiny { max-height: 40px; max-width: 10%; }
+.image-embed-small  { max-height: 150px; max-width: 55%; }
+.image-embed-medium { max-height: 240px; max-width: 360px; }
+.image-embed-large  { max-height: 320px; min-width: 40%; max-width: 66%; }
+.synchtube .userlist_item .user-dropdown {
+    right: 136px;
+}
+
+/* GREGORE STYLES */
+
+.emote-icon .channel-emote {
+    max-width: 32px !important;
+    max-height: 20px !important;
+    vertical-align: bottom;
+}
+
+.chat-msg-Gregore .username {
+    display: none;
+}
+
+/* Subtitles drawn by Video.js */
+.vjs-text-track-display > div > div > div {
+  background-color: transparent !important;
+  text-shadow: 2px 2px 3px #222, 2px 2px 4px #222, 2px 2px 5px #222 !important;
+}
+
+/* Subtitles drawn by the browser (e.g. Safari) */
+video::cue {
+  background-color: transparent;
+  text-shadow: 2px 2px 3px #222, 2px 2px 4px #222, 2px 2px 5px #222;
+}
+
+/* Chat and user list: thin scrollbars that only show while the mouse is over them.
+   Their space is always kept, so text doesn't move when they appear. */
+body #messagebuffer, body #userlist {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+body #messagebuffer:hover, body #userlist:hover {
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+
+/* === POLL BANNER === */
+/* Lines the poll area up with the chat above it and the playlist beside it, and
+   fits the banner to that width. The v4c script picks the banner and sets it as
+   the background of #pollwrap. Delete this section to undo it. */
+:where(body:not(.v4c-pregorian)) #playlistrow #leftpane-inner {
+  margin: 0;
+  padding: 0;
+  container-type: inline-size; /* lets the heights below follow the column's width */
+}
+body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
+  margin-top: 1px; /* the playlist starts 1px down */
+  padding: 0 !important;
+  min-height: 33.25cqw !important; /* banners are 400 x 133 */
+  border-radius: 4px;
+  background-color: #14161a;
+  background-size: 100% auto;
+  background-position: center top !important;
+  background-attachment: local; /* scrolls with the polls */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+
+/* Polls fill the box, and the top one always covers the whole banner */
+:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well {
+  position: relative;
+  z-index: 1;
+  margin-right: 0;
+  color: #eee;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+}
+:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:first-child { min-height: 33.25cqw; }
+
+/* Closed polls sit under the open one, separated by a line instead of a gap */
+:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not(:last-child) { margin-bottom: 0; }
+:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well + .well { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+
+/* See-through so the banner shows, then solid while the mouse is over the poll or
+   someone is typing in it. Only the panel is see-through, so the text stays clear.
+   Polls that the v4c script gives their own background are left alone. */
+:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]) {
+  opacity: 1;
+  background-color: rgba(28, 30, 34, 0.6);
+  transition: background-color 0.15s;
+}
+:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]):hover,
+:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]):focus-within {
+  background-color: rgb(28, 30, 34);
+}
+:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well.muted:not([style*="background"]):not(:hover) > * { opacity: 0.8; }
+
+/* Behind a poll that is taller than the banner, fade out the banner's bottom edge */
+:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap:has(> .well)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 37cqw;
+  max-height: 100%; /* or it adds a scrollbar to short polls */
+  background: linear-gradient(transparent 25cqw, #14161a 33cqw);
+}
+
+/* === SCRIPT PERMISSION PROMPT === */
+/* Keeps CyTube's Allow/Deny prompt in front of the room's buttons and shows all of it,
+   including "Remember my choice". On mobile it sits in the middle of the screen.
+   Delete this section to undo it. */
+.profile-box:has(#chanjs-allow-prompt) { z-index: 9999 !important; max-height: none; }
+@media (max-width: 991px) {
+  .profile-box:has(#chanjs-allow-prompt) {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%);
+    width: 320px;
+    max-width: calc(100vw - 20px);
+    max-height: calc(100% - 20px);
+    overflow-y: auto;
+  }
+  #chanjs-allow-prompt .checkbox label { padding-top: 8px; padding-bottom: 8px; } /* easier to tap */
+}
+
+/* === MOBILE HEADER === */
+/* Phones and narrow windows, where CyTube swaps the menu for a button: puts the
+   button on the left, then the logo, in one row at the top of the page. Theme lights
+   hang behind that row instead of under it. Delete this section to undo it. */
+@media (max-width: 767px) {
+  body nav.navbar {
+    position: relative; /* keeps the row and the open menu in front of the lights */
+    min-height: 44px;
+    margin-bottom: 0;
+    border-bottom: 0;
+    background: none;
+  }
+  body .navbar .navbar-header { height: 44px; }
+  body .navbar .navbar-toggle {
+    float: left;
+    margin: 5px 0 5px 15px; /* lines up with the left edge of the chat */
+    background-color: #1c1e22; /* solid, so the lights don't show through */
+  }
+  body .navbar .navbar-toggle:hover,
+  body .navbar .navbar-toggle:focus { background-color: #5d6368; }
+  body #nav-collapsible { background-color: #1c1e22; }
+  body #lights {
+    position: absolute; /* stays at the top when the menu opens */
+    top: 0;
+    left: 0;
+    z-index: -1; /* behind everything except the snow */
+    margin-top: 0;
+    pointer-events: none;
+  }
+}
+
+/* === VIDEO FIRST ON MOBILE === */
+/* Where CyTube stacks the columns, the video always goes above the chat, whichever
+   layout the viewer has set. Delete this section to undo it. */
+@media (max-width: 991px) {
+  body:not(.fw) #main { display: flex; flex-direction: column; }
+  body:not(.fw) #main > #videowrap { order: -1; }
+}
+
+/* === ONE-LINE TITLE ON MOBILE === */
+/* Long video titles fade out at the end instead of wrapping, and the "via username"
+   credit is smaller. Delete this section to undo it. */
+@media (max-width: 991px) {
+  body:not(.fw) #videowrap-header { display: flex; align-items: center; }
+  body:not(.fw) #videowrap-header::before,
+  body:not(.fw) #videowrap-header::after { content: none; }
+  body:not(.fw) #currenttitle {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+  }
+  body:not(.fw) #currentblame {
+    flex: none;
+    max-width: 30%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    opacity: 0.75;
+  }
+}
+
+/* === NO USER LIST ARROW === */
+/* Hides the arrow that hid the user list. users.js stops the user count from doing the same.
+   Delete this section to bring the arrow back. */
+:where(body:not(.v4c-pregorian)) #userlisttoggle { display: none !important; }
+.v4c-users:where(:not(.v4c-pregorian)) #usercount { cursor: default; } /* it no longer does anything when clicked */
+
+/* === USER BOX === */
+/* The box with a user's picture, bio and options, made by users.js. It replaces CyTube's own
+   menu and profile card, which are only hidden once users.js is running. Delete this section,
+   and the line in room.js that loads users.js, to undo it. */
+:root { --v4c-user-box: 1; } /* tells users.js that these styles are here */
+.v4c-users #userlist .user-dropdown, .v4c-users #userlist .profile-box { display: none !important; }
+#v4c-user {
+  position: absolute;
+  z-index: 5;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 8px;
+  border: 1px solid rgba(160, 160, 160, 0.3);
+  background: rgba(17, 19, 22, 0.88);
+  color: #c8c8c8;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: default;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+#v4c-user.v4c-locked { background: #111316; }
+.v4c-user-header { display: flex; align-items: flex-start; gap: 8px; }
+.v4c-user-header img { flex: none; width: 48px; height: 48px; object-fit: cover; }
+.v4c-user-header > div { min-width: 0; overflow-wrap: anywhere; }
+.v4c-user-header strong { display: block; font-size: 15px; }
+.v4c-user-header em { display: block; font-size: 12px; opacity: 0.75; }
+.v4c-user-bio { margin-top: 8px; overflow-wrap: anywhere; white-space: pre-line; cursor: pointer; }
+.v4c-user-bio:has(br) { white-space: normal; } /* the v4c copy has its own line breaks */
+.v4c-user-bio.v4c-short { max-height: 36px; overflow: hidden; } /* two lines */
+.v4c-user-bio.v4c-cut {
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+.v4c-user-options {
+  display: grid;
+  grid-template-columns: repeat(var(--v4c-columns, 2), 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.v4c-user-options button {
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 4px;
+  border: 1px solid rgba(160, 160, 160, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ddd;
+  font-size: 12px;
+  line-height: 16px;
+}
+.v4c-user-options button:hover { background: rgba(255, 255, 255, 0.12); }
+.v4c-user-options button:active { background: rgba(255, 255, 255, 0.18); }
+.v4c-pairs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.v4c-user-options .v4c-green { color: #7ddc7d; }
+.v4c-user-options .v4c-orange { color: #f0ad4e; }
+
+/* === USER LIST ON MOBILE === */
+/* On phones the user list is a narrow strip, and long names fade out. users.js adds
+   v4c-users-open to the body when it is tapped, which widens it over the messages without
+   moving them. It also puts the #v4c-user box over the messages when a name is tapped, or held in the chat.
+   Delete this section, and the line in room.js that loads users.js, to undo it. */
+@media (max-width: 767px) {
+  #chatwrap #userlist {
+    width: 50px;
+    cursor: pointer; /* iPhones ignore taps on plain elements without this */
+    scrollbar-width: none;
+  }
+  .synchtube #chatwrap #userlist { width: 75px; } /* on the right, its edge is in line with the Tab button's */
+  #chatwrap #userlist::-webkit-scrollbar { display: none; }
+  #userlist .userlist_item { display: flex; }
+  #userlist .userlist_item > span:first-child { flex: none; }
+  #userlist .userlist_item > span:nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.2em), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.2em), transparent);
+  }
+
+  /* The negative margin keeps the messages where they are */
+  .v4c-users-open #chatwrap #userlist {
+    width: 112px;
+    margin-right: -62px;
+    overscroll-behavior: contain; /* the page doesn't move at the end of the list */
+    touch-action: pan-y;
+  }
+  .v4c-users-open.synchtube #chatwrap #userlist { width: 112px; margin-right: 0; margin-left: -37px; }
+  html body.v4c-users-open #main #chatwrap #userlist { background: #111316 !important; }
+  /* Puts the messages behind the list */
+  .v4c-users-open #chatwrap { isolation: isolate; }
+  .v4c-users-open #messagebuffer { position: relative; z-index: -1; }
+
+  /* Boxes around the names, big enough to tap */
+  .v4c-users-open #userlist .userlist_item {
+    align-items: center;
+    margin: 1px;
+    padding: 8px 6px;
+    border: 1px solid rgba(160, 160, 160, 0.3);
+  }
+  .v4c-users-open #userlist .userlist_item > span { font-size: 13px; line-height: 18px; }
+  .v4c-users-open #userlist .userlist_item > span:first-child:not(:empty) { margin-right: 4px; }
+
+  /* The user box covers the messages */
+  body.v4c-user-shown { cursor: pointer; } /* lets iPhones see a tap outside the box */
+  #v4c-user, #v4c-user.v4c-locked { background: rgba(17, 19, 22, 0.93); }
+  .v4c-user-options button { min-height: 36px; }
+}
+
+/* === NO VIDEO SIZE BUTTONS === */
+/* Hides the + and - above the video, now that the gaps can be dragged instead.
+   Delete this section to undo it. */
+:where(body:not(.v4c-pregorian)) #resize-video-smaller, :where(body:not(.v4c-pregorian)) #resize-video-larger { display: none !important; }
+
+/* === FLAT BUTTON ROWS === */
+/* The rows of buttons under the video and the chat: one flat dark grey bar each, with a
+   faint outline and square corners, sitting right against the box above. resize.js sets
+   the two lift values when the video and chat don't end at the same height.
+   The HD layout breaks these rows up, so it keeps its old buttons.
+   Delete this section to undo it. */
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #leftcontrols,
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #rightcontrols {
+  --v4c-bar-gap: 15px; /* the column's own space on the right */
+  position: relative;
+  isolation: isolate; /* keeps the bar below behind the buttons, not the page */
+  margin-bottom: 15px;
+  padding: 1px calc(var(--v4c-bar-gap) + 1px) 1px 1px !important;
+}
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #rightcontrols { display: flex; flex-wrap: wrap; justify-content: space-between; }
+body:where(:not(.v4c-pregorian)).classicv4c:not(.hd) #mainpage #leftcontrols,
+body:where(:not(.v4c-pregorian)).classicv4c:not(.hd) #mainpage #rightcontrols { --v4c-bar-gap: 0px; }
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #leftcontrols::before,
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #rightcontrols::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--v4c-bar-gap);
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border: 1px solid #4b4f55;
+  background-color: #222428;
+}
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #leftcontrols::after,
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #rightcontrols::after { content: none; }
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #plcontrol,
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #videocontrols { margin-bottom: 0; }
+
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #leftcontrols .btn,
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #rightcontrols .btn {
+  margin-bottom: 0;
+  border-radius: 0;
+  background-image: none;
+  text-shadow: none;
+}
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #leftcontrols .btn-default,
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #rightcontrols .btn-default { background-color: transparent; }
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #leftcontrols .btn-default:not([disabled]):is(:hover, :focus, .active),
+body:where(:not(.v4c-pregorian)):not(.hd) #mainpage #rightcontrols .btn-default:not([disabled]):is(:hover, :focus, .active) { background-color: #3a3d42; }
+
+/* The chat box gets the same outline and corners */
+body:where(:not(.v4c-pregorian)):not(.fw) #chatline,
+body:where(:not(.v4c-pregorian)):not(.fw) #guestlogin > * { border-color: #4b4f55; border-radius: 0; }
+
+/* No gap above the rows */
+body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatwrap { margin-bottom: 0 !important; }
+@media (min-width: 992px) {
+  body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #videowrap { margin-bottom: 0 !important; }
+  body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #controlsrow > #rightcontrols { margin-top: calc(-1 * var(--v4c-lift-video, 0px)); }
+  body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { margin-top: calc(-1 * var(--v4c-lift-chat, 2px)); }
+}
+/* Where the columns stack, both rows join under the chat, with the chat's row first */
+@media (max-width: 991px) {
+  body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #controlsrow { display: flex; flex-direction: column; }
+  body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { order: -1; margin-bottom: -1px; }
+  body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #controlsrow > div { float: none; width: 100%; }
+}
+
+/* === VIDEO CONTROLS ON MOBILE === */
+/* On phones, the rows under the chat go: the add video box, then the volume, the box that removes
+   the video, the eye that covers it, reload and a larger Skip Vid, then Emotes, Poll, Throttle, Self Clear. They
+   share four columns, so that their edges line up. The last one is as wide as Skip Vid, and
+   holds Paste with Add, Skip Vid, and Self Clear. The other three are equal, and hold two of the
+   six smaller buttons each.
+   The Cinema button only shows in cinema mode, as a way out. The hidden buttons still work for
+   scripts that press them. Delete this section to undo it. */
+@media (max-width: 767px) {
+  #controlsrow {
+    --v4c-last: 112px;
+    --v4c-column: (100% - var(--v4c-last)) / 3; /* for use inside calc() */
+  }
+
+  body:not(.hd) #mainpage #plcontrol,
+  #videocontrols > #fullscreenbtn,
+  #videocontrols > #getplaylist { display: none !important; }
+
+  body:not(.hd) #mainpage #videocontrols {
+    display: flex;
+    float: none !important;
+    width: 100%;
+    height: 40px; /* the Skip box, which the other buttons follow */
+  }
+  body:not(.hd) #mainpage #videocontrols > .btn {
+    flex: 0 0 calc(var(--v4c-column) / 2);
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+  }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonIndicator { font-size: 14px; }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 1px solid #4b4f55; }
+  body:not(.hd) #mainpage #videocontrols > :is(#v4c-remove-video, #curtaintoggle) { order: 1; }
+  body:not(.hd) #mainpage #videocontrols > #mediarefresh { order: 2; }
+  body:not(.hd) #mainpage #videocontrols > #voteskip {
+    order: 3;
+    flex: 0 0 var(--v4c-last);
+    border-left: 1px solid #4b4f55;
+    padding: 0 8px;
+    font-size: 11px; /* the votes, which go under the label when there are any */
+    line-height: 1.2;
+    white-space: normal;
+  }
+  #videocontrols > #voteskip::before,
+  #videocontrols > #voteskip > .glyphicon { font-size: 17px; }
+
+  /* Neighboring rows share one line */
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #rightcontrols { margin-bottom: -1px; }
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #leftcontrols { order: 1; margin-bottom: 15px; }
+  body:not(.hd) #mainpage #leftcontrols { display: flex; flex-wrap: wrap; }
+  body:not(.hd) #mainpage #leftcontrols > .btn { flex: 1 1 0; margin: 0; padding-right: 0; padding-left: 0; }
+  body:not(.fw):not(.hd) #mainpage #leftcontrols > .btn { min-height: 30px; } /* a little taller, easier to tap */
+  body:not(.hd) #mainpage #leftcontrols > .btn:not(#emotelistbtn) { border-left: 1px solid #4b4f55; }
+  body:not(.hd) #mainpage #leftcontrols > #checkitout { order: -1; flex: 0 0 calc(var(--v4c-column)); } /* Throttle */
+  body:not(.hd) #mainpage #leftcontrols > #selfClearbtn { flex: 0 0 var(--v4c-last); }
+  #leftcontrols > #emotelistbtn { order: -3; }
+  #leftcontrols > #newpollbtn { order: -2; }
+  body:not(.fw) #leftcontrols > #fw-leftcontrols-toggle { display: none !important; } /* Cinema */
+}
+
+/* === HIDE AND REMOVE VIDEO === */
+/* The eye and the crossed out box (curtain.js) are orange while the video is covered or removed.
+   They replace the v4c script's Hide Vid. Delete this section, and the line in room.js that loads
+   curtain.js, to undo it. */
+#videocontrols > #plctrlsHideVid { display: none !important; }
+#v4c-remove-video > svg { margin: -3px 0; vertical-align: 2px; } /* taller than the text, without making the row taller */
+:is(#v4c-remove-video, #curtaintoggle):focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
+html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the themes */
+  background: #b8690a none !important;
+  color: #fff !important;
+}
+@media (hover: hover) { html #videocontrols > .v4c-on.v4c-on.v4c-on:hover { background-color: #d07a12 !important; } } /* or it sticks after a tap */
+
+/* === MUTE BUTTON === */
+/* The speaker to the right of the eye (mute.js), crossed out and orange while the sound is off. Then
+   the volume, which is only for reading and lights up with the speaker, and - and +. On phones it
+   makes seven before Skip Vid. Delete this section, and the line in room.js that loads mute.js, to
+   undo it. */
+#v4c-mute > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
+#videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
+#videocontrols > #v4c-mute { padding-right: 7px; }
+/* No lines between the speaker and its number, or between - and + */
+#videocontrols > :is(#v4c-volume, #volumeButtonUp) { border-left-color: transparent !important; }
+#videocontrols > :is(#v4c-mute, #volumeButtonDown) { border-right-color: transparent !important; }
+body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volumeButtonUp#volumeButtonUp)::after { content: none; }
+#videocontrols > #v4c-volume { padding-right: 5px; padding-left: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
+#videocontrols > :is(#volumeButtonDown, #volumeButtonUp) { padding-right: 5px; padding-left: 5px; }
+#videocontrols > #volumeButtonUp { padding-right: 9px; } /* as far from the next button as the others are */
+@media (hover: hover) { html #videocontrols > #v4c-mute:hover + .v4c-on.v4c-on.v4c-on { background-color: #d07a12 !important; } } /* they light up as one */
+#v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
+@media (max-width: 767px) {
+  /* What is left after - and +, in fifths. The speaker and its number take a little less. */
+  #controlsrow { --v4c-fifth: (var(--v4c-column) * 3 - 52px) / 5; }
+  body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-fifth) * 1.1); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-mute { flex: 0 0 max(22px, var(--v4c-fifth) * .7); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(33px, var(--v4c-fifth)); padding-left: 3px; text-align: left; }
+  body:not(.hd) #mainpage #videocontrols > :is(#volumeButtonDown, #volumeButtonUp) { flex: 0 1 26px; }
+  body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #v4c-volume, #volumeButtonDown, #volumeButtonUp) { order: 1; }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 0; }
+  body:not(.hd) #mainpage #videocontrols > #v4c-volume { font-size: 13px; line-height: 38px; }
+  /* The box that removes the video is now the first in the row, in place of the volume */
+  body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #v4c-remove-video::after { content: none; }
+  body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #volumeButtonDown#volumeButtonDown::after { content: ""; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown#volumeButtonDown { border-top-left-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #v4c-remove-video#v4c-remove-video { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
+  #v4c-mute > svg { vertical-align: 2px; }
+}
+
+/* === YOUR SKIP VOTE === */
+/* Skip Vid is green while your vote is in, and another click takes it back (skip.js). It is dim
+   for people who can't vote. Delete
+   this section, and the line in room.js that loads skip.js, to undo it. */
+html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script's own hover styles */
+  background: #2f7d3a none !important;
+  color: #fff !important;
+  animation: none;
+}
+@media (hover: hover) { html #voteskip#voteskip.v4c-voted:hover { background-color: #38924a !important; } } /* or it sticks after a tap */
+
+#voteskip.v4c-cannot-vote { opacity: 0.5; } /* pressing it says why */
+
+/* === PLAYLIST BOXES === */
+/* Playlist numbers centered in a dark grey column, in line with the left of the video,
+   with the item count and total time in a matching bar. Everything is flush, with a 1px
+   faint grey line between items. Delete this section to undo it. */
+:where(body:not(.v4c-pregorian)) #rightpane #queue {
+  padding-left: 34px; /* the number column */
+  counter-reset: v4c-item;
+  list-style: none;
+}
+:where(body:not(.v4c-pregorian)) #rightpane #queue > li {
+  position: relative;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  counter-increment: v4c-item;
+}
+:where(body:not(.v4c-pregorian)) #rightpane #queue > li + li { border-top: 1px solid #4b4f55; }
+:where(body:not(.v4c-pregorian)) #rightpane #queue > li::before {
+  content: counter(v4c-item);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  background-color: #222428;
+  color: #ccc;
+  font-size: 12px;
+}
+:where(body:not(.v4c-pregorian)) #rightpane #queue > li + li::before { /* carries the line across the number */
+  top: -1px;
+  border-top: 1px solid #4b4f55;
+}
+:where(body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
+:where(body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
+:where(body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
+:where(body:not(.v4c-pregorian)) #rightpane #plmeta {
+  padding: 4px 0;
+  border-top: 1px solid #4b4f55 !important;
+  background-color: #222428 !important;
+}
+:where(body:not(.v4c-pregorian)) #rightpane #plcount { margin-left: 40px; } /* in line with the titles */
+:where(body:not(.v4c-pregorian)) #rightpane #pllength { margin-right: 6px; }
+
+/* === PLAYLIST BELLS === */
+/* The bell that bells.js puts in the bottom right corner of each item, under the name.
+   Faded at first, brighter with the mouse over it, and solid once it is on.
+   Delete this section, and the line in room.js that loads bells.js, to undo it. */
+#queue .v4c-bell {
+  float: right;
+  clear: right; /* always under the name, even when a long title pushes that down */
+  margin: 0 -6px 0 0;
+  padding: 4px 7px 4px 8px; /* lines the bell up with the end of the time above it */
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.3;
+  transition: opacity 0.15s;
+}
+#queue > li:not(.pl-noheight)::after { content: ""; display: block; clear: both; } /* keeps the bell inside */
+#queue .v4c-bell svg { display: block; filter: drop-shadow(0 0 1px #000); }
+#queue .v4c-bell:focus-visible { opacity: 0.8; }
+@media (hover: hover) { #queue .v4c-bell:hover { opacity: 0.8; } } /* or it sticks after a tap */
+#queue .v4c-bell[aria-pressed="true"] { opacity: 1; } /* last, so it stays solid under the mouse */
+#queue > .queue_active > .v4c-bell { visibility: hidden; } /* it's already playing */
+@media (pointer: coarse) { #queue .v4c-bell { padding: 8px 7px 8px 24px; } } /* easier to tap */
+
+/* === SCROLLING TITLES === */
+/* Titles too long for the playlist and the other lists fade out instead of ending in "...".
+   titles.js adds the class to them, and scrolls them while the mouse is over them. The site
+   icon moves from the title's padding to its border, because the scrolling text is cut off
+   at the border and would otherwise run over the icon.
+   Delete this section, and the line in room.js that loads titles.js, to undo it. */
+#rightpane .qe_title { max-width: min(60em, 100%); } /* 60em alone runs past a narrow list */
+#rightpane .v4c-long-title {
+  padding-left: 0;
+  border-left: 2em solid transparent;
+  background-origin: border-box !important;
+  background-clip: border-box !important;
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+}
+
+/* === RESTRICTED VIDEOS === */
+/* Copies of restricted YouTube videos look like YouTube videos, with a purple icon. restricted.js
+   adds the class. Delete this section, and the line in room.js that loads restricted.js, to undo
+   it. */
+#rightpane .v4c-copy > .qe_title {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEUAAADj5+fp+/uVM+uLMNuiOP+HLtQAAACwi9AAAAAAAACzlM4kDDjLxcW8qswAAADMtLTH2Njs2P6pVvKtnrq5q8TVx+LX+PiypL+hvb24tbSnwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADzi5zJAAAAQHRSTlP+////////Av+a0v////+h/////z4+//8+P1A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHebJwAAANVJREFUeNqlk4kOgyAQRKcrCAjetef//2cXbYgWKE06iYk6j9WFHSjWwyBWY87eA189MjIb0ABOyEjCcRUP8PpKVgnJCugVbm9ffMgTM7DAwMnY3hDp2G4gvF9H8oRgG/AF+IW2VttuGDrr7zzBJdZmZCVaSqgVAdCUlA7ARHSKRDQFIPi0J4kigMbrDkkBXa1pVy4GWu5uDE8ZoK4v9B/w9RPFnyy1md2o4lYXD6t43MeB0ceBKY5ccWjvwJwbew7Gcw3OnA2O+SV6SplCeJVaTJON/wtkQw5It1hMTQAAAABJRU5ErkJggg==");
+  background-position: left;
+  background-repeat: no-repeat;
+  background-size: 1.7em 1.7em;
+}
+/* === HIDDEN VIDEO LINKS === */
+/* Titles whose link links.js has taken away no longer look clickable. Delete this section, and
+   the line in room.js that loads links.js, to undo it. */
+#rightpane .qe_title:not([href]) { cursor: default; text-decoration: none; }
+
+/* === FLAT PLAYLIST ITEMS === */
+/* Removes the colored fade that the v4c script puts at the left of each video, such as red
+   for YouTube and brown for raw videos. Delete this section to undo it. */
+:where(body:not(.v4c-pregorian)) #queue > .queue_entry { background-image: none !important; }
+
+/* === PLAYLIST BACKGROUND === */
+/* One picture behind the whole playlist box: numbers, videos and item count. It is cropped
+   to fit, without stretching, and stays put while the list scrolls. The v4c script puts it
+   on the list, so the list gets an empty bottom border for the item count bar to sit on.
+   The inner shadow is a flat tint between the picture and the videos. For a fainter picture,
+   raise its last number, and the bar's below to match. Delete this section to undo it. */
+#rightpane #queue {
+  background-position: center;
+  background-size: cover;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  box-shadow: inset 0 0 0 9999px rgba(20, 22, 26, 0.65);
+}
+#rightpane #queue > li::before { background-color: rgba(34, 36, 40, 0.81); } /* as see-through as the videos */
+#rightpane #plmeta { background-color: rgba(34, 36, 40, 0.93) !important; } /* the shadow doesn't reach here */
+
+/* The playlist filter draws its own borders, so the bar goes back under the list */
+#playlistrow:not(.filter-active) #rightpane #queue {
+  box-sizing: content-box; /* the border doesn't use up the list's height limit */
+  border-bottom: 28px solid transparent !important;
+}
+#playlistrow:not(.filter-active) #rightpane #plmeta {
+  position: relative;
+  box-sizing: border-box;
+  height: 28px;
+  margin-top: -28px;
+}
+
+/* === NO "ADD AS TEMPORARY" === */
+/* Hides the checkbox in every add panel and leaves a small gap in its place. It has to
+   stay on the page, ticked, because CyTube reads it when a video is added.
+   Delete this section to undo it. */
+.plcontrol-collapse .checkbox:has(.add-temp) {
+  height: 0;
+  min-height: 0;
+  margin: 0 0 10px;
+  padding: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* === ADD VIDEO ON MOBILE === */
+/* On phones, add.js keeps the "add video" box under the chat, with a Paste and an Add
+   button. Holding Add opens a row above it with Add Next and Add to 5. The + button that
+   opened the box is hidden, and so is the box for people who can't add videos. Delete this section, and the line in room.js that loads add.js, to undo it. */
+@media (max-width: 767px) {
+  .v4c-add-open #showmediaurl { display: none !important; }
+
+  #controlsrow > #v4c-add {
+    order: -1;
+    margin-top: 17px; /* leaves 16px under the chat box, the same as under the three rows */
+    padding-right: 15px; /* the column's own space */
+  }
+  .classicv4c #controlsrow > #v4c-add { padding-right: 0; }
+  #v4c-add > #addfromurl {
+    display: block !important; /* whichever panel is open under the video */
+    visibility: visible;
+    float: none;
+    height: auto !important;
+    padding: 0;
+    overflow: visible;
+    transition: none;
+  }
+  #controlsrow > #v4c-add.v4c-cannot-add { margin-bottom: -1px; }
+  #v4c-add.v4c-cannot-add > #addfromurl { display: none !important; }
+  #v4c-add > #queuefail { float: none; padding: 0; }
+  #v4c-add > #addfromurl, #v4c-add > #queuefail { margin: 0 !important; min-height: 0; }
+  #v4c-add .vertical-spacer { display: none; }
+  #v4c-add .checkbox { margin: 0; }
+  #v4c-add .input-group { display: flex; width: 100%; margin: -1px 0; }
+  #v4c-add .input-group-btn:not(#v4c-add-buttons) { display: none; }
+  #v4c-add #mediaurl {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 36px;
+    border-color: #4b4f55 !important; /* or Dark Room Theme makes the outlines here black */
+    font-size: 16px; /* iPhones zoom the page in on smaller text */
+  }
+  #v4c-add #addfromurl-title { padding: 6px 0; }
+  #v4c-add #addfromurl-title-val { font-size: 16px; }
+  #v4c-add #queueprogress { margin: 6px 0; }
+  #v4c-add-buttons { display: flex; flex: none; width: var(--v4c-last); font-size: 14px; }
+  #v4c-add-buttons .btn { margin: 0 0 0 -1px; }
+  #v4c-add-buttons #v4c-add-video { flex: 1; min-width: 0; padding: 0; }
+  #v4c-add-video {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* The row that opens when Add is held. add.js takes its height from the messages, so
+     nothing below it moves. */
+  #v4c-add-extras {
+    display: flex;
+    height: 0;
+    margin: 0 !important; /* the v4c styles leave a gap under it */
+    overflow: hidden;
+    visibility: hidden;
+  }
+  #v4c-add-extras.v4c-open { height: 36px; margin-top: -1px !important; visibility: visible; }
+  /* A triangle for people who have a row to open: up, then down while it is open */
+  #v4c-add-video.v4c-has-extras::after {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 6px;
+    margin-left: 7px;
+    vertical-align: 1px;
+    background: currentColor;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .v4c-open + #addfromurl #v4c-add-video::after { transform: scaleY(-1); }
+  #v4c-add-extras .btn { flex: 1 1 0; min-width: 0; margin: 0; }
+  #v4c-add-extras .btn[hidden] { display: none; }
+  #v4c-add-extras .btn:not([hidden]) + .btn { margin-left: -1px; }
+  /* Its left edge is in line with the one after the volume */
+  #v4c-add-extras .btn:not([hidden]) + #v4c-add-five { flex: 0 0 calc((100% - 2px - var(--v4c-last)) / 3 + var(--v4c-last) + 2px); }
+  #v4c-add-buttons .btn, #v4c-add-extras .btn {
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #4b4f55 !important;
+    background: #222428;
+    font-size: 14px;
+    text-shadow: none;
+  }
+  #v4c-add-buttons .btn:active, #v4c-add-extras .btn:active { background: #3a3d42; }
+  #v4c-add-buttons .btn:focus:not(:focus-visible),
+  #v4c-add-extras .btn:focus:not(:focus-visible) { outline: none; }
+  #v4c-add-buttons #v4c-paste {
+    width: 36px;
+    padding: 0;
+    background: #222428 center / 20px no-repeat;
+    /* Dark Room Theme takes the pictures off buttons */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M7 3.5H4v14h12v-14h-3'/%3E%3Cpath fill='white' d='M7 2h6v3.5H7z'/%3E%3Cpath stroke-linecap='round' d='M7 9.5h6M7 13h6'/%3E%3C/svg%3E") !important;
+  }
+}
+
+/* === EMOTES ON MOBILE === */
+/* On phones, the Emotes button opens this box from emotes.js under the three rows, with the
+   same gap as between the other boxes. The arrows are as wide as Self Clear above them. Every row has a set height,
+   so the box stays the same size on every page. Delete this section, and the line in room.js
+   that loads emotes.js, to undo it. */
+#v4c-emotes { display: none; }
+@media (max-width: 767px) {
+  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow > #v4c-emotes:not([hidden]) {
+    display: block;
+    order: 2;
+    margin: 1px 0 15px; /* 16px above it, with the 15px under the rows, and the usual space below */
+    padding-right: 15px; /* the column's own space */
+    scroll-margin-bottom: 8px;
+  }
+  body.classicv4c #controlsrow > #v4c-emotes#v4c-emotes { padding-right: 0; }
+
+  #v4c-emotes > #v4c-emotes-bar { display: flex; height: 40px; margin: 0; } /* the v4c styles leave a gap under it */
+  #v4c-emotes-bar > .form-control {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    border-color: #4b4f55 !important; /* or Dark Room Theme makes the outlines here black */
+    font-size: 16px; /* iPhones zoom the page in on smaller text */
+  }
+  #v4c-emotes-bar > .btn {
+    flex: 0 0 calc(var(--v4c-last) / 2 + 1px);
+    height: 100%;
+    margin: 0 0 0 -1px;
+    padding: 0;
+    border: 1px solid #4b4f55 !important;
+    background: #222428;
+    font-size: 15px;
+    touch-action: manipulation; /* quick taps don't zoom in */
+  }
+  #v4c-emotes-bar > .form-control:focus { border-color: #8a8f96 !important; box-shadow: none; }
+  #v4c-emotes-bar > .btn:active { background: #3a3d42; }
+  #emotelistbtn:focus:not(:focus-visible),
+  #v4c-emotes-bar > .btn:focus:not(:focus-visible) { outline: none !important; } /* no blue ring after a tap */
+  #v4c-emotes-bar > .btn[disabled] { opacity: 1; }
+  #v4c-emotes-bar > .btn[disabled] > .glyphicon { opacity: 0.3; }
+
+  #v4c-emotes > #v4c-emotes-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, 76px); /* emotes.js has this height too, as ROW */
+    gap: 1px; /* the lines between emotes */
+    margin: -1px 0 0;
+    border: 1px solid #4b4f55;
+    background: #222428;
+  }
+  #v4c-emotes-grid > button {
+    min-width: 0;
+    padding: 6px;
+    border: 0;
+    outline: 1px solid #3a3d42;
+    background: none;
+    color: #999;
+    font-size: 11px;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  #v4c-emotes-grid > button:active { background: #3a3d42; }
+  #v4c-emotes-grid > button:focus-visible { outline: 2px solid #ddd; outline-offset: -2px; }
+  #v4c-emotes-grid img { display: block; width: 100%; height: 100%; object-fit: scale-down; }
+  #v4c-emotes-grid > p {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    color: #999;
+  }
+}
+
+/* === SQUARE CORNERS === */
+/* No rounded corners anywhere on the page, except the video loading circle. Delete this section to undo it. */
+:where(body:not(.v4c-pregorian)) :not(.vjs-loading-spinner),
+:where(body:not(.v4c-pregorian)) :not(.vjs-loading-spinner)::before,
+:where(body:not(.v4c-pregorian)) :not(.vjs-loading-spinner)::after { border-radius: 0 !important; }
+
+/* === NO MOTD ON LOAD WHEN SIGNED IN === */
+/* The v4c script moves the MOTD into "Channel Info & Rules" in the menu, but until then it
+   shows at the top of the page. This hides it there for anyone signed in to an account,
+   whose page has a log out form. room.js opens it once for those new to the room.
+   Delete this section to undo it. */
+body:has(#logoutform) #mainpage #motdrow { display: none; }
+#motd_modal #motdwrap { display: block; } /* the v4c styles hide it on phones */
+
+/* === EMOJI IN THE VIDEO TITLE === */
+/* Sizes emoji and channel emotes to the title text and centers them on its capital
+   letters (0.72em tall), at any title size. room.js puts the v4c-emoji span around emoji.
+   Delete this section to undo it. */
+#videowrap #currenttitle img {
+  position: static;
+  height: 1.1em !important;
+  width: auto !important;
+  max-height: none;
+  vertical-align: calc((0.72em - 1.1em) / 2);
+}
+#videowrap #currenttitle .v4c-emoji {
+  font-size: 0.85em;
+  line-height: 0; /* never makes the title line taller */
+  vertical-align: 0.06em;
+}
+
+/* === CHAT CLOCKS === */
+/* Shows chat timestamps as a clock in the timestamp's own color. room.js adds the
+   v4c-chat-clocks class and switches it off to show the times. Delete this section and the
+   one in room.js to undo it. */
+#messagebuffer .timestamp {
+  position: relative;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.1s;
+}
+/* Pointing at one lights them all up, because they open and close together. room.js adds the
+   class, because finding this out with :has() slowed down every new message. */
+@media (hover: hover) {
+  #messagebuffer.v4c-clock-hover .timestamp { opacity: 1; }
+}
+.v4c-chat-clocks #messagebuffer .timestamp { font-size: 0 !important; }
+.v4c-chat-clocks #messagebuffer .timestamp::before {
+  --clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='5.4' stroke-width='1.2'/%3E%3Cpath d='M6 3.2V6l1.9 1.3' stroke-width='1.2'/%3E%3C/svg%3E");
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  background: currentColor;
+  -webkit-mask: var(--clock) center / contain no-repeat;
+  mask: var(--clock) center / contain no-repeat;
+}
+/* A larger area to point at or tap */
+#messagebuffer .timestamp::after {
+  content: "";
+  position: absolute;
+  inset: -5px 1px -5px -6px;
+}
+/* With no text height, this is measured from the bottom of the letters */
+.v4c-chat-clocks #messagebuffer .timestamp::after { inset: -15px 1px -7px -6px; }
+
+/* === CHAT TEXT SIZE === */
+/* The three boxes to the left of Feature Toggles, and the size they give the messages. text-size.js
+   makes them, and sets --v4c-text-add to what is added to every size, such as 2pt or -2pt.
+   Delete this section, and the line in room.js that loads text-size.js, to undo it. */
+#v4c-text-size { display: flex; flex: none; margin: 0 2px; padding: 0; opacity: 0.5; transition: opacity 0.15s; }
+#v4c-text-size.v4c-off { display: none; }
+/* Solid while the mouse is near: anywhere in the row above the chat. Phones have no mouse, so there
+   it is only while a box is pressed. */
+@media (hover: hover) {
+  #chatheader:hover > #v4c-text-size { opacity: 1; }
+}
+#v4c-text-size:is(:active, :focus-within) { opacity: 1; }
+#v4c-text-size > .btn {
+  display: flex;
+  float: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px; /* the same as Feature Toggles */
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+#v4c-text-size > .btn:nth-child(2) { align-items: baseline; width: 24px; margin: 0 1px; line-height: 20px; }
+#v4c-text-size b { font-size: 14px; }
+#v4c-text-size small { font-size: 9px; font-weight: bold; }
+/* When there is little space, the end of "connected users" goes instead of a button moving to a second row */
+#chatheader:has(> #v4c-text-size:not(.v4c-off)) > #usercount {
+  flex: 1 1 50px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#messagebuffer.v4c-text-sized > div { font-size: calc(1em + var(--v4c-text-add)); }
+/* These have sizes of their own in CyTube and the v4c script */
+#messagebuffer.v4c-text-sized :is(.poll-notify, .server-whisper) { font-size: max(8px, 13px + var(--v4c-text-add)); }
+#messagebuffer.v4c-text-sized .timestamp { font-size: max(8px, 8pt + var(--v4c-text-add)); }
+
+/* === NO BLUE LINES ON HOVER === */
+/* The v4c script turns all of a person's messages blue while the mouse is over one of them.
+   This hides that. Messages that mention you keep the v4c stylesheet's own highlight, which
+   the blue would otherwise replace. Delete this section to undo it. */
+#messagebuffer .nick-hover { background-color: transparent !important; }
+#messagebuffer .nick-hover.nick-highlight { background-color: rgba(144, 44, 44, 0.6) !important; }
+html.lightsout #messagebuffer .nick-hover.nick-highlight { background-color: rgba(234, 78, 128, 0.35) !important; }
+
+/* === TYPING ON MOBILE === */
+/* Avoid [class^="..."] and [class*="..."] anywhere in this file. They make the browser restyle
+   most of the page whenever any class changes. */
+/* mobile.js adds v4c-typing to the body while the keyboard is open for the chat box.
+   Only the title, video, messages and chat box stay, sized to fit above the keyboard. On
+   phones the user list stays too, as a column of dots.
+   Delete this section, and the line in room.js that loads mobile.js, to undo it. */
+@media (any-pointer: coarse) and (max-width: 991px) {
+  #chatline, #guestname { font-size: 16px; } /* iPhones zoom the page in on smaller text */
+}
+body.v4c-typing { overflow: hidden; }
+body.v4c-typing nav.navbar,
+body.v4c-typing #lights,
+body.v4c-typing #footer,
+body.v4c-typing #pmbar,
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > *,
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row > *,
+body.v4c-typing #chatheader,
+body.v4c-typing #userlist { display: none !important; }
+
+body.v4c-typing #mainpage > :is(.container, .container-fluid) {
+  position: fixed;
+  top: var(--v4c-typing-top);
+  left: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: var(--v4c-typing-height);
+  margin: 0;
+  padding: 0;
+}
+body.v4c-typing #mainpage > :is(.container, .container-fluid)::before,
+body.v4c-typing #mainpage > :is(.container, .container-fluid)::after,
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row::before,
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row::after { content: none; }
+
+/* The rows step aside, so the video and chat share the space in every layout */
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row:has(> #videowrap),
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row:has(> #chatwrap) {
+  display: contents !important;
+}
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row > #videowrap {
+  display: block !important;
+  order: -1;
+  flex: none;
+  float: none;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0;
+}
+/* Edge to edge, in the video's own shape. Only gets smaller when the messages would
+   have less than about 70px left. */
+body.v4c-typing #videowrap .embed-responsive:not(:fullscreen) {
+  height: min(100vw / var(--v4c-typing-ratio, 1.7778), var(--v4c-typing-height) - 135px);
+  margin: 0;
+  padding-bottom: 0;
+}
+body.v4c-typing #videowrap > :not(#videowrap-header):not(.embed-responsive) { display: none !important; }
+body.v4c-typing #mainpage > :is(.container, .container-fluid) > .row > #chatwrap {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1 1 0;
+  float: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0;
+  border-top: 1px solid rgba(160, 160, 160, 0.35); /* faint line under the video */
+}
+body.v4c-typing #messagebuffer {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto !important; /* CyTube sets a height to match the video */
+  max-height: none !important;
+  margin: 0;
+  padding: 2px 12px; /* the box touches the screen edges, so the text needs room */
+  border-width: 0;
+  touch-action: pan-y;
+  overscroll-behavior: contain; /* the page doesn't move at the end of the messages */
+}
+/* Only the messages scroll */
+body.v4c-typing #videowrap { touch-action: none; }
+body.v4c-typing #chatwrap > form { touch-action: pan-x; }
+body.v4c-typing #chatwrap > form { flex: none; margin: 0; }
+body.v4c-typing #chatline {
+  padding-left: 12px;
+  padding-right: 12px;
+  border-left-width: 0 !important;
+  border-right-width: 0 !important;
+  border-radius: 0;
+}
+/* Keeps the title and username clear of a phone's rounded corners */
+body.v4c-typing #videowrap-header { padding: 0 22px 0 18px; }
+body.v4c-typing #currenttitle {
+  font-size: 15px; /* leaves space above and below it */
+  padding-left: 0; /* the v4c styles add 5px */
+}
+body.v4c-typing #currentblame { margin-right: 0; }
+body.v4c-typing #newmessages-indicator { padding: 0; }
+body.v4c-typing #emote_suggest.well { top: auto; bottom: 38px !important; } /* right above the chat box */
+
+/* The user list is a dot for each person, in the color of their name. Tapping it adds
+   v4c-users-open, which shows the list from USER LIST ON MOBILE over the messages. */
+@media (max-width: 767px) {
+  body.v4c-typing.v4c-users { --v4c-dots: 24px; }
+  body.v4c-typing.v4c-users #mainpage > :is(.container, .container-fluid) > .row > #chatwrap {
+    display: grid !important;
+    grid-template-columns: var(--v4c-dots) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+  body.v4c-typing.v4c-users #chatwrap > * { grid-column: 1 / -1; }
+  body.v4c-typing.v4c-users #chatwrap > #messagebuffer { grid-area: 1 / 2; padding-left: 4px; }
+  body.v4c-typing.v4c-users #chatwrap > #userlist {
+    display: block !important;
+    grid-area: 1 / 1;
+    width: var(--v4c-dots);
+    height: auto !important; /* CyTube sets a height to match the video */
+    max-height: none !important;
+    min-height: 0;
+    margin: 0;
+    border-width: 0;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+  body.v4c-typing.v4c-users.v4c-users-open #chatwrap > #userlist { width: 112px; }
+
+  /* The list on the right */
+  body.v4c-typing.v4c-users.synchtube #mainpage > :is(.container, .container-fluid) > .row > #chatwrap {
+    grid-template-columns: minmax(0, 1fr) var(--v4c-dots);
+  }
+  body.v4c-typing.v4c-users.synchtube #chatwrap > #messagebuffer {
+    grid-area: 1 / 1;
+    padding-left: 12px;
+    padding-right: 4px;
+  }
+  body.v4c-typing.v4c-users.synchtube #chatwrap > #userlist { grid-area: 1 / 2; justify-self: end; }
+
+  .v4c-typing.v4c-users:not(.v4c-users-open) #userlist .userlist_item > span:first-child { display: none; }
+  .v4c-typing.v4c-users:not(.v4c-users-open) #userlist .userlist_item > span:nth-child(2) {
+    height: 17px;
+    font-size: 0;
+    line-height: 0; /* Dark Room Theme sets one, which would push the dot out of sight */
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .v4c-typing.v4c-users:not(.v4c-users-open) #userlist .userlist_item > span:nth-child(2)::before { content: none; }
+  .v4c-typing.v4c-users:not(.v4c-users-open) #userlist .userlist_item > span:nth-child(2)::after {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: 5px auto 0;
+    border-radius: 50% !important; /* SQUARE CORNERS squares off every corner */
+    background: currentColor;
+  }
+}
+
+/* A phone on its side: chat beside the video */
+body.v4c-typing-side #mainpage > :is(.container, .container-fluid) { flex-direction: row; }
+body.v4c-typing-side #mainpage > :is(.container, .container-fluid) > .row > #videowrap {
+  width: min(58vw, (var(--v4c-typing-height) - 24px) * var(--v4c-typing-ratio, 1.7778));
+}
+body.v4c-typing-side #mainpage > :is(.container, .container-fluid) > .row > #chatwrap {
+  width: auto;
+  border-top: 0;
+  border-left: 1px solid rgba(160, 160, 160, 0.35);
+}
+body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
+  height: min(58vw / var(--v4c-typing-ratio, 1.7778), var(--v4c-typing-height) - 24px);
+}
+
+/* === PRIVATE MESSAGES ON MOBILE === */
+/* On phones, a closed private message window is a slim tab, never wider than a third of the
+   screen, so three fit side by side. An open one takes the full width, above the tabs. Long
+   names end in "...". The placeholder that CyTube adds next to an open window is how this
+   tells it from a closed one. Delete this section to undo it. */
+@media (max-width: 767px) {
+  #pmbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 4px;
+    width: 100%;
+    padding: 0 4px;
+  }
+  #pmbar > .pm-panel {
+    float: none;
+    width: auto;
+    min-width: 84px;
+    max-width: calc((100% - 8px) / 3);
+    margin: 0;
+  }
+  #pmbar > .pm-panel > .panel-heading {
+    position: relative;
+    height: 30px;
+    padding: 0 32px 0 8px;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 28px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #pmbar > .pm-panel > .panel-heading > .close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 32px;
+    height: 100%;
+    color: #ddd;
+    font-size: 20px;
+    line-height: 1;
+    text-shadow: none;
+    opacity: 0.8;
+  }
+  /* The v4c script's button that deletes the conversation, only shown in an open window */
+  #pmbar > .pm-panel > .panel-heading > .close + .close { display: none; right: 40px; }
+  #pmbar > .pm-panel > .panel-heading > .close + .close > .glyphicon { margin: 0 !important; }
+
+  /* Open */
+  #pmbar > .pm-panel-placeholder { display: none; }
+  #pmbar > .pm-panel:has(+ .pm-panel-placeholder) {
+    position: relative !important; /* CyTube pins it over the tabs */
+    left: 0 !important;
+    flex: 0 0 100%;
+    order: -1;
+    max-width: none;
+  }
+  #pmbar > .pm-panel:has(+ .pm-panel-placeholder) > .panel-heading {
+    height: 36px;
+    padding-right: 76px;
+    font-size: 14px;
+    line-height: 34px;
+  }
+  #pmbar > .pm-panel:has(+ .pm-panel-placeholder) > .panel-heading > .close + .close { display: block; }
+  #pmbar .pm-buffer { height: min(200px, 30vh); }
+  #pmbar .pm-input { font-size: 16px; } /* iPhones zoom the page in on smaller text */
+
+  /* Clear of the chat box in cinema mode, which is lower while the chat is open */
+  body.fw #pmbar { bottom: 85px; }
+  body.fw.fw-chat-open:not(.fw-overlay) #pmbar { bottom: 40px; }
+}
+
+/* === TAB COMPLETION === */
+/* The full word in the chat box, and the list of matches above it, from complete.js.
+   Delete this section, and TAB COMPLETION in room.js, to undo it. */
+/* The letters not typed yet are faded by a mask, which is 2.5 times as wide as they are: solid
+   on the left, faded on the right. Holding Tab slides it, which fills them in from the left. */
+.v4c-complete-rest {
+  margin-right: -3px; /* room for the lean of the last letter in italics */
+  padding-right: 3px;
+  -webkit-mask: linear-gradient(90deg, #000 40%, rgba(0, 0, 0, 0.45) 60%) 100% 0 / 250% 100%;
+  mask: linear-gradient(90deg, #000 40%, rgba(0, 0, 0, 0.45) 60%) 100% 0 / 250% 100%;
+  transition: -webkit-mask-position 0.12s, mask-position 0.12s; /* letting go early */
+}
+.v4c-complete-filling > .v4c-complete-chosen .v4c-complete-rest {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  transition-duration: 0.22s; /* FILL in complete.js */
+  transition-timing-function: cubic-bezier(0.45, 0.15, 0.85, 0.45); /* speeds up into the end */
+}
+
+#v4c-complete-list {
+  position: fixed;
+  z-index: 1001; /* the chat is 999 in cinema mode */
+  transform: translateY(-100%); /* its bottom edge touches the chat box */
+  min-width: 110px;
+  border: 1px solid #4b4f55;
+  background: #222428;
+  color: #ddd;
+  font-size: 13px;
+  line-height: 22px;
+  cursor: pointer; /* iPhones ignore taps on plain elements without this */
+  max-height: 90px; /* 4 rows and the border. ROWS in complete.js. */
+  overflow: hidden;
+  touch-action: none; /* a swipe on it doesn't move the page */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* With more matches than fit. complete.js fades the text towards the top, and the box stays solid. */
+#v4c-complete-list.v4c-complete-scrolls {
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory; /* stops at whole rows */
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+#v4c-complete-list::-webkit-scrollbar { display: none; }
+#v4c-complete-list > div {
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+}
+#v4c-complete-list > div > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+#v4c-complete-list > .v4c-complete-chosen { background: #3a3d42; color: #fff; }
+#v4c-complete-list img { /* the emote, in a space that is the same before it loads */
+  flex: none;
+  width: 30px;
+  height: 18px;
+  margin-left: 8px;
+  object-fit: contain;
+  object-position: left;
+}
+/* Bot commands: a faint green, or a faint orange for those only moderators and up can use */
+#v4c-complete-list > .v4c-complete-command { color: #c3d6c3; font-style: italic; }
+#v4c-complete-list > .v4c-complete-staff { color: #dccbb8; }
+
+/* Drawn exactly over the text of the chat box, which is invisible meanwhile */
+#chatline.v4c-completing { -webkit-text-fill-color: transparent; caret-color: transparent; }
+/* The cursor, after the full word. It takes up no space in the text. */
+#v4c-complete-copy i {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid currentColor;
+  animation: v4c-complete-blink 1.06s step-end infinite;
+}
+#v4c-complete-copy.v4c-complete-focus i { display: inline; } /* a block would be at the start of the text */
+@keyframes v4c-complete-blink { 50% { opacity: 0; } }
+#v4c-complete-copy,
+.v4c-complete-pulse {
+  position: fixed;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center; /* like the text of the chat box */
+  line-height: normal;
+  z-index: 1000;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+#v4c-complete-copy > span,
+.v4c-complete-pulse > span { flex: none; }
+
+/* A word that was just completed */
+.v4c-complete-pulse b {
+  color: #fff;
+  font-weight: inherit;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  animation: v4c-complete-pulse 0.5s ease-out;
+}
+@keyframes v4c-complete-pulse {
+  12% { opacity: 1; } /* quickly, as the fill lands, and then a slow fade */
+}
+
+/* === EMOTES AND NAMES IN CHAT === */
+/* reuse.js types an emote's code when it is tapped twice, so that doesn't zoom in */
+#messagebuffer .channel-emote { touch-action: manipulation; }
+/* On phones, a tap on a name types it, and holding it opens the user's box (users.js) */
+@media (max-width: 767px) {
+  #messagebuffer .user-link {
+    cursor: pointer; /* iPhones ignore taps on plain elements without this */
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none; /* or holding it selects it */
+    user-select: none;
+  }
+}
+
+/* === TAB AND SEND BUTTONS ON MOBILE === */
+/* The buttons from room.js at the right end of the chat box, inside its outline.
+   Delete this section, and TAB AND SEND BUTTONS ON MOBILE in room.js, to undo it. */
+#v4c-tab,
+#v4c-send { display: none; }
+@media (max-width: 767px), (any-pointer: coarse) and (max-width: 991px) {
+  #chatwrap > form { position: relative; }
+  body #chatline#chatline { padding-right: 83px; } /* text stops before it */
+  #v4c-tab:not([hidden]),
+  #v4c-send:not([hidden]) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px; /* the chat box's height */
+    height: 38px;
+    padding: 0;
+    border: 1px solid #4b4f55;
+    background: #222428;
+    color: #ddd;
+    touch-action: manipulation; /* quick taps don't zoom in */
+  }
+  #v4c-tab:not([hidden]) { right: 37px; } /* shares a line with the send button */
+  /* They can be held, and tapped twice without zooming in */
+  :is(#v4c-tab, #v4c-send) { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  :is(#v4c-tab, #v4c-send):active { background: #3a3d42; color: #fff; }
+  :is(#v4c-tab, #v4c-send):focus:not(:focus-visible) { outline: none; }
+  #emote_suggest { max-width: 100%; white-space: pre-wrap !important; } /* the matches fit the screen */
+  #chatline:disabled ~ :is(#v4c-tab, #v4c-send) { opacity: 0.5; pointer-events: none; }
+
+  /* In cinema mode, beside the ticket and the same size. See CINEMA MODE for the numbers. */
+  body.fw #chatline#chatline { padding-right: 115px; }
+  body.fw :is(#v4c-tab, #v4c-send):not([hidden]) {
+    top: auto;
+    right: auto;
+    bottom: 47px;
+    left: calc(var(--v4c-cinema-width) - 2 * var(--v4c-cinema-line) + 5px);
+    z-index: 991;
+    width: calc(var(--v4c-cinema-line) - 4px);
+    height: calc(var(--v4c-cinema-line) - 4px);
+    border: 0;
+    background: #3a3d42;
+  }
+  body.fw #v4c-tab#v4c-tab { left: calc(var(--v4c-cinema-width) - 3 * var(--v4c-cinema-line) + 8px); }
+  body.fw.fw-chat-open:not(.fw-overlay) :is(#v4c-tab, #v4c-send) { bottom: 2px !important; }
+  body.fw.fw-chat-right #v4c-send { right: 37px !important; left: auto !important; }
+  body.fw.fw-chat-right #v4c-tab { right: 72px !important; left: auto !important; }
+}
+
+/* === CINEMA MODE === */
+/* The v4c script adds the "fw" class to the body in cinema mode, and moves the top bar under
+   the video. This hides the top bar and its lights instead. The playlist and the rest of the
+   page are still there when scrolling down. It also puts the ticket button from room.js inside
+   the chat box, and lets resize.js change the chat's width, which is normally 500px.
+   Delete this section, and the CINEMA MODE TICKET section of room.js, to undo it. */
+#v4c-cinema-exit { display: none; }
+html body.fw {
+  --v4c-cinema-width: min(var(--v4c-cinema-chat, 500px), 100vw);
+  --v4c-cinema-line: 38px; /* the chat box's height */
+}
+html body.fw nav.navbar,
+html body.fw #lights { display: none !important; }
+html body.fw > #controlsrow { margin-top: 100vh; } /* the hidden top bar kept this space for the video */
+
+/* The chat, and everything that lines up with its edge */
+html body.fw .fw-chat-panel { left: calc(-1 * var(--v4c-cinema-width)); width: var(--v4c-cinema-width); }
+html body.fw #chatline,
+html body.fw #guestlogin { width: var(--v4c-cinema-width); height: var(--v4c-cinema-line); }
+html body.fw.fw-chat-open:not(.fw-chat-right) .fw-chat-controls { left: var(--v4c-cinema-width); }
+html body.fw.fw-chat-open.fw-chat-right .fw-chat-controls { right: var(--v4c-cinema-width); }
+body.fw.fw-chat-open:not(.fw-overlay):not(.fw-chat-right) :is(.embed-responsive-item, #ytapiplayer[src]) {
+  padding-left: var(--v4c-cinema-width) !important;
+}
+body.fw.fw-chat-open.fw-chat-right:not(.fw-overlay) :is(.embed-responsive-item, #ytapiplayer[src]) {
+  padding-right: var(--v4c-cinema-width) !important;
+}
+
+/* The ticket, just inside the chat box's 2px outline */
+html body.fw #chatline,
+html body.fw #guestname { padding-right: calc(var(--v4c-cinema-line) + 6px); } /* text stops before it */
+body.fw #v4c-cinema-exit {
+  position: absolute;
+  bottom: 47px; /* the chat box is 45px up while the chat is closed or over the video */
+  left: calc(var(--v4c-cinema-width) - var(--v4c-cinema-line) + 2px);
+  z-index: 991; /* the chat box is 990 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--v4c-cinema-line) - 4px);
+  height: calc(var(--v4c-cinema-line) - 4px);
+  padding: 0;
+  border: 0;
+  background: #3a3d42;
+  color: #ddd;
+  font-size: 16px;
+  line-height: 1;
+}
+body.fw.fw-chat-open:not(.fw-overlay) #v4c-cinema-exit { bottom: 2px; }
+body.fw.fw-chat-right #v4c-cinema-exit { right: 2px; left: auto; }
+body.fw #v4c-cinema-exit:is(:hover, :focus-visible) { background: #5d6368; color: #fff; }
+
+/* === AUTOPLAY ON MOBILE === */
+/* The "Tap for Sound" and "Tap to Play" button that autoplay.js puts on the video */
+#v4c-autoplay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(0, 0, 0, .8);
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 20px;
+  white-space: nowrap;
+}
+/* A crossed out speaker, then a regular one for a moment once the sound is on */
+#v4c-autoplay.v4c-muted::after, #v4c-autoplay.v4c-sound-on::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: center / contain no-repeat;
+}
+#v4c-autoplay.v4c-muted::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='white' d='M2 7.5h3l4.5-4v13L5 12.5H2z'/%3E%3Cpath d='M13 7.5l5 5m0-5l-5 5'/%3E%3C/svg%3E");
+}
+#v4c-autoplay.v4c-sound-on::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='white' d='M2 7.5h3l4.5-4v13L5 12.5H2z'/%3E%3Cpath d='M12.5 7.5a3.5 3.5 0 0 1 0 5M15 5a7 7 0 0 1 0 10'/%3E%3C/svg%3E");
+}
+#v4c-autoplay.v4c-fading { opacity: 0; transition: opacity .3s; pointer-events: none; }
+
+/* Gregore message colors: [gregreen] / [gregred] */
+.gregreen { color: #28c840; }
+.gregred  { color: #ff5a4a; }
+
+
+
+/* TRIAL MODS #89d2f2  */
+.chat-msg-Derptastic .username, #userlist .userlist-Derptastic
+{color: #9eee7d !important; text-shadow: 1px 0 rgba(0,0,0,0.5), 0 1px rgba(0,0,0,0.5), -1px 0 rgba(0,0,0,0.5), 0 -1px rgba(0,0,0,0.5);}
+.chat-msg-hungdude4u .username, .userlist-hungdude4u
+{color: #9eee7d !important; text-shadow: 1px 0 rgba(0,0,0,0.5), 0 1px rgba(0,0,0,0.5), -1px 0 rgba(0,0,0,0.5), 0 -1px rgba(0,0,0,0.5);}
+.chat-msg-Nekomew .username, .userlist-Nekomew
+{color: #9eee7d !important; text-shadow: 1px 0 rgba(0,0,0,0.5), 0 1px rgba(0,0,0,0.5), -1px 0 rgba(0,0,0,0.5), 0 -1px rgba(0,0,0,0.5);}
+.chat-msg-shlobber .username, .userlist-shlobber
+{color: #9eee7d !important; text-shadow: 1px 0 rgba(0,0,0,0.5), 0 1px rgba(0,0,0,0.5), -1px 0 rgba(0,0,0,0.5), 0 -1px rgba(0,0,0,0.5);}
+
+
+/*
+.chat-msg-FakeName .username, .userlist-FakeName
+{color: #9eee7d !important; text-shadow: 1px 0 rgba(0,0,0,0.5), 0 1px rgba(0,0,0,0.5), -1px 0 rgba(0,0,0,0.5), 0 -1px rgba(0,0,0,0.5);}
+
+*/
+
+/*
+@keyframes flash {
+  0% {
+    color: black;
+  }
+  50% {
+    color: white;
+  }
+  100% {
+    color: black;
+  }
+}
+
+.flash {
+  animation: flash 0.1s linear infinite;
+}
+*/
+
+/*
+body {
+background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://steamuserimages-a.akamaihd.net/ugc/1902224989945414487/438F6210E22025E62B0B2226E23FA123D18906A2/?imw=512&&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false");
+}
+*/
+
+/* === CHAT NOTICES === */
+/* The x on the notices in chat, and the yellow outline around the chat for a new poll, which only
+   shows for those who turn on Annoying Alerts. Both are made by alerts.js. Delete this section,
+   and the line in room.js that loads alerts.js, to undo it. */
+.v4c-notice-close {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0.7;
+}
+.v4c-notice-close::before { content: "\00d7"; }
+.v4c-notice-close:is(:hover, :focus-visible) { opacity: 1; }
+
+/* The boxes: polls, and the connection */
+#messagebuffer > :is(.poll-notify, .server-msg-reconnect, .server-msg-disconnect).v4c-notice {
+  position: relative;
+  padding-right: 26px; /* keeps the text clear of the x, and centered */
+  padding-left: 26px;
+}
+:is(.poll-notify, .server-msg-reconnect, .server-msg-disconnect) > .v4c-notice-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 26px;
+  height: 100%;
+  max-height: 26px; /* one line of a poll's text */
+}
+.poll-notify.v4c-notice { cursor: pointer; }
+
+/* The lines: people joining and leaving. The margins give a larger area to click without making
+   the line taller. */
+#messagebuffer > div:not(.poll-notify, .server-msg-reconnect, .server-msg-disconnect) > .v4c-notice-close {
+  margin: -6px 0;
+  padding: 6px 8px;
+  font-size: 15px;
+  vertical-align: baseline;
+}
+/* Only shows while the mouse is over the line. Phones have no mouse, so there it never shows, and
+   alerts.js clears the line when it is tapped. */
+@media (hover: hover) {
+  #messagebuffer > div:not(.poll-notify, .server-msg-reconnect, .server-msg-disconnect, :hover) > .v4c-notice-close:not(:focus-visible) { opacity: 0; }
+}
+@media (hover: none) {
+  #messagebuffer > div:not(.poll-notify, .server-msg-reconnect, .server-msg-disconnect) > .v4c-notice-close { display: none; }
+}
+
+#v4c-chat-pulse {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  /* The line is on the inside, because the chat can touch the edges of the screen */
+  box-shadow: inset 0 0 0 2px #ffd23f, inset 0 0 16px 2px rgba(255, 210, 63, 0.45), 0 0 14px 2px rgba(255, 210, 63, 0.5);
+  animation: v4c-chat-pulse 1.4s ease-in-out 2;
+}
+@keyframes v4c-chat-pulse { 50% { opacity: 1; } }
+
+/* Where a click on a poll's notice scrolls to, clear of the top bar */
+#pollwrap, #pollwrap > .well.active { scroll-margin-top: 70px; }
+
+
+/* === GREGORIAN === */
+/* The look of the Gregorian theme, on top of Slate and the v4c script's Dark Room Theme. themes.js
+   adds v4c-gregorian to the body while it is chosen, so nothing here applies to the legacy themes.
+   Boxes that touch, such as the chat and the buttons under it, are rounded as one box, so only
+   their outer corners change. To remove the theme, delete this section and Gregorian's line in
+   themes.js. */
+body.v4c-gregorian {
+  --v4c-round: 5px;
+  --v4c-page: #0d0e10; /* behind everything */
+  --v4c-row: #1a1c1f; /* behind the rows of buttons */
+  --v4c-button-line: rgba(255, 255, 255, 0.24); /* between buttons. A higher last number is brighter */
+  --v4c-button-line-gap: 20%; /* above and below each line, as a share of the button's height */
+}
+
+/* Dark Room Theme has black here. The Christmas theme's black still wins. */
+html.lightsout body.v4c-gregorian { background-color: var(--v4c-page); }
+
+/* Boxes that stand on their own */
+.v4c-gregorian :is(#pollwrap, #rightpane #queue, #motdwrap, #v4c-user, #v4c-complete-list, .modal-content, .dropdown-menu),
+.v4c-gregorian #mainpage :is(.well, .alert):not(#pollwrap > .well) { border-radius: var(--v4c-round) !important; }
+.v4c-gregorian #rightpane #plmeta { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+.v4c-gregorian #pmbar > .pm-panel,
+.v4c-gregorian #pmbar > .pm-panel > .panel-heading { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
+
+/* The video and chat, except in cinema mode and while typing on a phone, where they fill the
+   screen to its edges */
+body.v4c-gregorian:not(.fw):not(.v4c-typing) #videowrap .embed-responsive:not(:fullscreen) { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
+body.v4c-gregorian:not(.fw):not(.v4c-typing):not(.synchtube) #userlist,
+body.v4c-gregorian:not(.fw):not(.v4c-typing).synchtube #messagebuffer { border-top-left-radius: var(--v4c-round) !important; }
+body.v4c-gregorian:not(.fw):not(.v4c-typing):not(.synchtube) #messagebuffer,
+body.v4c-gregorian:not(.fw):not(.v4c-typing).synchtube #userlist { border-top-right-radius: var(--v4c-round) !important; }
+
+/* The rows of buttons, which touch the boxes above them */
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { background-color: var(--v4c-row); }
+
+/* The buttons in the corners of the rows, so that their highlight stays inside the corner */
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #plcontrol) > .btn:nth-child(1 of :not([style*="display: none"])) { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
+body.v4c-gregorian:not(.hd) #mainpage #videocontrols > .btn:nth-last-child(1 of :not([style*="display: none"])) { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
+
+/* Everything touches. Dark Room Theme gives each button a black outline and its own shade, and
+   puts black lines around the chat box, all with !important. Transparent outlines keep every size
+   the same. The highlight under the mouse, your skip vote and the lit
+   video buttons keep their colors. */
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols) .btn { border-color: transparent !important; }
+body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols) .btn-default:not(:hover, :focus, :active, .active, .v4c-voted, .v4c-on) { background-color: transparent !important; }
+body.v4c-gregorian:not(.fw) #chatwrap :is(#messagebuffer, #userlist) { border-top-color: transparent !important; }
+@media (min-width: 992px) {
+  body.v4c-gregorian:not(.fw):not(.hd) #chatwrap :is(#chatline, #guestlogin > *):not(:focus) { border-color: transparent !important; }
+  body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols) { padding: 0 var(--v4c-bar-gap) 0 0 !important; }
+  body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #rightcontrols)::before { border: 0; }
+
+  /* Keeps the buttons under the chat on one line. The space beside their labels shrinks with the
+     chat, from 10px to 2px, and then the icons go. */
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols { container: v4c-chat-row / inline-size; }
+  @container v4c-chat-row (min-width: 1px) {
+    body.v4c-gregorian #mainpage #leftcontrols > .btn { padding-right: clamp(2px, (100cqw - 280px) / 10, 10px); padding-left: clamp(2px, (100cqw - 280px) / 10, 10px); }
+  }
+  @container v4c-chat-row (max-width: 299px) {
+    body.v4c-gregorian #mainpage #leftcontrols > .btn { padding-right: clamp(2px, (100cqw - 215px) / 10, 10px); padding-left: clamp(2px, (100cqw - 215px) / 10, 10px); }
+    body.v4c-gregorian #mainpage #leftcontrols > .btn > :is(.fa, .glyphicon) { display: none; }
+  }
+}
+
+/* The lines between buttons, each at the left edge of a button that has another before it */
+body.v4c-gregorian:not(.hd) #leftcontrols > .btn { position: relative; }
+body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .btn:not([style*="display: none"]) ~ .btn::after {
+  content: "";
+  position: absolute;
+  top: var(--v4c-button-line-gap);
+  bottom: var(--v4c-button-line-gap);
+  left: 0;
+  width: 1px;
+  background: var(--v4c-button-line);
+  pointer-events: none;
+}
+
+/* Where the columns stack, the chat keeps a flat top, flush with the video above it, and the two
+   rows of buttons are one box */
+@media (max-width: 991px) {
+  body.v4c-gregorian:not(.fw) #chatwrap :is(#userlist, #messagebuffer) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols::before,
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols > .btn.btn { border-radius: 0 !important; }
+}
+@media (max-width: 767px) {
+  /* On phones the chat box ends the chat, and the add video box, when there is one, starts the
+     box of buttons */
+  body.v4c-gregorian:not(.fw):not(.v4c-typing) #chatline { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+  body.v4c-gregorian:not(.fw) #chatwrap #chatline#chatline { border: 1px solid #4b4f55 !important; } /* the same outline as its buttons */
+  body.v4c-gregorian:not(.fw):not(.v4c-typing) #v4c-send { border-bottom-right-radius: var(--v4c-round) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols::before { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #rightcontrols::before { border-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols::before { border-radius: var(--v4c-round) var(--v4c-round) 0 0 !important; }
+  .v4c-gregorian #v4c-add-extras:not(.v4c-open) + #addfromurl #mediaurl,
+  .v4c-gregorian #v4c-add-extras.v4c-open > .btn:nth-child(1 of :not([hidden])) { border-top-left-radius: var(--v4c-round) !important; }
+  .v4c-gregorian #v4c-add-extras:not(.v4c-open) + #addfromurl #v4c-add-video,
+  .v4c-gregorian #v4c-add-extras.v4c-open > .btn:nth-last-child(1 of :not([hidden])) { border-top-right-radius: var(--v4c-round) !important; }
+  .v4c-gregorian #v4c-emotes-bar > :first-child { border-top-left-radius: var(--v4c-round) !important; }
+  .v4c-gregorian #v4c-emotes-bar > :last-child { border-top-right-radius: var(--v4c-round) !important; }
+  .v4c-gregorian #v4c-emotes-grid { border-radius: 0 0 var(--v4c-round) var(--v4c-round) !important; }
+
+  .v4c-gregorian:not(.fw) :is(#v4c-add-buttons #v4c-paste, #v4c-add-buttons > .btn, #v4c-add-extras > .btn, #v4c-emotes-bar > .btn, #chatwrap #v4c-tab, #chatwrap #v4c-send):not(:active),
+  .v4c-gregorian #v4c-emotes > #v4c-emotes-grid { background-color: var(--v4c-row) !important; }
+
+  /* The rows are in another order here, and some have full-height lines already */
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #videocontrols > .btn.btn { border-radius: 0 !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #voteskip { border-top-right-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols > #emotelistbtn { border-bottom-left-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-gregorian:not(.fw):not(.hd) #mainpage #leftcontrols > #selfClearbtn { border-bottom-right-radius: calc(var(--v4c-round) - 1px) !important; }
+  body.v4c-gregorian:not(.hd) #mainpage :is(#leftcontrols, #videocontrols) > .btn { border-right-width: 0 !important; border-left-width: 0 !important; }
+  body.v4c-gregorian:not(.hd) :is(#leftcontrols > #checkitout, #leftcontrols > #newpollbtn, #videocontrols > #v4c-remove-video)::after {
+    content: "";
+    position: absolute;
+    top: var(--v4c-button-line-gap);
+    bottom: var(--v4c-button-line-gap);
+    left: 0;
+    width: 1px;
+    background: var(--v4c-button-line);
+    pointer-events: none;
+  }
+  body.v4c-gregorian #leftcontrols > #emotelistbtn#emotelistbtn::after,
+  body.v4c-gregorian #videocontrols > #volumeButtonDown#volumeButtonDown::after { content: none; }
+  /* These have a border each. The Add button's ::after is its triangle. The edge between a text
+     box and the button beside it stays. */
+  .v4c-gregorian #v4c-add-buttons .btn + .btn,
+  .v4c-gregorian #v4c-add-extras .btn:not([hidden]) ~ .btn,
+  .v4c-gregorian #v4c-emotes-bar > .btn + .btn { position: relative; border-left-color: transparent !important; }
+  body.v4c-gregorian:not(.fw) #v4c-send { border-left-color: transparent; }
+  body.v4c-gregorian:not(.fw) #v4c-send::before,
+  .v4c-gregorian #v4c-add-buttons .btn + .btn::before,
+  .v4c-gregorian #v4c-add-extras .btn:not([hidden]) ~ .btn::before,
+  .v4c-gregorian #v4c-emotes-bar > .btn + .btn::before {
+    content: "";
+    position: absolute;
+    top: var(--v4c-button-line-gap);
+    bottom: var(--v4c-button-line-gap);
+    left: -1px;
+    width: 1px;
+    background: var(--v4c-button-line);
+    pointer-events: none;
+  }
+}
+
+/* === PREGORIAN === */
+/* The Pregorian theme is how v4c looks, on windows wide enough for two columns. Most of that is
+   the styles of v4c itself, at the top of this file and in the v4c script. The sections above that
+   change that look skip this theme: that is what :where(:not(.v4c-pregorian)) in them is for, which
+   changes nothing for the other themes. This section only fits what v4c doesn't have into that look.
+   On narrower windows and phones, themes.js uses Gregorian's class with v4c-no-profile instead, for
+   nearly the same look as there. To remove the theme, delete this section and Pregorian's line in themes.js. */
+
+/* The bell only shows while the mouse is over its row, or once it is on. It goes to the left of the
+   name, in the same line, so that everything else in the row stays where v4c has it. The row's own
+   line break would push it down, so the buttons that can open under the title start a new line
+   themselves. */
+.v4c-pregorian #queue .v4c-bell {
+  clear: none;
+  margin: 0 8px 0 0;
+  padding: 4px 0;
+}
+@media (hover: hover) {
+  .v4c-pregorian #queue > li:not(:hover) > .v4c-bell[aria-pressed="false"]:not(:focus-visible) { opacity: 0; }
+}
+.v4c-pregorian #queue > li:not(.pl-noheight) > .qe_clear:has(+ .v4c-bell) { display: none; }
+.v4c-pregorian #queue > li:not(.pl-noheight) > .v4c-bell + .btn-group:not(.pull-left) {
+  float: left;
+  clear: both;
+  margin-top: 2px;
+}
+
+/* Long titles end in "..." as in v4c, and only fade while they scroll under the mouse */
+.v4c-pregorian #rightpane .v4c-long-title:not(:hover) {
+  padding-left: 2em;
+  border-left: 0;
+  text-overflow: ellipsis;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* The item count bar over the playlist background is as tall as v4c's own, so nothing below it moves */
+.v4c-pregorian #playlistrow:not(.filter-active) #rightpane #queue { border-bottom-width: 20px !important; }
+.v4c-pregorian #playlistrow:not(.filter-active) #rightpane #plmeta { height: 20px; margin-top: -20px; }
+
+/* Chat times start as clocks. A click on one turns them all into text, as v4c has it, and back. */
+.v4c-pregorian:not(.v4c-chat-clocks) #messagebuffer .timestamp { opacity: 1; }
+
+/* The banner is exactly as wide as the poll in front of it, in its own shape, and the top poll is
+   never shorter than the banner. Banners are 400 x 133. The box around both is the size of the poll
+   instead of the whole column, and has the same slim scrollbar as the chat. */
+.v4c-pregorian #leftpane-inner { container-type: inline-size; } /* lets the heights below follow the column's width */
+.v4c-pregorian #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
+  --v4c-banner: calc((100cqw - 20px) * 0.3325);
+  width: calc(100% - 20px);
+  min-height: var(--v4c-banner) !important;
+  margin-right: 5px;
+  margin-left: 15px;
+  padding: 0;
+  border-radius: 4px;
+  background-position: center top !important;
+  background-size: 100% auto;
+  background-attachment: local; /* scrolls with the polls */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+.v4c-pregorian #pollwrap > .well { margin-right: 0; }
+.v4c-pregorian #pollwrap > .well:first-child { min-height: var(--v4c-banner); }
+
+/* On phones and other narrow windows, which have Gregorian's look and both of these classes: smaller
+   corners than Gregorian's, and none on the video. On desktop the video has none already. */
+body.v4c-gregorian.v4c-no-profile { --v4c-round: 3px; }
+body.v4c-gregorian.v4c-no-profile:not(.fw):not(.v4c-typing) #videowrap .embed-responsive:not(:fullscreen) { border-radius: 0 !important; }
+
+/* The theme editor only changes Gregorian */
+.v4c-pregorian #v4c-editor-open, .v4c-pregorian #v4c-editor { display: none !important; }
+
+.v4c-pregorian .chat-msg-LongGrapes .username, .v4c-pregorian .userlist-LongGrapes { /* a trial mod in v4c */
+  color: #9eee7d !important;
+  text-shadow: 1px 0 rgba(0,0,0,0.5), 0 1px rgba(0,0,0,0.5), -1px 0 rgba(0,0,0,0.5), 0 -1px rgba(0,0,0,0.5);
+}
+
+/* === INFO BUTTON === */
+/* The Info button that info.js puts in the top bar, and the bar of links that it opens and closes.
+   Only Pregorian has it, on wide windows (v4c-pregorian) and narrow ones (v4c-no-profile).
+   Delete this section, and the line in room.js that loads info.js, to undo it. */
+body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
+:is(.v4c-pregorian, .v4c-no-profile) .v4c-info-moving > .navbar.lower {
+  max-height: 60px;
+  overflow: hidden;
+  transition: max-height 0.2s, min-height 0.2s, visibility 0.2s;
+}
+:is(.v4c-pregorian, .v4c-no-profile) .v4c-info-closed > .navbar.lower {
+  min-height: 0;
+  max-height: 0;
+  overflow: hidden;
+  visibility: hidden; /* so Tab skips the links */
+}
+#v4c-info .dropdown-menu .icon { height: 18px; }
+
+/* === LABS MENU === */
+/* The beaker beside the clocks in the top bar and the menu that it opens, from labs-menu.js. Delete
+   this section, and the line in room.js that loads that file, to undo it. */
+#v4c-labs { float: right; }
+#v4c-labs > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 50px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: #fff;
+  opacity: 0.85;
+}
+#v4c-labs > button:is(:hover, :focus-visible), #v4c-labs.open > button { opacity: 1; }
+#v4c-labs .caret { margin: 0; }
+@media (max-width: 767px) {
+  #v4c-labs > button { height: 44px; }
+  #v4c-labs > .dropdown-menu { top: auto; bottom: 100%; } /* it is last in the phone menu, which would cut it off */
+}
+
+/* === SUGGESTION BOX === */
+/* The notepad beside the beaker and the box that it opens, from suggest.js. Delete this section, and
+   the line in room.js that loads that file, to undo it. */
+#v4c-suggest-open {
+  float: right;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: none;
+  opacity: 0.85;
+}
+#v4c-suggest-open[hidden] { display: none; }
+#v4c-suggest-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
+#v4c-suggest-open.v4c-waiting { opacity: 0.4; cursor: default; }
+#v4c-suggest-open:not(.v4c-waiting) .v4c-clock, #v4c-suggest-open.v4c-waiting .v4c-bulb { display: none; }
+#v4c-suggest {
+  position: fixed;
+  z-index: 1040; /* over the top bar, under CyTube's windows */
+  width: 320px;
+  max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid #4b4f55;
+  border-radius: 5px !important; /* over the square corners above */
+  background: #1c1e22;
+  color: #ddd;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+#v4c-suggest[hidden], #v4c-suggest [hidden] { display: none; }
+#v4c-suggest p { margin: 6px 0 8px; }
+.v4c-suggest-head { display: flex; align-items: center; justify-content: space-between; font-size: 15px; }
+.v4c-suggest-close { width: 28px; height: 28px; margin: -6px; padding: 0; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; }
+.v4c-suggest-emote { max-width: 32px; max-height: 24px; vertical-align: middle; }
+#v4c-suggest textarea { width: 100%; resize: vertical; }
+.v4c-suggest-picture { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.v4c-suggest-picture img { max-width: 60%; max-height: 110px; border: 1px solid #4b4f55; }
+.v4c-suggest-picture button { padding: 4px 0; border: 0; background: none; color: inherit; font-size: 12px; text-decoration: underline; }
+.v4c-suggest-foot { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; }
+.v4c-suggest-count { margin-left: auto; }
+.v4c-suggest-hint, .v4c-suggest-count { opacity: 0.7; }
+#v4c-suggest .v4c-suggest-note { margin: 8px 0 0; color: #ffd23f; }
+#v4c-suggest .v4c-suggest-note:empty { display: none; }
+@media (max-width: 767px) { #v4c-suggest-open { height: 44px; } }
+@media (any-pointer: coarse) and (max-width: 991px) { #v4c-suggest textarea { font-size: 16px; } } /* iPhones zoom the page in on smaller text */
+@media (hover: none) { .v4c-suggest-hint { display: none; } } /* no Ctrl key */
+
+/* === ACHIEVEMENTS === */
+/* The medal beside the notepad and the box that it opens, from achievements.js. Delete this section,
+   and the line in room.js that loads that file, to undo it. */
+#v4c-achieve-open {
+  float: right;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: none;
+  opacity: 0.85;
+}
+#v4c-achieve-open[hidden], #v4c-achieve[hidden], #v4c-achieve [hidden], #v4c-achieve-tip[hidden] { display: none; }
+#v4c-achieve-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
+#v4c-achieve {
+  position: fixed;
+  z-index: 1040; /* over the top bar, under CyTube's windows */
+  width: 340px;
+  max-width: calc(100vw - 20px);
+  border: 1px solid #4b4f55;
+  border-radius: 5px !important; /* over the square corners above */
+  background: #1c1e22;
+  color: #ddd;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  outline: 0;
+}
+#v4c-achieve::before { /* the arrow, a turned square with two of its sides outlined */
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: var(--v4c-arrow, 50%);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: solid #4b4f55;
+  border-width: 1px 0 0 1px;
+  background: #1c1e22;
+  transform: rotate(45deg);
+}
+#v4c-achieve.v4c-above::before { top: auto; bottom: -8px; border-width: 0 1px 1px 0; }
+.v4c-achieve-scroll { position: relative; padding: 12px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(160, 160, 160, 0.6) transparent; }
+.v4c-achieve-card { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid #4b4f55; border-radius: 5px !important; background: #282b30; }
+.v4c-achieve-level { flex: none; width: 56px; text-align: center; }
+.v4c-achieve-level small { display: block; font-size: 11px; line-height: 12px; }
+.v4c-achieve-level b { display: block; color: #fff; font-size: 32px; line-height: 34px; }
+.v4c-achieve-progress { flex: 1; min-width: 0; }
+.v4c-achieve-progress strong { display: block; overflow: hidden; color: #fff; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.v4c-achieve-bar { height: 10px; margin: 5px 0; overflow: hidden; border-radius: 5px !important; background: #111316; }
+.v4c-achieve-bar i { display: block; height: 100%; border-radius: 5px !important; background: #ffd23f; transition: width 0.4s; }
+.v4c-achieve-xp { display: flex; justify-content: space-between; min-height: 16px; font-size: 12px; line-height: 16px; }
+.v4c-achieve-xp span + span { color: #aaa; }
+.v4c-achieve-note { margin: 8px 0 0; color: #ffd23f; }
+.v4c-achieve-note:empty { display: none; }
+.v4c-achieve-head { display: flex; justify-content: space-between; margin: 12px 0 8px; }
+.v4c-achieve-head span { color: #aaa; }
+.v4c-achieve-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
+.v4c-achieve-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 13px; cursor: default; }
+.v4c-achieve-portrait { display: block; width: 60px; height: 60px; padding: 5px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 5px !important; }
+.v4c-achieve-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.v4c-achieve-item:not(.v4c-earned) .v4c-achieve-portrait { filter: grayscale(0.75); opacity: 0.45; }
+.v4c-achieve-item:not(.v4c-earned) { color: #999; }
+.v4c-achieve-item:is(:hover, :focus-visible) .v4c-achieve-portrait { border-color: #fff; }
+.v4c-achieve-item:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+#v4c-achieve-tip {
+  position: fixed;
+  z-index: 1041;
+  width: 200px;
+  padding: 8px 10px;
+  border: 1px solid #6b7078;
+  border-radius: 5px !important;
+  background: #0f1013;
+  color: #ddd;
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: none;
+}
+#v4c-achieve-tip strong { color: #fff; }
+#v4c-achieve-tip b { float: right; margin-left: 8px; color: #ffd23f; }
+#v4c-achieve-tip p { margin: 3px 0; }
+#v4c-achieve-tip small { color: #aaa; font-size: 11px; }
+@media (max-width: 767px) { #v4c-achieve-open { height: 44px; } }
+
+/* === THEME CARDS === */
+/* The two cards that themes.js makes in Options > General. The one in use has a brighter outline,
+   and the other is faded. Delete this section, and the line in room.js that loads themes.js, to
+   undo it. */
+.v4c-theme-card {
+  margin-bottom: 12px;
+  padding: 10px 15px 0;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 5px !important; /* over the square corners above */
+  background: rgba(128, 128, 128, 0.08);
+}
+.v4c-theme-card.v4c-chosen { border-color: rgba(128, 128, 128, 0.9); }
+.v4c-theme-card:not(.v4c-chosen) > :not(.v4c-theme-kind) { opacity: 0.5; }
+.v4c-theme-kind { display: block; margin-bottom: 10px; font-size: 15px; cursor: pointer; }
+.v4c-theme-kind input { margin: 0 6px 0 0; vertical-align: -1px; }
+/* Dark Room Theme in Feature Toggles, while a theme that is always dark is in use */
+.v4c-always-dark .v4c-legacy-option { display: none !important; }
+
+/* === THEME EDITOR === */
+/* The palette button in the top bar and the menu that it opens, from editor.js. The menu keeps
+   its own colors, so it stays readable whatever the theme is set to. Delete this section, and the
+   line in room.js that loads editor.js, to undo it. */
+#v4c-editor-open {
+  float: right;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  opacity: 0.85;
+}
+#v4c-editor-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
+#v4c-editor-open[aria-expanded="true"] { background: rgba(255, 255, 255, 0.1); }
+body:is(.fw, .v4c-typing) #v4c-editor { display: none !important; }
+
+#v4c-editor {
+  position: relative;
+  max-height: 45vh; /* the room stays in view under it */
+  margin: -15px 0 15px; /* up against the bar, which has a gap under it */
+  padding: 10px 15px;
+  overflow-y: auto;
+  border-bottom: 1px solid #4b4f55;
+  background: #16181c;
+  color: #ddd;
+  font: 13px/20px "Helvetica Neue", Helvetica, Arial, sans-serif;
+  text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+#v4c-editor :is(button, select, textarea, input:not([type="color"], [type="range"])) {
+  height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid #4b4f55;
+  background: #222428;
+  color: #ddd;
+  font: inherit;
+}
+#v4c-editor button:not(:disabled):hover { background: #3a3d42; color: #fff; }
+#v4c-editor button:disabled { opacity: 0.4; }
+#v4c-editor :focus-visible { outline: 2px solid #8ab4f8; outline-offset: 1px; }
+#v4c-editor label { margin: 0; font-weight: normal; }
+#v4c-editor .v4c-bad { border-color: #d9534f; }
+
+.v4c-editor-bar, .v4c-editor-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.v4c-editor-bar { padding-right: 36px; } /* room for the x */
+.v4c-editor-bar > select { max-width: 200px; }
+.v4c-editor-bar > input { width: 150px; }
+.v4c-editor-gap { flex: 1; }
+#v4c-editor button.v4c-editor-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  width: 28px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  font-size: 20px;
+}
+.v4c-editor-tabs { gap: 0; margin: 10px 0; border-bottom: 1px solid #4b4f55; }
+#v4c-editor .v4c-editor-tabs > button { padding: 0 12px; border-color: transparent; background: none; color: #aaa; }
+#v4c-editor .v4c-editor-tabs > button[aria-pressed="true"] { background: #3a3d42; color: #fff; }
+#v4c-editor .v4c-changed::after { content: " \2022"; color: #ffc933; }
+
+.v4c-editor-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 6px 24px; }
+.v4c-field { display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; }
+.v4c-field > label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v4c-field > input[type="color"] { flex: none; width: 34px; height: 24px; padding: 0; border: 1px solid #777; background: none; cursor: pointer; }
+.v4c-field > input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.v4c-field > input[type="color"]::-webkit-color-swatch { border: 0; }
+#v4c-editor .v4c-field > .v4c-hex { width: 76px; font-family: monospace; }
+#v4c-editor .v4c-field > .v4c-solid { width: 52px; padding: 0 2px 0 6px; }
+.v4c-field > .v4c-solid + span { margin-left: -5px; color: #999; }
+.v4c-field > input[type="range"] { flex: none; width: 110px; accent-color: #8ab4f8; }
+.v4c-field > output { width: 36px; padding: 0; color: inherit; font: inherit; text-align: right; }
+#v4c-editor .v4c-field > button:last-child { flex: none; width: 24px; height: 24px; padding: 0; border-color: transparent; background: none; font-size: 16px; line-height: 1; }
+
+.v4c-editor-paste { margin-top: 10px; }
+#v4c-editor .v4c-editor-paste > textarea { display: block; width: 100%; height: auto; margin: 4px 0 6px; padding: 6px 8px; font-family: monospace; }
+.v4c-editor-paste > div { display: flex; gap: 6px; }
+.v4c-editor-legacy { padding-right: 36px; }
+.v4c-editor-status { margin: 8px 0 0; color: #9fd89f; }
+.v4c-editor-status:empty { display: none; }
+.v4c-editor-status.v4c-bad { color: #f0a0a0; }
+
+@media (max-width: 767px) {
+  #v4c-editor { margin-top: 0; }
+  #v4c-editor-open { height: 44px; }
+  #v4c-editor :is(select, textarea, input:not([type="color"], [type="range"])) { font-size: 16px; } /* iPhones zoom the page in on smaller text */
+  #v4c-editor :is(button, select, input:not([type="color"], [type="range"])) { height: 34px; }
+  .v4c-editor-bar > :is(select, input) { flex: 1 1 40%; min-width: 0; max-width: none; }
+  .v4c-editor-gap { display: none; }
+  .v4c-editor-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .v4c-editor-tabs > button { flex: none; }
+  .v4c-editor-fields { grid-template-columns: minmax(0, 1fr); }
+  .v4c-field { height: 36px; }
+  .v4c-field > label { line-height: 16px; white-space: normal; }
+  .v4c-field > input[type="color"] { width: 40px; height: 30px; }
+  #v4c-editor .v4c-field > .v4c-hex { width: 88px; }
+  #v4c-editor .v4c-field > .v4c-solid { width: 56px; }
+  #v4c-editor .v4c-field > button:last-child { width: 32px; height: 32px; }
+}
