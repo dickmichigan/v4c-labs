@@ -565,6 +565,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
    Delete this line to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-buttons.js');
 
+/* === PLAYLIST DRAGGING === */
+/* Smoother dragging of videos in the playlist, with a green line where the video would land. Delete
+   this line, and the PLAYLIST DRAGGING section of room.css, to go back to CyTube's. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-drag.js');
+
 /* === POLL SOUND === */
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');

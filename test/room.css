@@ -1013,6 +1013,33 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   @media (pointer: coarse) { > .v4c-bell { margin: 0; padding: 4px 8px 4px 16px; } } /* easier to tap */
 }
 
+/* === PLAYLIST DRAGGING === */
+/* While a video is dragged to another place, the green line is where it would land and the label
+   with its name follows the mouse. playlist-drag.js makes both. Delete this section, and the line in
+   room.js that loads playlist-drag.js, to undo it. */
+#v4c-drag-line, #v4c-drag-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1040; /* over the top bar, under CyTube's windows */
+  pointer-events: none;
+}
+#v4c-drag-line { height: 3px; background: #5cb870; }
+#v4c-drag-label {
+  max-width: min(320px, 80vw);
+  padding: 4px 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(34, 36, 40, 0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#queue > .v4c-dragged { opacity: 0.4; }
+.v4c-dragging, .v4c-dragging #queue, .v4c-dragging #queue * { cursor: grabbing !important; }
+
 /* === SCROLLING TITLES === */
 /* Titles too long for the playlist and the other lists fade out instead of ending in "...".
    titles.js adds the class to them, and scrolls them while the mouse is over them. The site
