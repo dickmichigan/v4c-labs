@@ -640,6 +640,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/cozy.js');
 
 
+/* === FADING QUICK OPTIONS === */
+/* Hides cinema mode's quick options 2 seconds after the mouse last moved over the video. Delete this
+   line to keep them faintly visible. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/quick-options.js');
+
+
 /* === CINEMA SCROLLBAR === */
 /* Marks when the mouse is at the right edge of the window, where the page's scrollbar is. room.css
    uses it to show that scrollbar in cinema mode. Delete this section, and the CINEMA SCROLLBAR
