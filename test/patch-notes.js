@@ -7,6 +7,8 @@
  * except that a push with nothing worth a note gets no number. The numbers start again every day, and
  * the days are the owner's, in Los Angeles. README.md says how to add an update.
  *
+ * The notes are for viewers: short, with related changes on one line, and without minor corrections.
+ *
  * The styles are in the PATCH NOTES section of room.css. To remove this, delete that section and the
  * line in room.js that loads this file.
  */
@@ -52,29 +54,22 @@
         "Added Connection Details",
         "Made join and leave notices clear with a tap on phones"
       ],
-      ["Made refreshing or leaving the page show in chat again"],
       ["Added holding Tab to complete a word"],
       ["Added double-clicking an emote in chat to type it"],
       ["Added tapping a name in chat to type it on phones"],
       ["Hid avatars with broken links"],
       ["Added resending or editing your last message on phones"],
       ["Let moderators add age-restricted and blocked YouTube videos"],
-      ["Linked restricted videos to the original YouTube video"],
       [
         "Added tapping and swiping in the autocomplete list",
         "Added double tapping Tab to complete a word"
       ],
       ["Added Chat Text Size Buttons"],
       ["Added Freep Mode"],
-      ["Added the suggestion box"],
-      ["Limited the suggestion box to registered users"]
+      ["Added the suggestion box"]
     ] },
     { date: "12/28", updates: [
-      [
-        "Added a Remove Video button, in place of Hide Vid",
-        "Made the eye keep the sound on when it covers the video on phones",
-        "Made autocomplete show the full word in the chat box"
-      ]
+      ["Added 'Compact Control Bar' option to consolidate the buttons."]
     ] }
   ];
 
