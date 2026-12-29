@@ -2244,8 +2244,64 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
 #v4c-labs .caret { margin: 0; }
 @media (max-width: 767px) {
   #v4c-labs > button { height: 44px; }
-  #v4c-labs > .dropdown-menu { top: auto; bottom: 100%; } /* it is last in the phone menu, which would cut it off */
+  #v4c-labs > .dropdown-menu { top: auto; bottom: calc(100% - 10px); } /* it is last in the phone menu, which would cut it off */
 }
+
+/* === PATCH NOTES === */
+/* The top button in the beaker's menu and the popup that it opens, from patch-notes.js. While an update
+   is ready, Refresh and Update takes the button's place. Delete this section, and the line in room.js
+   that loads that file, to undo it. */
+#v4c-labs .v4c-patch-notes > a { margin-bottom: 5px; }
+#v4c-labs.v4c-update-ready .v4c-patch-notes { display: none; }
+#v4c-patch-notes .modal-dialog { min-width: 0 !important; max-width: 700px !important; }
+#v4c-patch-notes textarea {
+  height: 60vh;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  tab-size: 4;
+  resize: none;
+  cursor: auto;
+}
+@media (max-width: 767px) {
+  #v4c-patch-notes textarea { font-size: 12px; tab-size: 2; }
+}
+
+/* === ROOM UPDATES === */
+/* The purple beaker with a refresh icon, and Refresh and Update at the top of its menu, while a newer
+   version of the room is ready, from update.js. The pulse and the glare play only once. Delete this section, and the line in room.js that
+   loads that file, to undo it. */
+#v4c-labs { --v4c-update: #b98aff; }
+#v4c-labs > button { position: relative; }
+#v4c-labs.v4c-update-ready > button { opacity: 1; }
+#v4c-labs.v4c-update-ready > button > svg:not(.v4c-update-badge) path[fill="#fff"] { fill: var(--v4c-update); }
+#v4c-labs.v4c-update-ready > button > svg:not(.v4c-update-badge) path[stroke="#fff"] { stroke: var(--v4c-update); }
+#v4c-labs .v4c-update-badge {
+  position: absolute;
+  right: 6px;
+  top: calc(50% + 1px);
+  overflow: visible;
+}
+.v4c-update-badge path { stroke: #111; stroke-width: 9; } /* the gap around the icon */
+.v4c-update-badge path + path { stroke: var(--v4c-update); stroke-width: 3.2; }
+#v4c-labs.v4c-update-pulse > button > svg { animation: v4c-update-pulse 1.4s ease-in-out 2; }
+@keyframes v4c-update-pulse {
+  50% { filter: brightness(1.6) drop-shadow(0 0 5px var(--v4c-update)); }
+}
+/* The green glare, from the bottom left to the top right */
+#v4c-labs .v4c-update-glare > g { transform: translate(-15px, 15px); }
+#v4c-labs.v4c-update-pulse .v4c-update-glare > g { animation: v4c-update-glare 1.4s linear 2; }
+@keyframes v4c-update-glare {
+  to { transform: translate(15px, -15px); }
+}
+#v4c-labs .v4c-update > a { margin-bottom: 5px; }
+#v4c-labs .v4c-update > a,
+#v4c-labs .v4c-update > a:is(:hover, :focus) {
+  background: rgba(155, 89, 255, 0.28);
+  color: #fff;
+}
+#v4c-labs .v4c-update > a:is(:hover, :focus) { background: rgba(155, 89, 255, 0.45); }
+#v4c-labs .v4c-update .fa { color: var(--v4c-update); }
 
 /* === SUGGESTION BOX === */
 /* The notepad beside the beaker and the box that it opens, from suggest.js. Delete this section, and

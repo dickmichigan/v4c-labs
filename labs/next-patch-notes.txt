@@ -1,0 +1,12 @@
+Patch notes for the next push to ?labs. Nobody sees these until then. README.md says how to use them,
+under test/patch-notes.js. Never list the achievements while they are on hold.
+
+- Turned the labs button purple when an update is ready, with Refresh and Update in its menu
+- Listed the labs options by when they were added
+- Removed Connection Details
+- Added patch notes to the patches.
+
+Only once labs/publish.sh no longer holds them back:
+
+- Added a mute button with the volume next to it
+- Added Compact Control Bar
