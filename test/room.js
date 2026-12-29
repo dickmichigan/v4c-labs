@@ -565,6 +565,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
    Delete this line to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-buttons.js');
 
+/* === PLAYLIST NAMES === */
+/* The time till a video plays shows to the left of the name of who added it, and a click on a name
+   highlights everything from that person. Delete this line, and the PLAYLIST NAMES section of
+   room.css, to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-names.js');
+
 /* === PLAYLIST DRAGGING === */
 /* Smoother dragging of videos in the playlist, with a green line where the video would land. Delete
    this line, and the PLAYLIST DRAGGING section of room.css, to go back to CyTube's. */
