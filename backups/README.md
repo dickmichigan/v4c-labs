@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-desktop-playlist` | Pregorian's playlist on desktop with the same look as on phones (`room.css`), plus everything before it |
 | `2026-12-29-playlist-buttons` | "Hide playlist buttons by default" working for moderators (`playlist-buttons.js`), and double-tapping Tab no longer completing a word (`complete.js`), plus everything before it. Also in `labs/`, as 12/29.1, without the achievements |
 | `2026-12-29-snappier` | Tab moving through the autocomplete list when it is pressed instead of let go, a faster list (`complete.js`), and less work for the browser on every message (`room.css`, `room.js`, `titles.js`, `users.js`), plus everything before it |
 | `2026-12-29-russia-region` | YouTube videos blocked in Russia get copied like those in the other major regions (`restricted.js` and the video server), plus everything before it. Also in `labs/`, as 12/28.3, along with sending on Enter in autocomplete (`complete.js`), the White Chat fix and the purple arrow (`room.css`) |
