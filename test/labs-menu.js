@@ -16,7 +16,6 @@
     "annoyingAlerts",    // Annoying Alerts, alerts.js
     "christmas",         // Christmas Theme, christmas.js
     "tabComplete",       // New Autocomplete, complete.js
-    "connectionDetails", // Connection Details, connection.js
     "hideInterruptions", // Hide Connection Interruptions, connection.js
     "textSize",          // Chat Text Size Buttons, text-size.js
     "freep",             // Freep Mode, freep.js

@@ -365,9 +365,8 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/mute.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
 
 /* === CONNECTION INTERRUPTIONS === */
-/* Hides short connection drops: no notices, alerts or video reload. Adds two options to the labs
-   menu: Hide Connection Interruptions, on at first, and Connection Details, which lists when and why
-   the viewer's connection dropped. Delete this line to remove it all. */
+/* Hides short connection drops: no notices, alerts or video reload. Adds an option to
+   the labs menu, Hide Connection Interruptions, on at first. Delete this line to remove it all. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/connection.js');
 
 /* === SEND KEY IN CHAT === */
