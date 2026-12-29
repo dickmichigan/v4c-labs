@@ -1,14 +1,13 @@
 /*
- * The speaker to the right of the eye, which mutes the video for this viewer only.
+ * The button to the right of the eye, with a speaker and the volume, which mutes the video for this
+ * viewer only.
  *
- * While the sound is off, the speaker is crossed out and lit (the class "v4c-on"), like the eye and
- * the box next to it (curtain.js). It stays muted for the next videos and after a refresh, until the
+ * While the sound is off, the speaker is crossed out and the button lit (the class "v4c-on"), like the
+ * eye and the box next to it (curtain.js). It stays muted for the next videos and after a refresh, until the
  * sound is turned on again. That brings back the volume from before.
  *
- * It also puts the volume next to it: the number, then - and +. The number is only for reading.
- * It copies the v4c script's own number button, which is hidden
- * because that script keeps coloring it. The - and + are the v4c script's volume buttons with other
- * icons.
+ * The number copies the v4c script's own number button, which is hidden because that script keeps
+ * coloring it. The - and + after it are the v4c script's volume buttons with other icons.
  *
  * It always shows whether there is sound, whatever turned it off: this button, turning the
  * volume down to zero, or the player's own controls. On phones that also goes for a video that the
@@ -131,7 +130,8 @@
     var off = silent();
     if (button.data("silent") === off) return;
     var title = off ? "Unmute" : "Mute";
-    button.data("silent", off).html(off ? OFF : ON).toggleClass("v4c-on", off)
+    button.children("svg").remove();
+    button.data("silent", off).prepend(off ? OFF : ON).toggleClass("v4c-on", off)
       .attr({ title: title, "aria-label": title });
   }
 
@@ -229,15 +229,15 @@
 
   function addVolume() {
     var from = $("#volumeButtonIndicator")[0];
-    number = $('<span id="v4c-volume" class="btn btn-sm btn-default">').insertAfter(button);
+    number = $('<span id="v4c-volume">').appendTo(button);
     if (from) {
       new MutationObserver(showNumber)
         .observe(from, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["style"] });
     }
     showNumber();
-    $("#volumeButtonDown").html(sign("M2 5h6")).insertAfter(number);
+    $("#volumeButtonDown").html(sign("M2 5h6")).insertAfter(button);
     $("#volumeButtonUp").html(sign("M1 5h8M5 1v8"))
-      .insertAfter($("#volumeButtonDown")[0] || number);
+      .insertAfter($("#volumeButtonDown")[0] || button);
   }
 
   // The v4c script adds the eye once it has loaded
