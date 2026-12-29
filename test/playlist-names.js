@@ -7,6 +7,9 @@
  * - A click on a name highlights everything that person added in faint green. A click on the same
  *   name, on any other control or outside the playlist takes it away, and a click on another name
  *   moves it to that person. Clicking an empty part of the playlist, scrolling and dragging don't.
+ * - Meanwhile, a line of text says how many videos they have in the playlist and how long those are
+ *   together. It is to the right of the playlist buttons under the video. On phones, which don't have
+ *   those, and where there is no room for it, it is right above the first video.
  *
  * Only the viewer sees it, and nothing is saved.
  *
@@ -112,15 +115,79 @@
     });
   }
 
-  // Videos that are added, or sent again, while someone is chosen
-  var watch = new MutationObserver(mark);
+  /* --- The line with their total --- */
+
+  var SPACE = 12; // px between the line and the buttons at both sides
+  var line = document.createElement("div");
+  line.id = "v4c-user-total";
+  var row = document.getElementById("rightcontrols");
+  var left = document.getElementById("plcontrol");
+  var right = document.getElementById("videocontrols");
+
+  function clock(seconds) {
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    var hours = Math.floor(seconds / 3600);
+    var minutes = Math.floor(seconds / 60) % 60;
+    return (hours ? hours + ":" + two(minutes) : minutes) + ":" + two(Math.floor(seconds) % 60);
+  }
+
+  // Puts the line beside the buttons, if they are on the page and all of it fits
+  function placeInRow() {
+    if (!row || !left || !left.offsetWidth) return false;
+    row.appendChild(line);
+    line.className = "v4c-in-row";
+    var box = row.getBoundingClientRect();
+    var from = left.getBoundingClientRect();
+    var to = right && right.offsetWidth ? right.getBoundingClientRect() : null;
+    var end = to && to.top < from.bottom && to.left >= from.right ? to.left : box.right;
+    line.style.left = from.right - box.left - row.clientLeft + SPACE + "px";
+    line.style.top = from.bottom - box.top - row.clientTop - line.offsetHeight + "px";
+    return line.offsetWidth <= end - from.right - 2 * SPACE;
+  }
+
+  function place() {
+    if (chosen === null || placeInRow()) return;
+    queue.parentNode.insertBefore(line, queue);
+    line.className = "";
+    line.style.left = queue.offsetLeft + "px";
+    // In the gap above the playlist, so that nothing moves. room.css gives it its own space while
+    // the filter's label is in that gap.
+    line.style.top = queue.offsetTop - line.offsetHeight + "px";
+  }
+
+  function total() {
+    var theirs = queue.querySelectorAll(".v4c-same-user");
+    if (chosen === null || !theirs.length) return line.remove();
+    var seconds = 0;
+    Array.prototype.forEach.call(theirs, function (item) {
+      var media = $(item).data("media");
+      seconds += (media && Number(media.seconds)) || 0; // livestreams have no length
+    });
+    line.textContent = chosen + " - " + theirs.length + (theirs.length === 1 ? " Video, " : " Videos, ") +
+      clock(seconds) + " Playlist Time";
+    place();
+  }
+
+  window.addEventListener("resize", place);
+  if (window.ResizeObserver && row) { // dragging the gap beside the video, or the buttons changing
+    var sizes = new ResizeObserver(place);
+    [row, left, right].forEach(function (el) { if (el) sizes.observe(el); });
+  }
+
+  function update() {
+    mark();
+    total();
+  }
+
+  // Videos that are added, removed or sent again while someone is chosen
+  var watch = new MutationObserver(update);
 
   function choose(name) {
     if (name === chosen) return;
     chosen = name;
     watch.disconnect();
     if (name !== null) watch.observe(queue, { childList: true });
-    mark();
+    update();
   }
 
   // Letting go after a drag doesn't get here, because playlist-drag.js stops that click

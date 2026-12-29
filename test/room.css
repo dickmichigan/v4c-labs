@@ -1034,6 +1034,24 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   background-image: linear-gradient(rgba(125, 195, 70, 0.15), rgba(125, 195, 70, 0.15)) !important;
 }
 
+/* How many videos the person has, and how long they are together. The highlight's green, but lighter,
+   so that it can be read on black. */
+#v4c-user-total {
+  position: absolute;
+  max-width: calc(100% - 30px);
+  overflow: hidden;
+  color: #9dbd84;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+#v4c-user-total.v4c-in-row { max-width: none; font-size: 13px; }
+.filter-active #v4c-user-total:not(.v4c-in-row) { position: static; }
+
 /* === HIGHLIGHT MY VIDEOS === */
 /* The purple on your own videos, from Highlight My Videos in Options, is a faint tint over the normal
    background, as light and as colorful as the green of PLAYLIST NAMES, which replaces it while your
