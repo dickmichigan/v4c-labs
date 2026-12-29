@@ -69,7 +69,10 @@
       ["Added the suggestion box"]
     ] },
     { date: "12/28", updates: [
-      ["Added 'Compact Control Bar' option to consolidate the buttons."]
+      [
+        "Added 'Compact Control Bar' option to consolidate buttons.",
+        "Added live notifications for new updates, with patch notes."
+      ]
     ] }
   ];
 
