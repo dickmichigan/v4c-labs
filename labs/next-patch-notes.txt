@@ -3,3 +3,4 @@ Never list the achievements while they are on hold. The last push was 12/29.1.
 
 - The playlist on desktop now looks like the one on phones
 - Dragging videos in the playlist is smoother, and a green line shows where the video will land
+- Click a name in the playlist to highlight everything that person added
