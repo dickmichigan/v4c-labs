@@ -96,7 +96,8 @@
         "Click a name in the playlist to highlight all of their videos, with their video count and total time.",
         "Click a video's number and type a new one to move it there. On phones, hold the number.",
         "Made dragging videos smoother, with a green line showing where it will land and the time until it plays."
-      ]
+      ],
+      ["Fixed some weirdness with adding age/region locked videos to the playlist."]
     ] }
   ];
 
