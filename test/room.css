@@ -870,6 +870,15 @@ body.v4c-gregorian:not(.hd) #videocontrols > #volumeButtonUp#volumeButtonUp::aft
 #v4c-volume { margin-left: 4px; font-variant-numeric: tabular-nums; }
 #videocontrols > #volumeButtonDown { padding-right: 2px; padding-left: 2px; } /* there is space beside the - in its picture */
 #videocontrols > #volumeButtonUp { padding-right: 3px; padding-left: 3px; }
+/* On desktop, the space between the icons follows the owner's picture */
+@media (min-width: 768px) {
+  #videocontrols > #curtaintoggle { padding-right: 12px; }
+  #videocontrols > #v4c-mute { padding-right: 7px; }
+  #videocontrols > #volumeButtonDown { padding-right: 3px; padding-left: 5.4px; }
+  #videocontrols > #volumeButtonUp { padding-right: 6.7px; padding-left: 4.6px; }
+  #videocontrols > #mediarefresh { padding-right: 7px; padding-left: 7px; }
+  #videocontrols > #voteskip { padding-left: 7.3px; }
+}
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 @media (max-width: 767px) {
   /* Shares of the space before Skip Vid. The padding moves each pair closer together. */
