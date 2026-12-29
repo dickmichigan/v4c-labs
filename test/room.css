@@ -857,28 +857,26 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
 
 /* === MUTE BUTTON === */
 /* The speaker to the right of the eye (mute.js), crossed out and orange while the sound is off. Then
-   the volume, which is only for reading and lights up with the speaker, and - and +. On phones it
-   makes seven before Skip Vid. Delete this section, and the line in room.js that loads mute.js, to
-   undo it. */
+   the volume, which is only for reading, and - and +. On phones it makes seven before Skip Vid.
+   Delete this section, and the line in room.js that loads mute.js, to undo it. */
 #v4c-mute > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
 #videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
 /* The - and + have the same small space on every side, about 4px */
-#videocontrols > #v4c-mute { padding-right: 5px; padding-left: 10px; }
 /* No lines between the speaker and its number, or between - and + */
 #videocontrols > :is(#v4c-volume, #volumeButtonUp) { border-left-color: transparent !important; }
 #videocontrols > :is(#v4c-mute, #volumeButtonDown) { border-right-color: transparent !important; }
 body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volumeButtonUp#volumeButtonUp)::after { content: none; }
-#videocontrols > #v4c-volume { padding-right: 7px; padding-left: 5px; pointer-events: none; font-variant-numeric: tabular-nums; }
+#videocontrols > #v4c-mute { padding-right: 7px; padding-left: 7px; }
+#videocontrols > #v4c-volume { padding-right: 7px; padding-left: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
 #videocontrols > #volumeButtonDown { padding-right: 2px; padding-left: 2px; } /* there is space beside the - in its picture */
 #videocontrols > #volumeButtonUp { padding-right: 3px; padding-left: 3px; }
-@media (hover: hover) { html #videocontrols > #v4c-mute:hover + .v4c-on.v4c-on.v4c-on { background-color: #d07a12 !important; } } /* they light up as one */
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 @media (max-width: 767px) {
   /* Shares of the space before Skip Vid. The padding moves each pair closer together. */
   #controlsrow { --v4c-buttons: var(--v4c-column) * 3; --v4c-pair: 6px; }
   body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-buttons) * .158); }
-  body:not(.hd) #mainpage #videocontrols > #v4c-mute { flex: 0 0 max(22px, var(--v4c-buttons) * .122); padding-left: var(--v4c-pair); }
-  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(35px, var(--v4c-buttons) * .176); padding-right: var(--v4c-pair); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-mute { flex: 0 0 max(24px, var(--v4c-buttons) * .135); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(35px, var(--v4c-buttons) * .172); padding-left: calc(var(--v4c-pair) - 1px); text-align: left; }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonDown { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-left: var(--v4c-pair); }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-right: var(--v4c-pair); }
   body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #v4c-volume, #volumeButtonDown, #volumeButtonUp) { order: 1; }

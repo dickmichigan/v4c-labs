@@ -5,8 +5,8 @@
  * the box next to it (curtain.js). It stays muted for the next videos and after a refresh, until the
  * sound is turned on again. That brings back the volume from before.
  *
- * It also puts the volume next to it: the number, then - and +. The number is only for reading, and
- * lights up with the speaker. It copies the v4c script's own number button, which is hidden
+ * It also puts the volume next to it: the number, then - and +. The number is only for reading.
+ * It copies the v4c script's own number button, which is hidden
  * because that script keeps coloring it. The - and + are the v4c script's volume buttons with other
  * icons.
  *
@@ -130,7 +130,6 @@
     showNumber();
     var off = silent();
     if (button.data("silent") === off) return;
-    number.toggleClass("v4c-on", off);
     var title = off ? "Unmute" : "Mute";
     button.data("silent", off).html(off ? OFF : ON).toggleClass("v4c-on", off)
       .attr({ title: title, "aria-label": title });
