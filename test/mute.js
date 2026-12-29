@@ -127,6 +127,7 @@
 
   function show() {
     if (!button) return;
+    showNumber();
     var off = silent();
     if (button.data("silent") === off) return;
     number.toggleClass("v4c-silent", off);
@@ -185,7 +186,7 @@
   // The volume buttons, whose own handlers have just run
   function onVolumeButton() {
     var state = $("#volumeButtonIndicator").data("mutedState");
-    if (typeof state !== "boolean") return;
+    if (!window.PLAYER || typeof state !== "boolean") return;
     settle();
     var volume = state ? 0 : Number($("#volumeButtonIndicator").text());
     remember(volume);
@@ -211,21 +212,32 @@
   $(document).on("click.v4cMute", "#volumeButtonUp, #volumeButtonDown", onVolumeButton);
   setInterval(check, CHECK_EVERY);
 
-  // Text, and whether the viewer has hidden the volume controls in the v4c script's options
-  function copyNumber(from) {
-    number.text(from.textContent)[0].style.display = from.style.display;
+  // The v4c script's number is "???" until there is a video. This has the volume that the next video
+  // gets, which CyTube remembers, and which is 1 for someone new.
+  function showNumber() {
+    var from = $("#volumeButtonIndicator")[0];
+    var text = from ? from.textContent : "";
+    if (!window.PLAYER || !/^[\d.]+$/.test(text)) text = (muted ? 0 : VOLUME >= 0 && VOLUME <= 1 ? VOLUME : 1).toFixed(2);
+    if (number.text() !== text) number.text(text);
+    // The viewer can hide the volume controls in the v4c script's options
+    if (from) number[0].style.display = from.style.display;
+  }
+
+  function sign(path) {
+    return '<svg viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="' + path + '"/></svg>';
   }
 
   function addVolume() {
     var from = $("#volumeButtonIndicator")[0];
     number = $('<span id="v4c-volume" class="btn btn-sm btn-default">').insertAfter(button);
     if (from) {
-      copyNumber(from);
-      new MutationObserver(function () { copyNumber(from); })
+      new MutationObserver(showNumber)
         .observe(from, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["style"] });
     }
-    $("#volumeButtonDown").html('<span class="glyphicon glyphicon-minus"></span>').insertAfter(number);
-    $("#volumeButtonUp").html('<span class="glyphicon glyphicon-plus"></span>')
+    showNumber();
+    $("#volumeButtonDown").html(sign("M1 5h8")).insertAfter(number);
+    $("#volumeButtonUp").html(sign("M1 5h8M5 1v8"))
       .insertAfter($("#volumeButtonDown")[0] || number);
   }
 

@@ -858,15 +858,18 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
 /* === MUTE BUTTON === */
 /* The speaker to the right of the eye (mute.js), crossed out and orange while the sound is off. Then
    the volume, which is only for reading and turns the same orange while the sound is off, and - and +. On
-   phones it makes seven before Skip Vid, which share the space equally. Delete this section, and the
+   phones it makes seven before Skip Vid, which share the space equally, except the narrower - and +. Delete this section, and the
    line in room.js that loads mute.js, to undo it. */
 #v4c-mute > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
 #videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
-#v4c-volume { pointer-events: none; font-variant-numeric: tabular-nums; }
+#videocontrols > #v4c-volume { padding-right: 5px; pointer-events: none; font-variant-numeric: tabular-nums; }
+#videocontrols > :is(#volumeButtonDown, #volumeButtonUp) { padding-right: 5px; padding-left: 5px; }
+#videocontrols > #volumeButtonUp { padding-right: 9px; } /* as far from the next button as the others are */
 html #videocontrols > #v4c-volume#v4c-volume.v4c-silent { color: #b8690a !important; } /* the mute button's orange */
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 @media (max-width: 767px) {
-  body:not(.hd) #mainpage #videocontrols > .btn { flex-basis: calc(var(--v4c-column) * 3 / 7); }
+  body:not(.hd) #mainpage #videocontrols > .btn { flex-basis: calc((var(--v4c-column) * 3 - 52px) / 5); }
+  body:not(.hd) #mainpage #videocontrols > :is(#volumeButtonDown, #volumeButtonUp) { flex-basis: 26px; }
   body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #v4c-volume, #volumeButtonDown, #volumeButtonUp) { order: 1; }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 0; }
   body:not(.hd) #mainpage #videocontrols > #v4c-volume { font-size: 13px; line-height: 38px; }
