@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-thin-rows` | Thin playlist rows while the buttons are hidden (`playlist-buttons.js`), fainter lines, a narrower number box, the bell in the bottom right corner and a clearer playlist background, plus everything before it |
 | `2026-12-29-desktop-playlist` | Pregorian's playlist on desktop with the same look as on phones (`room.css`), plus everything before it |
 | `2026-12-29-playlist-buttons` | "Hide playlist buttons by default" working for moderators (`playlist-buttons.js`), and double-tapping Tab no longer completing a word (`complete.js`), plus everything before it. Also in `labs/`, as 12/29.1, without the achievements |
 | `2026-12-29-snappier` | Tab moving through the autocomplete list when it is pressed instead of let go, a faster list (`complete.js`), and less work for the browser on every message (`room.css`, `room.js`, `titles.js`, `users.js`), plus everything before it |
