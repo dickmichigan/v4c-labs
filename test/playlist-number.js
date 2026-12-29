@@ -36,7 +36,15 @@
   var hold = null; // while a finger is on a number: { id, x, y, row, timer }
   var lastPointer = "mouse";
 
-  function allowed() { return hasPermission("playlistmove"); }
+  // Off while Handsome Playlist is (handsome-playlist.js)
+  function on() { return !document.documentElement.classList.contains("v4c-old-playlist"); }
+  document.addEventListener("v4c-playlist-option", function () {
+    if (on()) return;
+    close();
+    queue.classList.remove("v4c-can-number");
+  });
+
+  function allowed() { return on() && hasPermission("playlistmove"); }
   // Not only the list's children, because CyTube wraps a row while it folds
   function rows() { return Array.prototype.slice.call(queue.querySelectorAll(".queue_entry")); }
 

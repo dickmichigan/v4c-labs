@@ -20,7 +20,9 @@
   var queue = document.getElementById("queue");
   if (window.RoomPlaylistNames || !queue) return;
   window.RoomPlaylistNames = true;
-  queue.classList.add("v4c-names"); // turns off the v4c script's own time
+
+  // Off while Handsome Playlist is (handsome-playlist.js)
+  function on() { return !document.documentElement.classList.contains("v4c-old-playlist"); }
 
   var ROW = "#queue > .queue_entry";
   var NAME = "#queue > .queue_entry > .qe_blame";
@@ -66,7 +68,7 @@
   function showTime(row) {
     if (row === timed) return;
     hideTime();
-    var name = row && row.querySelector(".qe_blame");
+    var name = on() && row && row.querySelector(".qe_blame");
     if (!name) return;
     timed = row;
     time.textContent = read();
@@ -217,7 +219,7 @@
   // Letting go after a drag doesn't get here, because playlist-drag.js stops that click
   queue.addEventListener("click", function (e) {
     var name = e.target.closest(NAME);
-    if (!name) return;
+    if (!name || !on()) return;
     var user = nameOf(name.parentNode);
     choose(user && user !== chosen ? user : null);
   });
@@ -238,4 +240,15 @@
       if (active && active.tagName === "IFRAME") choose(null);
     }, 0);
   });
+
+  /* --- Switching --- */
+
+  function arrange() {
+    queue.classList.toggle("v4c-names", on()); // turns off the v4c script's own time
+    if (on()) return;
+    hideTime();
+    choose(null);
+  }
+  document.addEventListener("v4c-playlist-option", arrange);
+  arrange();
 })();

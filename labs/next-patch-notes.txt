@@ -1,7 +1,7 @@
 Patch notes for the next push to ?labs. README.md says how to use them, under test/patch-notes.js.
 Never list the achievements while they are on hold. The last push was 12/29.1.
 
-- The playlist on desktop now looks like the one on phones
-- Dragging videos in the playlist is smoother, and a green line shows where the video will land and how long until it plays
-- Click a name in the playlist to highlight everything that person added, and see how many videos they have and the total time
-- Click a video's number in the playlist to type where to move it. On phones, hold the number
+- Added 'Handsome Playlist' option, on by default: a cleaner playlist that matches the look on phones.
+- Click a name in the playlist to highlight all of their videos, with their video count and total time.
+- Click a video's number and type a new one to move it there. On phones, hold the number.
+- Made dragging videos smoother, with a green line showing where it will land and the time until it plays.

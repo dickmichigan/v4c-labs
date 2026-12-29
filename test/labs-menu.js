@@ -19,7 +19,8 @@
     "hideInterruptions", // Hide Connection Interruptions, connection.js
     "textSize",          // Chat Text Size Buttons, text-size.js
     "freep",             // Freep Mode, freep.js
-    "compactBar"         // Compact Control Bar, compact-bar.js
+    "compactBar",        // Compact Control Bar, compact-bar.js
+    "handsomePlaylist"    // Handsome Playlist, handsome-playlist.js
   ];
 
   var options = {}; // by key: { value, onToggle, item }

@@ -565,6 +565,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
    Delete this line to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-buttons.js');
 
+/* === HANDSOME PLAYLIST === */
+/* The option in the labs menu for the playlist's newer look and the three features below. It is on
+   until a viewer turns it off. Delete this line to remove the option and keep it always on. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/handsome-playlist.js');
+
 /* === PLAYLIST NAMES === */
 /* The time till a video plays shows to the left of the name of who added it, and a click on a name
    highlights everything from that person. Delete this line, and the PLAYLIST NAMES section of
