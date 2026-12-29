@@ -924,20 +924,20 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 /* Playlist numbers centered in a dark grey column, in line with the left of the video,
    with the item count and total time in a matching bar. Everything is flush, with a 1px
    faint grey line between items. Delete this section to undo it. */
-:where(body:not(.v4c-pregorian)) #rightpane #queue {
+#rightpane #queue {
   padding-left: 34px; /* the number column */
   counter-reset: v4c-item;
   list-style: none;
 }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li {
+#rightpane #queue > li {
   position: relative;
   margin: 0;
   padding: 4px 6px;
   border: 0;
   counter-increment: v4c-item;
 }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li + li { border-top: 1px solid #4b4f55; }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li::before {
+#rightpane #queue > li + li { border-top: 1px solid #4b4f55; }
+#rightpane #queue > li::before {
   content: counter(v4c-item);
   position: absolute;
   top: 0;
@@ -951,20 +951,20 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   color: #ccc;
   font-size: 12px;
 }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li + li::before { /* carries the line across the number */
+#rightpane #queue > li + li::before { /* carries the line across the number */
   top: -1px;
   border-top: 1px solid #4b4f55;
 }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
-:where(body:not(.v4c-pregorian)) #rightpane #plmeta {
+#rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
+#rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
+#rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
+#rightpane #plmeta {
   padding: 4px 0;
   border-top: 1px solid #4b4f55 !important;
   background-color: #222428 !important;
 }
-:where(body:not(.v4c-pregorian)) #rightpane #plcount { margin-left: 40px; } /* in line with the titles */
-:where(body:not(.v4c-pregorian)) #rightpane #pllength { margin-right: 6px; }
+#rightpane #plcount { margin-left: 40px; } /* in line with the titles */
+#rightpane #pllength { margin-right: 6px; }
 
 /* === PLAYLIST BELLS === */
 /* The bell that bells.js puts in the bottom right corner of each item, under the name.
@@ -1026,7 +1026,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 /* === FLAT PLAYLIST ITEMS === */
 /* Removes the colored fade that the v4c script puts at the left of each video, such as red
    for YouTube and brown for raw videos. Delete this section to undo it. */
-:where(body:not(.v4c-pregorian)) #queue > .queue_entry { background-image: none !important; }
+#queue > .queue_entry { background-image: none !important; }
 
 /* === PLAYLIST BACKGROUND === */
 /* One picture behind the whole playlist box: numbers, videos and item count. It is cropped
@@ -2215,7 +2215,6 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
 .v4c-pregorian #queue > li:not(.pl-noheight) > .v4c-bell + .btn-group:not(.pull-left) {
   float: left;
   clear: both;
-  margin-top: 2px;
 }
 
 /* Long titles end in "..." as in v4c, and only fade while they scroll under the mouse */
@@ -2227,9 +2226,14 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   mask-image: none;
 }
 
-/* The item count bar over the playlist background is as tall as v4c's own, so nothing below it moves */
-.v4c-pregorian #playlistrow:not(.filter-active) #rightpane #queue { border-bottom-width: 20px !important; }
-.v4c-pregorian #playlistrow:not(.filter-active) #rightpane #plmeta { height: 20px; margin-top: -20px; }
+/* The playlist looks as it does on phones: PLAYLIST BOXES and FLAT PLAYLIST ITEMS above apply to this
+   theme too, and these are the corners and button sizes that phones have. To go back to v4c's own
+   playlist, delete these rules and put :where(body:not(.v4c-pregorian)) back in front of the
+   selectors in those two sections. */
+.v4c-pregorian #rightpane #queue { border-radius: 3px; }
+.v4c-pregorian #rightpane #plmeta { border-radius: 0 0 3px 3px; }
+.v4c-pregorian #rightpane #queue > li > .btn-group:not(.pull-left) > .btn { padding: 4px 8px; }
+.v4c-pregorian #rightpane #queue > li > .btn-group > .btn { border-radius: 0; }
 
 /* Chat times start as clocks. A click on one turns them all into text, as v4c has it, and back. */
 .v4c-pregorian:not(.v4c-chat-clocks) #messagebuffer .timestamp { opacity: 1; }
