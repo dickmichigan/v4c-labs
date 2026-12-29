@@ -1038,7 +1038,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
    so that it can be read on black. */
 #v4c-user-total {
   position: absolute;
-  max-width: calc(100% - 30px);
+  max-width: calc(100% - 42px);
   overflow: hidden;
   color: #9dbd84;
   font-size: 12px;
@@ -1050,6 +1050,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   pointer-events: none;
 }
 #v4c-user-total.v4c-in-row { max-width: none; font-size: 13px; }
+@media (max-width: 767px) { #v4c-user-total { font-size: 10px; } } /* leaves some space above and below */
 .filter-active #v4c-user-total:not(.v4c-in-row) { position: static; }
 
 /* === HIGHLIGHT MY VIDEOS === */

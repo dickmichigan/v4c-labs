@@ -117,7 +117,8 @@
 
   /* --- The line with their total --- */
 
-  var SPACE = 12; // px between the line and the buttons at both sides
+  var SPACE_LEFT = 26; // px between the playlist buttons and the line
+  var SPACE_RIGHT = 12; // at least this much before the buttons on the right
   var line = document.createElement("div");
   line.id = "v4c-user-total";
   var row = document.getElementById("rightcontrols");
@@ -131,6 +132,12 @@
     return (hours ? hours + ":" + two(minutes) : minutes) + ":" + two(Math.floor(seconds) % 60);
   }
 
+  function bold(text) {
+    var b = document.createElement("b");
+    b.textContent = text;
+    return b;
+  }
+
   // Puts the line beside the buttons, if they are on the page and all of it fits
   function placeInRow() {
     if (!row || !left || !left.offsetWidth) return false;
@@ -140,16 +147,16 @@
     var from = left.getBoundingClientRect();
     var to = right && right.offsetWidth ? right.getBoundingClientRect() : null;
     var end = to && to.top < from.bottom && to.left >= from.right ? to.left : box.right;
-    line.style.left = from.right - box.left - row.clientLeft + SPACE + "px";
+    line.style.left = from.right - box.left - row.clientLeft + SPACE_LEFT + "px";
     line.style.top = from.bottom - box.top - row.clientTop - line.offsetHeight + "px";
-    return line.offsetWidth <= end - from.right - 2 * SPACE;
+    return line.offsetWidth <= end - from.right - SPACE_LEFT - SPACE_RIGHT;
   }
 
   function place() {
     if (chosen === null || placeInRow()) return;
     queue.parentNode.insertBefore(line, queue);
     line.className = "";
-    line.style.left = queue.offsetLeft + "px";
+    line.style.left = queue.offsetLeft + 6 + "px";
     // In the gap above the playlist, so that nothing moves. room.css gives it its own space while
     // the filter's label is in that gap.
     line.style.top = queue.offsetTop - line.offsetHeight + "px";
@@ -163,8 +170,9 @@
       var media = $(item).data("media");
       seconds += (media && Number(media.seconds)) || 0; // livestreams have no length
     });
-    line.textContent = chosen + " - " + theirs.length + (theirs.length === 1 ? " Video, " : " Videos, ") +
-      clock(seconds) + " Playlist Time";
+    line.textContent = "";
+    line.append(bold(chosen), " ~ ", bold(theirs.length), theirs.length === 1 ? " Video, " : " Videos, ",
+      bold(clock(seconds)), " Playlist Time");
     place();
   }
 
