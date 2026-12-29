@@ -80,7 +80,8 @@
       ],
       [
         "Added Russia to the regions where blocked YouTube videos get reuploaded.",
-        "Fixed White Chat showing black text with white outlines on a dark chat box."
+        "Fixed White Chat showing black text with white outlines on a dark chat box.",
+        "Made Enter send your message right away while the autocomplete list is open."
       ]
     ] }
   ];
