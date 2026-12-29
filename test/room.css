@@ -1840,14 +1840,36 @@ body.fw #v4c-cinema-exit:is(:hover, :focus-visible) { background: #5d6368; color
 
 /* === CINEMA QUICK OPTIONS === */
 /* The bars of round buttons beside the video in cinema mode, near-black with soft white icons in
-   place of the v4c script's light grey with dark icons. It fades them out until the mouse is near.
-   Below that is Cozy Mode, the moon from cozy.js. Delete this section, and COZY MODE in room.js,
-   to undo it all. */
+   place of the v4c script's light grey with dark icons. They are faint until the mouse is on them.
+   Below that is Cozy Mode, the moon from cozy.js. Delete this section, and COZY MODE and
+   FADING QUICK OPTIONS in room.js, to undo it all. */
 html body.fw :is(.fw-chat-controls, .fw-aux-controls) { background: rgba(26, 27, 30, 0.92); }
 html body.fw :is(.fw-chat-controls, .fw-aux-controls) .button.button.button { border-color: rgba(228, 228, 232, 0.75); color: #e4e4e8; }
 html body.fw :is(.fw-chat-controls, .fw-aux-controls) .button.button.button:hover { background: #44474d; color: #fff; }
 html body.fw :is(.fw-chat-controls, .fw-aux-controls) .button .button-label { background: #1a1b1e; color: #e4e4e8; }
 .v4c-cozy-toggle svg { vertical-align: -3px; }
+/* Gone 2 seconds after the mouse last moved over the video. See quick-options.js. */
+html[data-v4c-idle] body.fw :is(.fw-chat-controls, .fw-aux-controls) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s, visibility 0s 0.6s;
+}
+/* The strips that notice the mouse over an embedded player while they are gone */
+.v4c-strip { display: none; }
+html[data-v4c-idle] body.fw .embed-responsive:has(iframe) > .v4c-strip {
+  position: absolute;
+  top: 0;
+  bottom: 80px; /* clear of the player's own controls */
+  left: 0;
+  z-index: 2;
+  display: block;
+  width: min(160px, 25%);
+}
+html[data-v4c-idle] body.fw:not(.fw-chat-right) .v4c-strip.v4c-strip.v4c-strip:not(.v4c-strip-chat),
+html[data-v4c-idle] body.fw.fw-chat-right .v4c-strip.v4c-strip.v4c-strip-chat { right: 0; left: auto; }
+html[data-v4c-idle] body.fw.fw-chat-open:not(.fw-chat-right) .v4c-strip.v4c-strip.v4c-strip-chat { left: var(--v4c-cinema-width); }
+html[data-v4c-idle] body.fw.fw-chat-open.fw-chat-right .v4c-strip.v4c-strip.v4c-strip-chat { right: var(--v4c-cinema-width); }
 
 /* Lowers the brightness of each pixel of the chat, the same as a Multiply layer of 70% grey, but
    without a layer that would also cover the video behind a see-through chat. 1 is normal. */
