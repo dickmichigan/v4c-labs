@@ -862,23 +862,25 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
    undo it. */
 #v4c-mute > svg { margin: -3px 0; vertical-align: 1px; } /* taller than the text, without making the row taller */
 #videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
-#videocontrols > #v4c-mute { padding-right: 7px; }
+/* Even gaps: 10px at the ends of each pair, and between the speaker and its number */
+#videocontrols > #v4c-mute { padding-right: 5px; padding-left: 10px; }
 /* No lines between the speaker and its number, or between - and + */
 #videocontrols > :is(#v4c-volume, #volumeButtonUp) { border-left-color: transparent !important; }
 #videocontrols > :is(#v4c-mute, #volumeButtonDown) { border-right-color: transparent !important; }
 body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volumeButtonUp#volumeButtonUp)::after { content: none; }
-#videocontrols > #v4c-volume { padding-right: 5px; padding-left: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
-#videocontrols > :is(#volumeButtonDown, #volumeButtonUp) { padding-right: 5px; padding-left: 5px; }
-#videocontrols > #volumeButtonUp { padding-right: 9px; } /* as far from the next button as the others are */
+#videocontrols > #v4c-volume { padding-right: 10px; padding-left: 5px; pointer-events: none; font-variant-numeric: tabular-nums; }
+#videocontrols > #volumeButtonDown { padding-right: 3px; padding-left: 8px; } /* there is space beside the - in its picture */
+#videocontrols > #volumeButtonUp { padding-right: 9px; padding-left: 4px; }
 @media (hover: hover) { html #videocontrols > #v4c-mute:hover + .v4c-on.v4c-on.v4c-on { background-color: #d07a12 !important; } } /* they light up as one */
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 @media (max-width: 767px) {
-  /* What is left after - and +, in fifths. The speaker and its number take a little less. */
-  #controlsrow { --v4c-fifth: (var(--v4c-column) * 3 - 52px) / 5; }
-  body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-fifth) * 1.1); }
-  body:not(.hd) #mainpage #videocontrols > #v4c-mute { flex: 0 0 max(22px, var(--v4c-fifth) * .7); }
-  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(33px, var(--v4c-fifth)); padding-left: 3px; text-align: left; }
-  body:not(.hd) #mainpage #videocontrols > :is(#volumeButtonDown, #volumeButtonUp) { flex: 0 1 26px; }
+  /* Shares of the space before Skip Vid. The padding moves each pair closer together. */
+  #controlsrow { --v4c-buttons: var(--v4c-column) * 3; --v4c-pair: 6px; }
+  body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-buttons) * .158); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-mute { flex: 0 0 max(22px, var(--v4c-buttons) * .122); padding-left: var(--v4c-pair); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(35px, var(--v4c-buttons) * .176); padding-right: var(--v4c-pair); }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonDown { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-left: var(--v4c-pair); }
+  body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-right: var(--v4c-pair); }
   body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #v4c-volume, #volumeButtonDown, #volumeButtonUp) { order: 1; }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { border-right: 0; }
   body:not(.hd) #mainpage #videocontrols > #v4c-volume { font-size: 13px; line-height: 38px; }
@@ -889,6 +891,7 @@ body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volume
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #v4c-remove-video#v4c-remove-video { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
   #v4c-mute > svg { vertical-align: 2px; }
 }
+@media (max-width: 359px) { #controlsrow { --v4c-pair: 3px; } }
 
 /* === YOUR SKIP VOTE === */
 /* Skip Vid is green while your vote is in, and another click takes it back (skip.js). It is dim
