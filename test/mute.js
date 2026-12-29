@@ -7,7 +7,9 @@
  * sound is turned on again. That brings back the volume from before.
  *
  * The number copies the v4c script's own number button, which is hidden because that script keeps
- * coloring it. The - and + after it are the v4c script's volume buttons with other icons.
+ * coloring it. The - and + after it are the v4c script's volume buttons with other icons
+ * (compact-bar.js). On desktop, viewers can turn off Compact Control Bar to have the v4c script's
+ * buttons back. This button is then hidden, but still keeps track of the sound.
  *
  * It always shows whether there is sound, whatever turned it off: this button, turning the
  * volume down to zero, or the player's own controls. On phones that also goes for a video that the
@@ -127,6 +129,8 @@
   function show() {
     if (!button) return;
     showNumber();
+    // What the v4c script's own number goes back to when it is clicked, which it forgets on a refresh
+    if (muted) $("#volumeButtonIndicator").data("preMutedVolume", before);
     var off = silent();
     if (button.data("silent") === off) return;
     var title = off ? "Unmute" : "Mute";
@@ -208,7 +212,7 @@
   document.addEventListener("loadstart", onMedia, true);
   document.addEventListener("play", onMedia, true);
   document.addEventListener("visibilitychange", settle);
-  $(document).on("click.v4cMute", "#volumeButtonUp, #volumeButtonDown", onVolumeButton);
+  $(document).on("click.v4cMute", "#volumeButtonUp, #volumeButtonDown, #volumeButtonIndicator", onVolumeButton);
   setInterval(check, CHECK_EVERY);
 
   // The v4c script's number is "???" until there is a video. This has the volume that the next video
@@ -222,11 +226,6 @@
     if (from) number[0].style.display = from.style.display;
   }
 
-  function sign(path) {
-    return '<svg viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor" ' +
-      'stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="' + path + '"/></svg>';
-  }
-
   function addVolume() {
     var from = $("#volumeButtonIndicator")[0];
     number = $('<span id="v4c-volume">').appendTo(button);
@@ -235,9 +234,7 @@
         .observe(from, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["style"] });
     }
     showNumber();
-    $("#volumeButtonDown").html(sign("M2 5h6")).insertAfter(button);
-    $("#volumeButtonUp").html(sign("M1 5h8M5 1v8"))
-      .insertAfter($("#volumeButtonDown")[0] || button);
+    if (window.RoomCompactBar) RoomCompactBar.arrange(); // or it does so when it loads
   }
 
   // The v4c script adds the eye once it has loaded

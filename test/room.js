@@ -581,10 +581,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/info.js');
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/titles.js');
 
-/* === SHORTER BUTTON ROW === */
-/* Moves the playlist links button to the row on the left, after Manage playlists. Delete this line,
-   and the SHORTER BUTTON ROW section of room.css, to undo it. */
-$("#showplaylistmanager").after($("#getplaylist"));
+/* === COMPACT CONTROL BAR === */
+/* The shorter row of buttons under the video, on desktop. It is an option in the labs menu, on until
+   a viewer turns it off. Phones always have the same row. It needs the mute button. Delete this line,
+   and the COMPACT CONTROL BAR and MUTE BUTTON sections here and in room.css, to go back to the older
+   row for everyone. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/compact-bar.js');
 
 /* === RESTRICTED VIDEOS === */
 /* Lets moderators and up add YouTube videos of up to 2 hours that are age-restricted, or blocked

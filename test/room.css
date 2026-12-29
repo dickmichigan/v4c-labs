@@ -858,26 +858,28 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
 /* === MUTE BUTTON === */
 /* The speaker and the volume to the right of the eye (mute.js), which are one button, orange while
    the sound is off. Then - and +. On phones that makes six before Skip Vid.
+   They are part of Compact Control Bar (compact-bar.js), and hidden on desktop while that is off.
    Delete this section, and the line in room.js that loads mute.js, to undo it. */
+.v4c-classic-bar #v4c-mute { display: none !important; }
 #v4c-mute > svg { margin: -3px 0 -3px -2px; vertical-align: 1px; } /* taller than the text, without making the row taller, and centered with the number */
-#videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonIndicator { display: none !important; } /* #v4c-volume shows the same number */
 /* The - and + have the same small space on every side, about 4px */
 /* No line between - and + */
-#videocontrols > #volumeButtonUp { border-left-color: transparent !important; }
-#videocontrols > #volumeButtonDown { border-right-color: transparent !important; }
-body.v4c-gregorian:not(.hd) #videocontrols > #volumeButtonUp#volumeButtonUp::after { content: none; }
-#videocontrols > #v4c-mute { padding-right: 8px; padding-left: 8px; }
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonUp { border-left-color: transparent !important; }
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonDown { border-right-color: transparent !important; }
+:where(html:not(.v4c-classic-bar)) body.v4c-gregorian:not(.hd) #videocontrols > #volumeButtonUp#volumeButtonUp::after { content: none; }
+:where(html:not(.v4c-classic-bar)) #videocontrols > #v4c-mute { padding-right: 8px; padding-left: 8px; }
 #v4c-volume { margin-left: 4px; font-variant-numeric: tabular-nums; }
-#videocontrols > #volumeButtonDown { padding-right: 2px; padding-left: 2px; } /* there is space beside the - in its picture */
-#videocontrols > #volumeButtonUp { padding-right: 3px; padding-left: 3px; }
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonDown { padding-right: 2px; padding-left: 2px; } /* there is space beside the - in its picture */
+:where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonUp { padding-right: 3px; padding-left: 3px; }
 /* On desktop, the space between the icons follows the owner's picture */
 @media (min-width: 768px) {
-  #videocontrols > #curtaintoggle { padding-right: 12px; }
-  #videocontrols > #v4c-mute { padding-right: 7px; }
-  #videocontrols > #volumeButtonDown { padding-right: 3px; padding-left: 5.4px; }
-  #videocontrols > #volumeButtonUp { padding-right: 6.7px; padding-left: 4.6px; }
-  #videocontrols > #mediarefresh { padding-right: 7px; padding-left: 7px; }
-  #videocontrols > #voteskip { padding-left: 7.3px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #curtaintoggle { padding-right: 12px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #v4c-mute { padding-right: 7px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonDown { padding-right: 3px; padding-left: 5.4px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #volumeButtonUp { padding-right: 6.7px; padding-left: 4.6px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #mediarefresh { padding-right: 7px; padding-left: 7px; }
+  :where(html:not(.v4c-classic-bar)) #videocontrols > #voteskip { padding-left: 7.3px; }
 }
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
 @media (max-width: 767px) {
@@ -899,11 +901,10 @@ body.v4c-gregorian:not(.hd) #videocontrols > #volumeButtonUp#volumeButtonUp::aft
 }
 @media (max-width: 359px) { #controlsrow { --v4c-pair: 3px; } }
 
-/* === SHORTER BUTTON ROW === */
-/* Takes the fullscreen button out of the row on desktop. Phones never show it (VIDEO CONTROLS ON
-   MOBILE). room.js moves the playlist links button to the row on the left. Delete this section, and
-   that one in room.js, to undo it. */
-#videocontrols > #fullscreenbtn { display: none !important; }
+/* === COMPACT CONTROL BAR === */
+/* The rest of that option (compact-bar.js): no fullscreen button on desktop. Phones never show it
+   (VIDEO CONTROLS ON MOBILE). Delete this section, and that one in room.js, to undo it. */
+:where(html:not(.v4c-classic-bar)) #videocontrols > #fullscreenbtn { display: none !important; }
 
 /* === YOUR SKIP VOTE === */
 /* Skip Vid is green while your vote is in, and another click takes it back (skip.js). It is dim
