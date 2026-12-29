@@ -871,6 +871,20 @@ body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volume
 #videocontrols > #volumeButtonDown { padding-right: 2px; padding-left: 2px; } /* there is space beside the - in its picture */
 #videocontrols > #volumeButtonUp { padding-right: 3px; padding-left: 3px; }
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
+/* The same orange as the eye and the box, but drawn behind the icon, so that it can be narrower than
+   the button without moving the icons. The cross is a little left of the middle, and so is this. */
+#videocontrols > #v4c-mute.v4c-silent { isolation: isolate; color: #fff !important; }
+#v4c-mute.v4c-silent::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 3px;
+  bottom: 0;
+  left: 2px;
+  background: #b8690a;
+}
+@media (hover: hover) { #v4c-mute.v4c-silent:hover::before { background: #d07a12; } } /* or it sticks after a tap */
 @media (max-width: 767px) {
   /* Shares of the space before Skip Vid. The padding moves each pair closer together. */
   #controlsrow { --v4c-buttons: var(--v4c-column) * 3; --v4c-pair: 6px; }
@@ -888,6 +902,7 @@ body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volume
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown#volumeButtonDown { border-top-left-radius: 0 !important; }
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #v4c-remove-video#v4c-remove-video { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
   #v4c-mute > svg { vertical-align: 2px; }
+  #v4c-mute.v4c-silent::before { top: -1px; right: 0; bottom: -1px; left: 0; } /* the whole button */
 }
 @media (max-width: 359px) { #controlsrow { --v4c-pair: 3px; } }
 
