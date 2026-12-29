@@ -920,51 +920,71 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 
 #voteskip.v4c-cannot-vote { opacity: 0.5; } /* pressing it says why */
 
+/* === HANDSOME PLAYLIST === */
+/* The option in the labs menu for the playlist's newer look and features, from handsome-playlist.js.
+   While it is off, the page has the class "v4c-old-playlist". Rules that start with
+   :where(html:not(.v4c-old-playlist)) are then left out, and the ones that start with
+   :where(.v4c-old-playlist) are only for then. :where keeps those starts from changing which rule wins.
+   These are the older sizes and colors, in place of the ones in PLAYLIST BOXES. */
+html.v4c-old-playlist {
+  --v4c-number-width: 34px;
+  --v4c-playlist-line: #4b4f55;
+  --v4c-playlist-shade: rgba(20, 22, 26, 0.65);
+  --v4c-playlist-bar: rgba(34, 36, 40, 0.93);
+}
+
 /* === PLAYLIST BOXES === */
 /* Playlist numbers centered in a dark grey column, in line with the left of the video,
    with the item count and total time in a matching bar. Everything is flush, with a 1px
-   faint line between items. For brighter lines, raise the 0.1 in all three. Delete this section to undo it. */
-#rightpane #queue {
-  padding-left: 28px; /* the number column */
+   faint line between items. For brighter lines, raise the 0.1. HANDSOME PLAYLIST has the
+   values for when that is off. Delete this section to undo it. */
+:root {
+  --v4c-number-width: 28px;
+  --v4c-playlist-line: rgba(255, 255, 255, 0.1);
+  --v4c-playlist-shade: rgba(20, 22, 26, 0.55); /* over the picture, in PLAYLIST BACKGROUND */
+  --v4c-playlist-bar: rgba(34, 36, 40, 0.91);
+}
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue {
+  padding-left: var(--v4c-number-width); /* the number column */
   counter-reset: v4c-item;
   list-style: none;
 }
-#rightpane #queue > li {
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li {
   position: relative;
   margin: 0;
   padding: 4px 6px;
   border: 0;
   counter-increment: v4c-item;
 }
-#rightpane #queue > li + li { border-top: 1px solid rgba(255, 255, 255, 0.1); }
-#rightpane #queue > li::before {
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li + li { border-top: 1px solid var(--v4c-playlist-line); }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li::before {
   content: counter(v4c-item);
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -28px;
+  left: calc(-1 * var(--v4c-number-width));
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  width: var(--v4c-number-width);
   background-color: #222428;
   color: #ccc;
   font-size: 12px;
 }
-#rightpane #queue > li + li::before { /* carries the line across the number */
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li + li::before { /* carries the line across the number */
   top: -1px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--v4c-playlist-line);
 }
-#rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
-#rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
-#rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
-#rightpane #plmeta {
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #plmeta {
   padding: 4px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-top: 1px solid var(--v4c-playlist-line) !important;
   background-color: #222428 !important;
 }
-#rightpane #plcount { margin-left: 34px; } /* in line with the titles */
-#rightpane #pllength { margin-right: 6px; }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #plcount { margin-left: calc(var(--v4c-number-width) + 6px); } /* in line with the titles */
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #pllength { margin-right: 6px; }
 
 /* === PLAYLIST BELLS === */
 /* The bell that bells.js puts in the bottom right corner of each item, under the name.
@@ -997,8 +1017,8 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
    playlist-buttons.js adds v4c-collapsed, with "Hide playlist buttons by default", and for people who
    don't have the buttons. A right click that opens a video's buttons makes its row tall again.
    Delete this section to undo it. */
-#queue.v4c-collapsed > li > .btn-group { display: none !important; }
-#rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) {
+:where(html:not(.v4c-old-playlist)) #queue.v4c-collapsed > li > .btn-group { display: none !important; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) {
   display: flex;
   align-items: center;
   padding-top: 2px;
@@ -1055,7 +1075,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 #v4c-user-total.v4c-in-row { max-width: none; font-size: 13px; }
 @media (max-width: 767px) {
   /* 6px more between the buttons and the playlist, and the line in the middle of all 21px */
-  body:not(.fw):not(.hd):not(.chatOnly) #controlsrow { padding-bottom: 6px; }
+  :where(html:not(.v4c-old-playlist)) body:not(.fw):not(.hd):not(.chatOnly) #controlsrow { padding-bottom: 6px; }
   #v4c-user-total { margin-top: 1px; font-size: 10px; line-height: 21px; } /* 1px, because letters sit high in their line */
 }
 #v4c-user-total .v4c-name-end { /* the last letters of a name that is too long */
@@ -1069,14 +1089,14 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
    background, as light and as colorful as the green of PLAYLIST NAMES, which replaces it while your
    name is clicked. Delete this section to go back to the v4c script's stronger purple, which the
    green doesn't show on. */
-#rightpane #queue#queue > .my_queued_media { background-color: rgba(39, 43, 48, 0.81) !important; }
-#rightpane #queue#queue > .my_queued_media.queue_active { background-color: rgba(78, 86, 95, 0.81) !important; }
-html.lightsout #rightpane #queue#queue > .my_queued_media { background-color: rgba(22, 22, 22, 0.86) !important; }
-html.lightsout #rightpane #queue#queue > .my_queued_media.queue_active { background-color: rgba(68, 68, 68, 0.86) !important; }
-#rightpane #queue#queue > .my_queued_media:not(.v4c-same-user) {
+:where(html:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media { background-color: rgba(39, 43, 48, 0.81) !important; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media.queue_active { background-color: rgba(78, 86, 95, 0.81) !important; }
+html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media { background-color: rgba(22, 22, 22, 0.86) !important; }
+html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media.queue_active { background-color: rgba(68, 68, 68, 0.86) !important; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media:not(.v4c-same-user) {
   background-image: linear-gradient(rgba(190, 145, 245, 0.15), rgba(190, 145, 245, 0.15)) !important;
 }
-#rightpane #queue#queue > .my_queued_media:not(.v4c-same-user)::before { /* the number, a little fainter */
+:where(html:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media:not(.v4c-same-user)::before { /* the number, a little fainter */
   background-image: linear-gradient(rgba(190, 145, 245, 0.125), rgba(190, 145, 245, 0.125));
 }
 
@@ -1162,7 +1182,7 @@ html.lightsout #rightpane #queue#queue > .my_queued_media.queue_active { backgro
 #queue .v4c-number-box::-webkit-inner-spin-button { display: none; }
 @media (pointer: coarse) {
   #rightpane #queue .v4c-number-box { width: 44px; font-size: 16px; } /* iPhones zoom the page in on smaller text */
-  #queue > li { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* or holding a number selects text */
+  :where(html:not(.v4c-old-playlist)) #queue > li { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* or holding a number selects text */
 }
 
 /* === SCROLLING TITLES === */
@@ -1200,7 +1220,7 @@ html.lightsout #rightpane #queue#queue > .my_queued_media.queue_active { backgro
 /* === FLAT PLAYLIST ITEMS === */
 /* Removes the colored fade that the v4c script puts at the left of each video, such as red
    for YouTube and brown for raw videos. Delete this section to undo it. */
-#queue > .queue_entry { background-image: none !important; }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #queue > .queue_entry { background-image: none !important; }
 
 /* === PLAYLIST BACKGROUND === */
 /* One picture behind the whole playlist box: numbers, videos and item count. It is cropped
@@ -1215,14 +1235,14 @@ html.lightsout #rightpane #queue#queue > .my_queued_media.queue_active { backgro
   background-clip: border-box;
   background-repeat: no-repeat;
   background-attachment: scroll;
-  box-shadow: inset 0 0 0 9999px rgba(20, 22, 26, 0.55);
+  box-shadow: inset 0 0 0 9999px var(--v4c-playlist-shade);
 }
 #rightpane #queue > li::before { background-color: rgba(34, 36, 40, 0.81); } /* as see-through as the videos */
-#rightpane #plmeta { background-color: rgba(34, 36, 40, 0.91) !important; } /* the shadow doesn't reach here */
+#rightpane #plmeta { background-color: var(--v4c-playlist-bar) !important; } /* the shadow doesn't reach here */
 
 /* Dark Room Theme has 0.91 for both of these. HIGHLIGHT MY VIDEOS has its own. */
-html.lightsout #rightpane #queue > .queue_entry:not(.my_queued_media) { background-color: rgba(22, 22, 22, 0.86) !important; }
-html.lightsout #rightpane #queue > .queue_active.queue_temp:not(.my_queued_media) { background-color: rgba(68, 68, 68, 0.86) !important; }
+html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue > .queue_entry:not(.my_queued_media) { background-color: rgba(22, 22, 22, 0.86) !important; }
+html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue > .queue_active.queue_temp:not(.my_queued_media) { background-color: rgba(68, 68, 68, 0.86) !important; }
 
 /* The playlist filter draws its own borders, so the bar goes back under the list */
 #playlistrow:not(.filter-active) #rightpane #queue {
@@ -2382,7 +2402,21 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
 @media (hover: hover) {
   .v4c-pregorian #queue > li:not(:hover) > .v4c-bell[aria-pressed="false"]:not(:focus-visible) { opacity: 0; }
 }
-.v4c-pregorian #queue .v4c-bell:has(+ .btn-group:not(.pull-left, [style*="none"])) { margin-top: 6px; }
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #queue .v4c-bell:has(+ .btn-group:not(.pull-left, [style*="none"])) { margin-top: 6px; }
+/* With Handsome Playlist off, it is to the left of the name instead, in the same line, so that everything
+   else in the row stays where v4c has it. The row's own line break would push it down, so the buttons
+   that can open under the title start a new line themselves. */
+:where(.v4c-old-playlist) .v4c-pregorian #queue .v4c-bell {
+  clear: none;
+  margin: 0 8px 0 0;
+  padding: 4px 0;
+}
+:where(.v4c-old-playlist) .v4c-pregorian #queue > li:not(.pl-noheight) > .qe_clear:has(+ .v4c-bell) { display: none; }
+:where(.v4c-old-playlist) .v4c-pregorian #queue > li:not(.pl-noheight) > .v4c-bell + .btn-group:not(.pull-left) {
+  float: left;
+  clear: both;
+  margin-top: 2px;
+}
 
 /* Long titles end in "..." as in v4c, and only fade while they scroll under the mouse */
 .v4c-pregorian #rightpane .v4c-long-title:not(:hover) {
@@ -2394,13 +2428,15 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
 }
 
 /* The playlist looks as it does on phones: PLAYLIST BOXES and FLAT PLAYLIST ITEMS above apply to this
-   theme too, and these are the corners and button sizes that phones have. To go back to v4c's own
-   playlist, delete these rules and put :where(body:not(.v4c-pregorian)) back in front of the
-   selectors in those two sections. */
-.v4c-pregorian #rightpane #queue { border-radius: 3px; }
-.v4c-pregorian #rightpane #plmeta { border-radius: 0 0 3px 3px; }
-.v4c-pregorian #rightpane #queue > li > .btn-group:not(.pull-left) > .btn { padding: 4px 8px; }
-.v4c-pregorian #rightpane #queue > li > .btn-group > .btn { border-radius: 0; }
+   theme too, and these are the corners and button sizes that phones have. With Handsome Playlist off,
+   those two sections skip this theme on desktop, and it has v4c's own playlist. */
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #rightpane #queue { border-radius: 3px; }
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #rightpane #plmeta { border-radius: 0 0 3px 3px; }
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #rightpane #queue > li > .btn-group:not(.pull-left) > .btn { padding: 4px 8px; }
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #rightpane #queue > li > .btn-group > .btn { border-radius: 0; }
+/* Then the item count bar over the playlist background is as tall as v4c's own, so nothing below it moves */
+:where(.v4c-old-playlist) .v4c-pregorian #playlistrow:not(.filter-active) #rightpane #queue { border-bottom-width: 20px !important; }
+:where(.v4c-old-playlist) .v4c-pregorian #playlistrow:not(.filter-active) #rightpane #plmeta { height: 20px; margin-top: -20px; }
 
 /* Chat times start as clocks. A click on one turns them all into text, as v4c has it, and back. */
 .v4c-pregorian:not(.v4c-chat-clocks) #messagebuffer .timestamp { opacity: 1; }

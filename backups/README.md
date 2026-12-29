@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-handsome-playlist` | Handsome Playlist, the labs option that switches all of the 12/29 playlist changes on or off (`handsome-playlist.js`), and the green pulse when a typed move lands, plus everything before it |
 | `2026-12-29-playlist-number` | Moving a video by typing its new number in the playlist (`playlist-number.js`), and the tinted number boxes of highlighted videos (`room.css`), plus everything before it |
 | `2026-12-29-playlist-total-names` | The line with a highlighted person's total in its final form, with bold name and numbers and long names fading out (`playlist-names.js`), plus everything before it |
 | `2026-12-29-playlist-user-total` | The line with a highlighted person's number of videos and total time (`playlist-names.js`), the fainter, yellower green and the purple matched to it (`room.css`), plus everything before it |

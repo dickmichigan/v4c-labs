@@ -33,12 +33,21 @@
   var drag = null; // while a video is being moved
   var sent = null; // { from, after, row, timer } until the server confirms it
 
+  // Off while Handsome Playlist is (handsome-playlist.js), and then CyTube's own dragging works
+  function on() { return !document.documentElement.classList.contains("v4c-old-playlist"); }
+
   // "*" makes CyTube's own dragging ignore every press, while it can still be turned on and off
-  $(queue).sortable("option", "cancel", "*");
+  var siteCancel = $(queue).sortable("option", "cancel");
+  function arrange() {
+    if (!on()) stop();
+    $(queue).sortable("option", "cancel", on() ? "*" : siteCancel);
+  }
+  document.addEventListener("v4c-playlist-option", arrange);
+  arrange();
 
   function clamp(n, low, high) { return Math.max(low, Math.min(high, n)); }
   function uidOf(row) { return $(row).data("uid"); }
-  function allowed() { return queue.classList.contains("queue_sortable"); }
+  function allowed() { return on() && queue.classList.contains("queue_sortable"); }
 
   /* --- Measuring --- */
 
