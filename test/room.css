@@ -866,31 +866,15 @@ html #videocontrols > .v4c-on.v4c-on.v4c-on { /* three times, to win over the th
 #videocontrols > :is(#v4c-volume, #volumeButtonUp) { border-left-color: transparent !important; }
 #videocontrols > :is(#v4c-mute, #volumeButtonDown) { border-right-color: transparent !important; }
 body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volumeButtonUp#volumeButtonUp)::after { content: none; }
-#videocontrols > #v4c-mute { padding-right: 7px; padding-left: 7px; }
 #videocontrols > #v4c-volume { padding-right: 7px; padding-left: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
 #videocontrols > #volumeButtonDown { padding-right: 2px; padding-left: 2px; } /* there is space beside the - in its picture */
 #videocontrols > #volumeButtonUp { padding-right: 3px; padding-left: 3px; }
 #v4c-mute:focus:not(:focus-visible) { outline: none !important; } /* the ring hides the color after a click */
-/* The same orange as the eye and the box, but drawn behind the icon, so that it can be narrower than
-   the button without moving the icons. The cross is a little left of the middle, and so is this. */
-#videocontrols > #v4c-mute.v4c-silent { isolation: isolate; color: #fff !important; }
-#v4c-mute.v4c-silent::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  right: 3px;
-  bottom: 0;
-  left: 2px;
-  background: #b8690a;
-}
-@media (hover: hover) { #v4c-mute.v4c-silent:hover::before { background: #d07a12; } } /* or it sticks after a tap */
 @media (max-width: 767px) {
   /* Shares of the space before Skip Vid. The padding moves each pair closer together. */
   #controlsrow { --v4c-buttons: var(--v4c-column) * 3; --v4c-pair: 6px; }
-  body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-buttons) * .158); }
-  body:not(.hd) #mainpage #videocontrols > #v4c-mute { flex: 0 0 max(24px, var(--v4c-buttons) * .135); }
-  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(35px, var(--v4c-buttons) * .172); padding-left: 1px; text-align: left; }
+  body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-buttons) * .15); }
+  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(35px, var(--v4c-buttons) * .172); padding-left: 3px; text-align: left; }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonDown { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-left: var(--v4c-pair); }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-right: var(--v4c-pair); }
   body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #v4c-volume, #volumeButtonDown, #volumeButtonUp) { order: 1; }
@@ -902,8 +886,6 @@ body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volume
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown#volumeButtonDown { border-top-left-radius: 0 !important; }
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #v4c-remove-video#v4c-remove-video { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
   #v4c-mute > svg { vertical-align: 2px; }
-  #v4c-mute.v4c-silent::before { top: -1px; right: max(0px, 50% - 12.5px); bottom: -1px; left: max(0px, 50% - 13.5px); } /* 26px, as on desktop */
-  body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #v4c-mute.v4c-silent { background: transparent none !important; } /* or a tap leaves grey edges beside it */
 }
 @media (max-width: 359px) { #controlsrow { --v4c-pair: 3px; } }
 

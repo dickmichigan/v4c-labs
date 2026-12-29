@@ -1,8 +1,8 @@
 /*
  * The speaker to the right of the eye, which mutes the video for this viewer only.
  *
- * While the sound is off, the speaker is crossed out and lit (the class "v4c-silent"), like the eye
- * and the box next to it (curtain.js). It stays muted for the next videos and after a refresh, until the
+ * While the sound is off, the speaker is crossed out and lit (the class "v4c-on"), like the eye and
+ * the box next to it (curtain.js). It stays muted for the next videos and after a refresh, until the
  * sound is turned on again. That brings back the volume from before.
  *
  * It also puts the volume next to it: the number, then - and +. The number is only for reading.
@@ -23,7 +23,7 @@
   var SPEAKER = '<path d="M2 5.5h2.6L9 2v12l-4.4-3.5H2z" fill="currentColor" stroke-linejoin="round"/>' +
     '<path d="M12 5.5a3.6 3.6 0 0 1 0 5M14.4 3a7.1 7.1 0 0 1 0 10"/>';
   function icon(inside) {
-    return '<svg viewBox="0 0 20 16" width="16.25" height="13" fill="none" stroke="currentColor" ' +
+    return '<svg viewBox="-.4 0 20 16" width="16.25" height="13" fill="none" stroke="currentColor" ' +
       'stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' + inside + "</svg>";
   }
   var ON = icon(SPEAKER);
@@ -131,7 +131,7 @@
     var off = silent();
     if (button.data("silent") === off) return;
     var title = off ? "Unmute" : "Mute";
-    button.data("silent", off).html(off ? OFF : ON).toggleClass("v4c-silent", off)
+    button.data("silent", off).html(off ? OFF : ON).toggleClass("v4c-on", off)
       .attr({ title: title, "aria-label": title });
   }
 
