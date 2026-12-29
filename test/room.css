@@ -1849,11 +1849,25 @@ html body.fw :is(.fw-chat-controls, .fw-aux-controls) .button.button.button:hove
 html body.fw :is(.fw-chat-controls, .fw-aux-controls) .button .button-label { background: #1a1b1e; color: #e4e4e8; }
 .v4c-cozy-toggle svg { vertical-align: -3px; }
 
-/* Lowers the brightness of each pixel of the chat, the same as a Multiply layer of 60% grey, but
+/* Lowers the brightness of each pixel of the chat, the same as a Multiply layer of 70% grey, but
    without a layer that would also cover the video behind a see-through chat. 1 is normal. */
 body.fw.v4c-cozy :is(.fw-chat-panel > .inner, #chatline, #guestlogin, #v4c-cinema-exit, #v4c-tab, #v4c-send, #emote_suggest, #v4c-complete-list, #v4c-complete-copy, .v4c-complete-pulse, #pmbar) {
-  filter: brightness(0.6);
+  filter: brightness(0.7);
 }
+/* The chat box and the buttons in it are plain black. The 2px stays, so the text doesn't move. */
+body.fw.v4c-cozy :is(#chatline, #guestlogin > *):is(input, span) {
+  border: 2px solid #000 !important;
+  background: #000 !important;
+}
+html body.fw.v4c-cozy #guestlogin { border-color: #000; background: #000 !important; }
+html body.fw.v4c-cozy :is(#v4c-cinema-exit, #v4c-tab, #v4c-send):not([hidden]) { border: 0; background: #000; }
+
+/* === CINEMA SCROLLBAR === */
+/* The page's own scrollbar in cinema mode is thin and black, so it can't be seen until the mouse is
+   at the right edge of the window. room.js marks that with data-v4c-edge. The chat's scrollbar
+   already works this way everywhere. Delete this section, and CINEMA SCROLLBAR in room.js, to undo it. */
+html:has(> body.fw) { scrollbar-width: thin; scrollbar-color: #000 #000; }
+html[data-v4c-edge]:has(> body.fw) { scrollbar-color: #77787c #000; }
 
 /* === AUTOPLAY ON MOBILE === */
 /* The "Tap for Sound" and "Tap to Play" button that autoplay.js puts on the video */

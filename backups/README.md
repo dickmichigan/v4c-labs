@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-cozy-black` | Cozy Mode at 70% with a plain black chat box and buttons, and the page's scrollbar hidden in cinema mode until the mouse is at the edge, plus everything before it |
 | `2026-12-29-cozy-mode` | Cozy Mode, the moon in cinema mode that dims the chat (`cozy.js`), and the quick options in near-black with soft white icons, plus everything before it |
 | `2026-12-29-update-ready` | The beaker turning purple when an update is ready, with Refresh and Update in its menu (`update.js`), and Patch Notes in the same place the rest of the time (`patch-notes.js`), plus everything before it. `labs/` has a slightly newer version, `2026-12-28-update-ready`, without the achievements |
 | `2026-12-28-achievements` | The medal beside the notepad, with the viewer's level and achievements (`achievements.js`), plus everything before it. It needs `supabase/achievements`, which isn't in this folder |

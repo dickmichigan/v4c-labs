@@ -1,12 +1,12 @@
 /*
  * Cozy Mode: the moon in cinema mode's quick options, between Change Chat Side and Exit Full Window.
- * It dims everything in the chat, with its text, emotes and pictures, to 60% of its brightness. The
+ * It dims everything in the chat, with its text, emotes and pictures, to 70% of its brightness. The
  * video keeps its own.
  *
  * It starts turned off, and only applies in cinema mode. The choice is saved in the viewer's browser,
  * for this room only.
  *
- * The look, and the 60%, are in the CINEMA QUICK OPTIONS section of room.css. To remove the button,
+ * The look, and the 70%, are in the CINEMA QUICK OPTIONS section of room.css. To remove the button,
  * delete the line in room.js that loads this file.
  */
 (function () {
