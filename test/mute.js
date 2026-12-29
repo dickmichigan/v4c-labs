@@ -1,8 +1,8 @@
 /*
  * The speaker to the right of the eye, which mutes the video for this viewer only.
  *
- * While the sound is off, the speaker is crossed out and lit (the class "v4c-on"), like the eye and
- * the box next to it (curtain.js). It stays muted for the next videos and after a refresh, until the
+ * While the sound is off, the speaker is crossed out and lit (the class "v4c-silent"), like the eye
+ * and the box next to it (curtain.js). It stays muted for the next videos and after a refresh, until the
  * sound is turned on again. That brings back the volume from before.
  *
  * It also puts the volume next to it: the number, then - and +. The number is only for reading.
@@ -131,7 +131,7 @@
     var off = silent();
     if (button.data("silent") === off) return;
     var title = off ? "Unmute" : "Mute";
-    button.data("silent", off).html(off ? OFF : ON).toggleClass("v4c-on", off)
+    button.data("silent", off).html(off ? OFF : ON).toggleClass("v4c-silent", off)
       .attr({ title: title, "aria-label": title });
   }
 
