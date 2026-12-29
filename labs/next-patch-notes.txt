@@ -1,9 +1,6 @@
-Patch notes for the next push to ?labs. Nobody sees these until then. README.md says how to use them,
-under test/patch-notes.js. Never list the achievements while they are on hold.
+Patch notes for the next push to ?labs. README.md says how to use them, under test/patch-notes.js.
+Never list the achievements while they are on hold.
 
-12/28.1 already lists Compact Control Bar, as the owner asked, but labs/publish.sh still holds it back.
-Ask the owner about releasing it, with its mute button, in the next push.
-
-- Added an update alert to the labs button, with a Refresh and Update option
-- Removed Connection Details
-- Added patch notes to the patches.
+The next push is 12/28.1, which is already in NOTES in the owner's own words, so it needs nothing more
+from here. If the push happens on a later day in Los Angeles, change its date in NOTES first. After it,
+write the notes for the push that follows below this line.
