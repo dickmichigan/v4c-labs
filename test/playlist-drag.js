@@ -2,7 +2,9 @@
  * Moving videos in the playlist by dragging them, in place of CyTube's version.
  *
  * - The list holds still. The video being moved fades, its name follows the mouse, and a green line
- *   shows where it would land.
+ *   shows where it would land, with how long until it would play there. That counts from the video
+ *   that is playing and goes around at the end of the list, like the times the v4c script shows when
+ *   the mouse is over a video. The playing video itself has no time.
  * - Near the top or bottom of the list, it scrolls for as long as the mouse stays there, faster
  *   closer to the edge and fastest past it. CyTube's only scrolled while the mouse was moving.
  * - The video goes straight to its new place, without the second or so of folding and unfolding.
@@ -78,6 +80,48 @@
     return low;
   }
 
+  /* --- Time until --- */
+
+  function secondsOf(row) {
+    var media = $(row).data("media");
+    return media && media.seconds > 0 ? media.seconds : 0; // live streams have no length
+  }
+
+  // Seconds until a video dropped above "next" (or at the end) would play, or -1 for no time
+  function secondsUntil(next) {
+    var active = queue.querySelector(".queue_active");
+    if (!active || active === drag.row) return -1;
+    var meta = document.getElementById("plmeta");
+    var played = meta && meta.dataset.playtime > 0 ? +meta.dataset.playtime : 0; // from the v4c script
+    var above = 0; // all the videos above the line
+    var upToActive = 0; // from the top through the one playing
+    var total = 0;
+    var passed = false;
+    Array.prototype.forEach.call(queue.children, function (row) {
+      if (row === next) { above = total; passed = true; }
+      if (row !== drag.row) total += secondsOf(row);
+      if (row === active) upToActive = total;
+    });
+    if (!passed) above = total;
+    var left = Math.max(0, secondsOf(active) - played);
+    // Above the playing video, it has to wait for the rest of the list and start over from the top
+    var underActive = !next || !!(active.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return left + above - upToActive + (underActive ? 0 : total);
+  }
+
+  function clock(seconds) {
+    var h = Math.floor(seconds / 3600);
+    var m = Math.floor(seconds / 60) % 60;
+    var s = Math.floor(seconds) % 60;
+    return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function drawTime(next) {
+    var seconds = secondsUntil(next);
+    var text = seconds < 0 ? "" : "Time Until: " + clock(seconds);
+    if (drag.time.textContent !== text) drag.time.textContent = text;
+  }
+
   /* --- Scrolling --- */
 
   function speed(distance, edge) { // distance from the edge of the list, negative past it
@@ -123,7 +167,10 @@
     label.textContent = $(row).children(".qe_title").text() || (media ? media.title : "");
     var line = document.createElement("div");
     line.id = "v4c-drag-line";
+    var time = document.createElement("span");
+    line.append(time);
     document.body.append(line, label);
+    drag.time = time;
     drag.label = label;
     drag.line = line;
 
@@ -150,12 +197,18 @@
     var next = drag.rows[drag.slot];
     var last = drag.rows[drag.rows.length - 1];
     var y = next ? next.getBoundingClientRect().top : last ? last.getBoundingClientRect().bottom : area.top;
+    drawTime(next);
     drag.line.style.width = area.width + "px";
     // The line is 3px tall and stays inside the list
-    drag.line.style.transform = "translate(" + area.left + "px, " +
-      clamp(Math.round(y) - 1, area.top, Math.max(area.top, area.bottom - 3)) + "px)";
+    y = clamp(Math.round(y) - 1, area.top, Math.max(area.top, area.bottom - 3));
+    drag.line.style.transform = "translate(" + area.left + "px, " + y + "px)";
     var x = clamp(drag.x + 14, 0, Math.max(0, document.documentElement.clientWidth - drag.label.offsetWidth - 4));
-    drag.label.style.transform = "translate(" + x + "px, " + (drag.y + 12) + "px)";
+    var labelY = drag.y + 12;
+    // Under the time, when the mouse is near the middle of the line
+    var time = drag.time.getBoundingClientRect();
+    if (time.width && x < time.right + 4 && x + drag.label.offsetWidth > time.left - 4 &&
+      labelY < time.bottom + 3) labelY = time.bottom + 3;
+    drag.label.style.transform = "translate(" + x + "px, " + labelY + "px)";
   }
 
   function frame(now) {

@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-drag-time-until` | The time until a dragged video would play, on the green line (`playlist-drag.js`), plus everything before it |
 | `2026-12-29-playlist-names` | The time till a video plays to the left of the name, and a click on a name highlighting everything from that person (`playlist-names.js`), plus everything before it. The one below is from just before it |
 | `2026-12-29-playlist-drag` | Smoother dragging in the playlist, with a green line where the video would land (`playlist-drag.js`), plus everything before it. The one below is from just before it |
 | `2026-12-29-thin-rows` | Thin playlist rows while the buttons are hidden (`playlist-buttons.js`), fainter lines, a narrower number box, the bell in the bottom right corner and a clearer playlist background, plus everything before it |
