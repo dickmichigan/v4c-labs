@@ -1016,8 +1016,8 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 /* === PLAYLIST NAMES === */
 /* The time till a video plays, to the left of the name of who added it, and the faint green on
    everything from the person whose name was clicked. playlist-names.js does both. For a stronger
-   green, raise the 0.2. Delete this section, and the line in room.js that loads playlist-names.js,
-   to undo it. */
+   green, raise the 0.15 in both places. Delete this section, and the line in room.js that loads
+   playlist-names.js, to undo it. */
 #rightpane #queue.v4c-names > li .qe_time::before { content: none; } /* the v4c script's own */
 #queue.v4c-names .qe_blame { cursor: pointer; user-select: none; -webkit-user-select: none; }
 @media (hover: hover) { #queue.v4c-names .qe_blame:hover { color: #fff; } }
@@ -1031,7 +1031,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 2px #000;
 }
 #rightpane #queue#queue > .v4c-same-user {
-  background-image: linear-gradient(rgba(92, 184, 112, 0.2), rgba(92, 184, 112, 0.2)) !important;
+  background-image: linear-gradient(rgba(125, 195, 70, 0.15), rgba(125, 195, 70, 0.15)) !important;
 }
 /* The purple of Highlight My Videos makes way for the green, which doesn't show on it */
 #rightpane #queue#queue > .v4c-same-user.my_queued_media { background-color: rgba(22, 22, 22, 0.86) !important; }
