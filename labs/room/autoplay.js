@@ -38,8 +38,11 @@
     return !!(navigator.userActivation && navigator.userActivation.hasBeenActive);
   }
 
-  // True while eye.js keeps the sound off because the viewer covered the video
-  function hushed() { return !!window.V4CEye && V4CEye.muting(); }
+  // True while the viewer has the sound off: with the mute button (mute.js), or with eye.js, which
+  // does that when they cover the video
+  function hushed() {
+    return (!!window.RoomMute && RoomMute.muted()) || (!!window.V4CEye && V4CEye.muting());
+  }
 
   /* --- The two kinds of player --- */
 
@@ -240,7 +243,7 @@
 
   function onTap(e) {
     var video = current;
-    var onButton = e.target === button;
+    var onButton = e.target === button || $(e.target).closest("#v4c-mute").length > 0;
     if (!video || !e.isTrusted) return;
     // Scrolling also ends in a touchend, but browsers don't count it as a tap
     if (navigator.userActivation && !navigator.userActivation.isActive) return;
@@ -249,12 +252,12 @@
       if (roomPaused || video.kind.playing(video.player)) return;
       // The tap allows sound, so begin again from the top
       video.stage = "sound";
-      video.kind.unmute(video.player);
+      if (!hushed()) video.kind.unmute(video.player);
       restoreVolume(video);
       start(video);
       showButton();
     } else if (hushed() || (window.V4CEye && $(e.target).closest("#curtaintoggle").length)) {
-      return; // the eye turns the sound off and on by itself
+      return; // those buttons turn the sound off and on by themselves
     } else if ($(e.target).closest("#v4c-remove-video").length) {
       return; // curtain.js is about to take the video away
     } else if (video.quiet && video.kind.playing(video.player) &&
@@ -312,6 +315,10 @@
   tick();
 
   window.V4CAutoplay = {
+    // True while the video plays without sound, or waits to, until the viewer's first tap
+    quiet: function () {
+      return !!current && current.quiet && current.player === window.PLAYER && current.kind.muted(current.player);
+    },
     destroy: function () {
       destroyed = true;
       clearInterval(timer);
