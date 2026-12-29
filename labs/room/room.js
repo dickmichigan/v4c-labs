@@ -560,6 +560,27 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/bells.js');
    Delete this line to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-buttons.js');
 
+/* === HANDSOME PLAYLIST === */
+/* The option in the labs menu for the playlist's newer look and the three features below. It is on
+   until a viewer turns it off. Delete this line to remove the option and keep it always on. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/handsome-playlist.js');
+
+/* === PLAYLIST NAMES === */
+/* The time till a video plays shows to the left of the name of who added it, and a click on a name
+   highlights everything from that person. Delete this line, and the PLAYLIST NAMES section of
+   room.css, to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-names.js');
+
+/* === PLAYLIST DRAGGING === */
+/* Smoother dragging of videos in the playlist, with a green line where the video would land. Delete
+   this line, and the PLAYLIST DRAGGING section of room.css, to go back to CyTube's. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-drag.js');
+
+/* === PLAYLIST NUMBERS === */
+/* A click on a video's number in the playlist, or holding it on phones, lets you type the number to
+   move it to. Delete this line, and the PLAYLIST NUMBERS section of room.css, to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-number.js');
+
 /* === POLL SOUND === */
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/polls.js');

@@ -1,7 +1,3 @@
 Patch notes for the next push to ?labs. README.md says how to use them, under test/patch-notes.js.
-Never list the achievements while they are on hold. The last push was 12/29.1.
+Never list the achievements while they are on hold. The last push was 12/29.2.
 
-- Added 'Handsome Playlist' option, on by default: a cleaner playlist that matches the look on phones.
-- Click a name in the playlist to highlight all of their videos, with their video count and total time.
-- Click a video's number and type a new one to move it there. On phones, hold the number.
-- Made dragging videos smoother, with a green line showing where it will land and the time until it plays.
