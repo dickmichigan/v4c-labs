@@ -254,11 +254,12 @@
     move(row, before ? uidOf(before) : "prepend");
   }
 
-  // Asks the server to put a video under the one with the uid "after", or on top with "prepend"
-  function move(row, after) {
+  // Asks the server to put a video under the one with the uid "after", or on top with "prepend".
+  // "landed" runs once it is there, unless the server took too long and CyTube moved it.
+  function move(row, after, landed) {
     settle();
     var uid = uidOf(row);
-    sent = { from: uid, after: after, row: row, timer: setTimeout(settle, REPLY_WAIT) };
+    sent = { from: uid, after: after, row: row, landed: landed, timer: setTimeout(settle, REPLY_WAIT) };
     row.classList.add("v4c-dragged"); // until it moves
     socket.emit("moveMedia", { from: uid, after: after });
   }
@@ -341,9 +342,14 @@
   var siteMove = window.playlistMove;
   window.playlistMove = function (from, after, done) {
     if (sent && sent.from === from && sent.after === after) {
+      var landed = sent.landed;
       settle();
       var row = queue.querySelector(".pluid-" + from);
-      if (row && moveNow(row, after)) return done();
+      if (row && moveNow(row, after)) {
+        done();
+        if (landed) landed();
+        return;
+      }
     }
     return siteMove.apply(this, arguments);
   };
