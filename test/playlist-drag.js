@@ -20,7 +20,7 @@
 (function () {
   var queue = document.getElementById("queue");
   if (window.RoomPlaylistDrag || !queue || !window.socket) return;
-  window.RoomPlaylistDrag = true;
+  window.RoomPlaylistDrag = { move: move }; // for playlist-number.js
 
   var START_AFTER = 4; // px the mouse moves before a click becomes a drag
   var EDGE = 56; // px from the top and bottom of the list where it scrolls, less in a short list
@@ -249,10 +249,15 @@
     var next = drag.rows[drag.slot];
     var before = drag.slot ? drag.rows[drag.slot - 1] : next ? next.previousElementSibling : null;
     var row = drag.row;
-    var uid = drag.uid;
     stop();
     if (!allowed() || next === row || before === row) return; // it stays where it is
-    var after = before ? uidOf(before) : "prepend";
+    move(row, before ? uidOf(before) : "prepend");
+  }
+
+  // Asks the server to put a video under the one with the uid "after", or on top with "prepend"
+  function move(row, after) {
+    settle();
+    var uid = uidOf(row);
     sent = { from: uid, after: after, row: row, timer: setTimeout(settle, REPLY_WAIT) };
     row.classList.add("v4c-dragged"); // until it moves
     socket.emit("moveMedia", { from: uid, after: after });

@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-29-playlist-number` | Moving a video by typing its new number in the playlist (`playlist-number.js`), and the tinted number boxes of highlighted videos (`room.css`), plus everything before it |
 | `2026-12-29-playlist-total-names` | The line with a highlighted person's total in its final form, with bold name and numbers and long names fading out (`playlist-names.js`), plus everything before it |
 | `2026-12-29-playlist-user-total` | The line with a highlighted person's number of videos and total time (`playlist-names.js`), the fainter, yellower green and the purple matched to it (`room.css`), plus everything before it |
 | `2026-12-29-drag-time-until` | The time until a dragged video would play, on the green line (`playlist-drag.js`), plus everything before it |
@@ -75,7 +76,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`. `labs/` is different: it holds the versions published to `?labs`, which `labs/publish.sh --restore NAME` puts back.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js`, `achievements.js`, `update.js`, `patch-notes.js`, `playlist-buttons.js`, `playlist-drag.js`, `playlist-names.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js`, `achievements.js`, `update.js`, `patch-notes.js`, `playlist-buttons.js`, `playlist-drag.js`, `playlist-names.js`, `playlist-number.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 

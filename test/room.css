@@ -1124,6 +1124,40 @@ html.lightsout #rightpane #queue#queue > .my_queued_media.queue_active { backgro
 #queue > .v4c-dragged { opacity: 0.4; }
 .v4c-dragging, .v4c-dragging #queue, .v4c-dragging #queue * { cursor: grabbing !important; }
 
+/* === PLAYLIST NUMBERS === */
+/* The text box that a video's number turns into, to move the video by typing. playlist-number.js
+   makes it. Delete this section, and the line in room.js that loads playlist-number.js, to undo it. */
+#queue.v4c-can-number > li::before { cursor: text; }
+#rightpane #queue .v4c-number-box {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -28px; /* over the number, from PLAYLIST BOXES */
+  z-index: 2;
+  width: 28px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(92, 184, 112, 0.9); /* the green of PLAYLIST DRAGGING */
+  border-radius: 0;
+  outline: 0;
+  background: #111316;
+  box-shadow: none;
+  color: #fff;
+  font-size: 12px;
+  font-weight: inherit;
+  line-height: normal;
+  text-align: center;
+  -webkit-appearance: none;
+  -moz-appearance: textfield; /* no arrows */
+  appearance: none;
+}
+#queue .v4c-number-box::-webkit-inner-spin-button { display: none; }
+@media (pointer: coarse) {
+  #rightpane #queue .v4c-number-box { width: 44px; font-size: 16px; } /* iPhones zoom the page in on smaller text */
+  #queue > li { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* or holding a number selects text */
+}
+
 /* === SCROLLING TITLES === */
 /* Titles too long for the playlist and the other lists fade out instead of ending in "...".
    titles.js adds the class to them, and scrolls them while the mouse is over them. The site

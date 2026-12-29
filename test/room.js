@@ -576,6 +576,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-names.js');
    this line, and the PLAYLIST DRAGGING section of room.css, to go back to CyTube's. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-drag.js');
 
+/* === PLAYLIST NUMBERS === */
+/* A click on a video's number in the playlist, or holding it on phones, lets you type the number to
+   move it to. Delete this line, and the PLAYLIST NUMBERS section of room.css, to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-number.js');
+
 /* === POLL SOUND === */
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
