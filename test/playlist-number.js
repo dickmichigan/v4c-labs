@@ -4,7 +4,7 @@
  * - A click on a video's number, or holding it on phones, turns it into a text box. It takes up to 3
  *   digits and nothing else.
  * - Enter moves the video to that number, and the videos in between shift by one, as with dragging.
- *   A number past the end of the list moves it to the bottom.
+ *   A number past the end of the list moves it to the bottom. It pulses green twice when it lands.
  * - A click anywhere else, a right click on the number or Escape cancels.
  * - On phones, the page scrolls so that the box is comfortably above the keyboard.
  *
@@ -23,6 +23,7 @@
   var DIGITS = 3;
   var HOLD_TIME = 450; // ms, as for names in the chat (users.js)
   var HOLD_SLOP = 10; // px the finger can move meanwhile
+  var MOVE_WAIT = 10000; // ms for the server to move the video. Later moves are someone else's.
   var KEYBOARD_WAIT = 1500; // ms after opening in which the page follows the keyboard
   var ROOM_BELOW = 0.25; // of the height above the keyboard that stays free under the box...
   var ROOM_MOST = 120; // ...up to this many px
@@ -31,6 +32,7 @@
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   var edit = null; // while a number is a text box: { row, box, touch, ready, since, chat, spacer }
+  var moving = null; // { uid, since } from Enter until the video lands
   var hold = null; // while a finger is on a number: { id, x, y, row, timer }
   var lastPointer = "mouse";
 
@@ -120,8 +122,9 @@
     var above = Math.max(0, Math.min(others.length, number - 1)); // how many videos end up above it
     if (all.indexOf(row) === above) return; // it is already there
     var from = $(row).data("uid");
+    moving = { uid: from, since: Date.now() };
     var after = above ? $(others[above - 1]).data("uid") : "prepend";
-    if (window.RoomPlaylistDrag && RoomPlaylistDrag.move) RoomPlaylistDrag.move(row, after);
+    if (window.RoomPlaylistDrag && RoomPlaylistDrag.move) RoomPlaylistDrag.move(row, after, function () { land(from); });
     else socket.emit("moveMedia", { from: from, after: after });
   }
 
@@ -227,6 +230,38 @@
     if (hold) finishHold();
     else if (edit && lastPointer !== "touch") close();
   }, true);
+
+  /* --- Landing --- */
+
+  function land(uid) {
+    if (!moving || moving.uid !== uid) return;
+    var ours = Date.now() - moving.since < MOVE_WAIT;
+    moving = null;
+    if (ours) pulse(uid);
+  }
+
+  // PLAYLIST NUMBERS in room.css has the pulse
+  function pulse(uid) {
+    var row = queue.querySelector(".pluid-" + uid);
+    if (!row) return;
+    row.classList.remove("v4c-landed");
+    void row.offsetWidth; // starts it over, if it was still going
+    row.classList.add("v4c-landed");
+    row.addEventListener("animationend", function end(e) {
+      if (e.target !== row || e.animationName !== "v4c-landed" || e.pseudoElement) return;
+      row.removeEventListener("animationend", end);
+      row.classList.remove("v4c-landed");
+    });
+  }
+
+  // For moves that playlist-drag.js leaves to CyTube. The two files can load in either order.
+  var siteMove = window.playlistMove;
+  window.playlistMove = function (from, after, done) {
+    return siteMove.call(this, from, after, function () {
+      done.apply(this, arguments);
+      land(from);
+    });
+  };
 
   /* --- What the site does --- */
 

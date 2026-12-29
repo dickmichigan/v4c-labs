@@ -1152,6 +1152,13 @@ html.lightsout #rightpane #queue#queue > .my_queued_media.queue_active { backgro
   -moz-appearance: textfield; /* no arrows */
   appearance: none;
 }
+/* The two green pulses when the video lands. They go over the row's own colors, which stay as they
+   are. For fainter pulses, lower the 0.35. */
+#rightpane #queue > .v4c-landed, #rightpane #queue > .v4c-landed::before { animation: v4c-landed 0.6s ease-in-out 2; }
+@keyframes v4c-landed {
+  0%, 100% { box-shadow: inset 0 0 0 999px rgba(125, 195, 70, 0); }
+  40% { box-shadow: inset 0 0 0 999px rgba(125, 195, 70, 0.35); }
+}
 #queue .v4c-number-box::-webkit-inner-spin-button { display: none; }
 @media (pointer: coarse) {
   #rightpane #queue .v4c-number-box { width: 44px; font-size: 16px; } /* iPhones zoom the page in on smaller text */
