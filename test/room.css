@@ -889,6 +889,11 @@ body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volume
 }
 @media (max-width: 359px) { #controlsrow { --v4c-pair: 3px; } }
 
+/* === NO FULLSCREEN OR PLAYLIST LINKS BUTTONS === */
+/* Takes these two out of the row on desktop. Phones never show them (VIDEO CONTROLS ON MOBILE).
+   The buttons still work for scripts that press them. Delete this section to undo it. */
+#videocontrols > :is(#fullscreenbtn, #getplaylist) { display: none !important; }
+
 /* === YOUR SKIP VOTE === */
 /* Skip Vid is green while your vote is in, and another click takes it back (skip.js). It is dim
    for people who can't vote. Delete
