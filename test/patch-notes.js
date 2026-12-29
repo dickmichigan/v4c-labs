@@ -83,6 +83,14 @@
         "Fixed White Chat showing black text with white outlines on a dark chat box.",
         "Made Enter send your message right away while the autocomplete list is open."
       ]
+    ] },
+    { date: "12/29", updates: [
+      [
+        "Fixed an issue with 'Hide playlist buttons by default' toggle not working for some users.",
+        "Made autocomplete, chat and user boxes faster.",
+        "Made Tab show the next match as soon as you press it.",
+        "Removed double-tapping Tab to complete a word. Holding Tab still does it."
+      ]
     ] }
   ];
 

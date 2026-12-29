@@ -19,7 +19,12 @@
   var WAIT_START = 500; // milliseconds
   var WAIT_END = 1200;
 
-  function isCut(title) { return title.scrollWidth > title.clientWidth + 1; }
+  // Both widths are rounded, and the fade can change the rounding by 1. So a title that has the fade
+  // keeps it until it really fits. Otherwise a title that only just fits, or doesn't, would get it and
+  // lose it again without end, which kept phones busy all the time.
+  function isCut(title) {
+    return title.scrollWidth > title.clientWidth + (title.classList.contains(LONG) ? 0 : 1);
+  }
 
   /* --- Scrolling --- */
 
