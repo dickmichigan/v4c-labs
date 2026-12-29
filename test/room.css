@@ -2264,6 +2264,21 @@ body.v4c-gregorian.v4c-no-profile:not(.fw):not(.v4c-typing) #videowrap .embed-re
   text-shadow: 1px 0 rgba(0,0,0,0.5), 0 1px rgba(0,0,0,0.5), -1px 0 rgba(0,0,0,0.5), 0 -1px rgba(0,0,0,0.5);
 }
 
+/* === WHITE CHAT === */
+/* White Chat is an old option of the v4c script's, in Audio & Misc Settings. Its stylesheet makes the
+   letters in chat black and outlines the names in white, for a white chat box. The dark colors here
+   and in Dark Room Theme won over its white box, so the letters were black on black. This makes the
+   box white again, with every theme. The script adds #whiteChat to the page only while the option
+   is on, so nobody else sees a change. Delete this section to undo it. */
+html body:has(#whiteChat) #chatwrap#chatwrap :is(#messagebuffer, #userlist, #chatline):is(div, input) {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+/* Links are white in the dark themes. Video notices keep theirs, which have black outlines. */
+body:has(#whiteChat) #messagebuffer a:not(.av *, .mv *) { color: #0645ad; }
+html body:has(#whiteChat) #chatwrap#chatwrap #chatline { background-image: none !important; caret-color: #000; }
+html body:has(#whiteChat) #chatwrap#chatwrap #chatline.v4c-completing { caret-color: transparent; }
+
 /* === INFO BUTTON === */
 /* The Info button that info.js puts in the top bar, and the bar of links that it opens and closes.
    Only Pregorian has it, on wide windows (v4c-pregorian) and narrow ones (v4c-no-profile).
