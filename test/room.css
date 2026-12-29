@@ -1800,6 +1800,9 @@ html body.fw > #controlsrow { margin-top: 100vh; } /* the hidden top bar kept th
 
 /* The chat, and everything that lines up with its edge */
 html body.fw .fw-chat-panel { left: calc(-1 * var(--v4c-cinema-width)); width: var(--v4c-cinema-width); }
+/* No pale line between the chat and the video. The one from resize.js still shows while the
+   cursor is on the edge, and while dragging it. */
+html body.fw .fw-chat-panel.fw-chat-panel { border-right-width: 0; border-left-width: 0; }
 html body.fw #chatline,
 html body.fw #guestlogin { width: var(--v4c-cinema-width); height: var(--v4c-cinema-line); }
 html body.fw.fw-chat-open:not(.fw-chat-right) .fw-chat-controls { left: var(--v4c-cinema-width); }
