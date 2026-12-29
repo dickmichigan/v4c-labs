@@ -667,8 +667,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/quick-options.js');
 
 /* === CHAT CLOCKS === */
 /* Shrinks every chat timestamp to a clock icon. Clicking any clock shows all the times, and
-   clicking any time shrinks them all again. The icon is in room.css, which only applies
-   while this class is on the page. Delete this section to go back to plain timestamps. */
+   clicking any time shrinks them all again. The viewer's browser remembers which one it was
+   for this room. The icon is in room.css, which only applies while this class is on the
+   page. Delete this section to go back to plain timestamps. */
 
 (function () {
   var chat = document.getElementById("messagebuffer");
@@ -676,7 +677,10 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/quick-options.js');
   window.RoomChatClocks = true;
 
   var CLOCKS = "v4c-chat-clocks";
-  document.body.classList.add(CLOCKS);
+  var KEY = CHANNEL.name + "_chatTimes"; // "1" while the times are showing, else not saved
+  var times = false;
+  try { times = localStorage.getItem(KEY) === "1"; } catch (e) { /* storage is off */ }
+  document.body.classList.toggle(CLOCKS, !times);
   if (SCROLLCHAT) scrollChat(); // narrower timestamps can change how lines wrap
 
   chat.addEventListener("click", function (e) {
@@ -685,7 +689,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/quick-options.js');
     var atBottom = SCROLLCHAT; // CyTube turns this off while someone reads older messages
     var line = stamp.parentNode;
     var before = line.getBoundingClientRect().top;
-    document.body.classList.toggle(CLOCKS);
+    var clocks = document.body.classList.toggle(CLOCKS);
+    try {
+      if (clocks) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, "1");
+    } catch (e) { /* storage is off, so it lasts until a refresh */ }
     // Lines can wrap differently now, so stay at the newest message, or else keep the
     // clicked line where it was
     if (atBottom) chat.scrollTop = chat.scrollHeight;
