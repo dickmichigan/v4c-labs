@@ -2274,6 +2274,9 @@ html body:has(#whiteChat) #chatwrap#chatwrap :is(#messagebuffer, #userlist, #cha
   background-color: #fff !important;
   color: #000 !important;
 }
+/* Private messages too. The other line is for a hint in the suggestion box, which is always dark. */
+html body:has(#whiteChat) .pm-buffer.linewrap.linewrap { background-color: #fff !important; color: #000; }
+body:has(#whiteChat) #v4c-suggest .v4c-suggest-hint { color: #9aa0a6; }
 /* Links are white in the dark themes. Video notices keep theirs, which have black outlines. */
 body:has(#whiteChat) #messagebuffer a:not(.av *, .mv *) { color: #0645ad; }
 html body:has(#whiteChat) #chatwrap#chatwrap #chatline { background-image: none !important; caret-color: #000; }
