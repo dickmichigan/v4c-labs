@@ -1,3 +1,4 @@
 Patch notes for the next push to ?labs. README.md says how to use them, under test/patch-notes.js.
 Never list the achievements while they are on hold. The last push was 12/28.1.
 
+New polls start with 5 options, and on phones the Poll button takes you to the new poll.

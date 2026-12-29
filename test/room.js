@@ -564,6 +564,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
 
+/* === NEW POLL BOX === */
+/* The box for making a poll opens with 5 options, and on phones the page moves down to it. Delete
+   this line to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/new-poll.js');
+
 /* === CHAT NOTICES === */
 /* An x on the notices of polls and of people coming and going, a poll's notice that goes to the
    poll when clicked, and the Annoying Alerts option, which pulses the chat's outline for a new
