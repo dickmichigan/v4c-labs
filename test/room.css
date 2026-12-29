@@ -890,7 +890,7 @@ body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volume
   #controlsrow { --v4c-buttons: var(--v4c-column) * 3; --v4c-pair: 6px; }
   body:not(.hd) #mainpage #videocontrols > .btn { flex: 0 1 calc(var(--v4c-buttons) * .158); }
   body:not(.hd) #mainpage #videocontrols > #v4c-mute { flex: 0 0 max(24px, var(--v4c-buttons) * .135); }
-  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(35px, var(--v4c-buttons) * .172); padding-left: calc(var(--v4c-pair) - 1px); text-align: left; }
+  body:not(.hd) #mainpage #videocontrols > #v4c-volume { flex: 0 0 max(35px, var(--v4c-buttons) * .172); padding-left: 1px; text-align: left; }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonDown { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-left: var(--v4c-pair); }
   body:not(.hd) #mainpage #videocontrols > #volumeButtonUp { flex: 0 1 calc(var(--v4c-buttons) * .114); padding-right: var(--v4c-pair); }
   body:not(.hd) #mainpage #videocontrols > :is(#v4c-mute, #v4c-volume, #volumeButtonDown, #volumeButtonUp) { order: 1; }
@@ -902,7 +902,8 @@ body.v4c-gregorian:not(.hd) #videocontrols > :is(#v4c-volume#v4c-volume, #volume
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #volumeButtonDown#volumeButtonDown { border-top-left-radius: 0 !important; }
   body.v4c-gregorian:not(.fw):not(.hd) #mainpage #v4c-add.v4c-cannot-add ~ #rightcontrols #v4c-remove-video#v4c-remove-video { border-top-left-radius: calc(var(--v4c-round) - 1px) !important; }
   #v4c-mute > svg { vertical-align: 2px; }
-  #v4c-mute.v4c-silent::before { top: -1px; right: 0; bottom: -1px; left: 0; } /* the whole button */
+  #v4c-mute.v4c-silent::before { top: -1px; right: max(0px, 50% - 12.5px); bottom: -1px; left: max(0px, 50% - 13.5px); } /* 26px, as on desktop */
+  body.v4c-gregorian:not(.hd) #mainpage #videocontrols > #v4c-mute.v4c-silent { background: transparent none !important; } /* or a tap leaves grey edges beside it */
 }
 @media (max-width: 359px) { #controlsrow { --v4c-pair: 3px; } }
 
