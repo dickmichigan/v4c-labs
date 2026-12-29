@@ -1051,6 +1051,10 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 }
 #v4c-user-total.v4c-in-row { max-width: none; font-size: 13px; }
 @media (max-width: 767px) { #v4c-user-total { font-size: 10px; } } /* leaves some space above and below */
+#v4c-user-total .v4c-name-end { /* the last letters of a name that is too long */
+  -webkit-mask-image: linear-gradient(to right, #000, transparent);
+  mask-image: linear-gradient(to right, #000, transparent);
+}
 .filter-active #v4c-user-total:not(.v4c-in-row) { position: static; }
 
 /* === HIGHLIGHT MY VIDEOS === */
