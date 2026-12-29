@@ -920,51 +920,71 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 
 #voteskip.v4c-cannot-vote { opacity: 0.5; } /* pressing it says why */
 
+/* === HANDSOME PLAYLIST === */
+/* The option in the labs menu for the playlist's newer look and features, from handsome-playlist.js.
+   While it is off, the page has the class "v4c-old-playlist". Rules that start with
+   :where(html:not(.v4c-old-playlist)) are then left out, and the ones that start with
+   :where(.v4c-old-playlist) are only for then. :where keeps those starts from changing which rule wins.
+   These are the older sizes and colors, in place of the ones in PLAYLIST BOXES. */
+html.v4c-old-playlist {
+  --v4c-number-width: 34px;
+  --v4c-playlist-line: #4b4f55;
+  --v4c-playlist-shade: rgba(20, 22, 26, 0.65);
+  --v4c-playlist-bar: rgba(34, 36, 40, 0.93);
+}
+
 /* === PLAYLIST BOXES === */
 /* Playlist numbers centered in a dark grey column, in line with the left of the video,
    with the item count and total time in a matching bar. Everything is flush, with a 1px
-   faint grey line between items. Delete this section to undo it. */
-:where(body:not(.v4c-pregorian)) #rightpane #queue {
-  padding-left: 34px; /* the number column */
+   faint line between items. For brighter lines, raise the 0.1. HANDSOME PLAYLIST has the
+   values for when that is off. Delete this section to undo it. */
+:root {
+  --v4c-number-width: 28px;
+  --v4c-playlist-line: rgba(255, 255, 255, 0.1);
+  --v4c-playlist-shade: rgba(20, 22, 26, 0.55); /* over the picture, in PLAYLIST BACKGROUND */
+  --v4c-playlist-bar: rgba(34, 36, 40, 0.91);
+}
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue {
+  padding-left: var(--v4c-number-width); /* the number column */
   counter-reset: v4c-item;
   list-style: none;
 }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li {
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li {
   position: relative;
   margin: 0;
   padding: 4px 6px;
   border: 0;
   counter-increment: v4c-item;
 }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li + li { border-top: 1px solid #4b4f55; }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li::before {
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li + li { border-top: 1px solid var(--v4c-playlist-line); }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li::before {
   content: counter(v4c-item);
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -34px;
+  left: calc(-1 * var(--v4c-number-width));
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
+  width: var(--v4c-number-width);
   background-color: #222428;
   color: #ccc;
   font-size: 12px;
 }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li + li::before { /* carries the line across the number */
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li + li::before { /* carries the line across the number */
   top: -1px;
-  border-top: 1px solid #4b4f55;
+  border-top: 1px solid var(--v4c-playlist-line);
 }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
-:where(body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
-:where(body:not(.v4c-pregorian)) #rightpane #plmeta {
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group { margin: 3px 4px 0 0; }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group > .btn + .btn { margin-left: 2px; }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #queue > li > .btn-group:not(.pull-left) .glyphicon { margin-right: 3px; } /* pull-left has icons only */
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #plmeta {
   padding: 4px 0;
-  border-top: 1px solid #4b4f55 !important;
+  border-top: 1px solid var(--v4c-playlist-line) !important;
   background-color: #222428 !important;
 }
-:where(body:not(.v4c-pregorian)) #rightpane #plcount { margin-left: 40px; } /* in line with the titles */
-:where(body:not(.v4c-pregorian)) #rightpane #pllength { margin-right: 6px; }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #plcount { margin-left: calc(var(--v4c-number-width) + 6px); } /* in line with the titles */
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #rightpane #pllength { margin-right: 6px; }
 
 /* === PLAYLIST BELLS === */
 /* The bell that bells.js puts in the bottom right corner of each item, under the name.
@@ -990,6 +1010,180 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 #queue .v4c-bell[aria-pressed="true"] { opacity: 1; } /* last, so it stays solid under the mouse */
 #queue > .queue_active > .v4c-bell { visibility: hidden; } /* it's already playing */
 @media (pointer: coarse) { #queue .v4c-bell { padding: 8px 7px 8px 24px; } } /* easier to tap */
+
+/* === THIN PLAYLIST ROWS === */
+/* While the buttons under the videos are hidden, each video takes one short line, with the bell to
+   the left of who added it and the length. That is with Toggle playlist collapse, for which
+   playlist-buttons.js adds v4c-collapsed, with "Hide playlist buttons by default", and for people who
+   don't have the buttons. A right click that opens a video's buttons makes its row tall again.
+   Delete this section to undo it. */
+:where(html:not(.v4c-old-playlist)) #queue.v4c-collapsed > li > .btn-group { display: none !important; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) {
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+  padding-bottom: 2px;
+
+  &::after, > .qe_clear { display: none; }
+  > :not(.qe_title) { flex: none; }
+  > .qe_title { min-width: 0; margin-right: auto; }
+  > .v4c-bell { order: 1; margin: 0 8px; padding: 4px 0; }
+  > .qe_blame { order: 2; }
+  > .qe_time { order: 3; }
+  @media (pointer: coarse) { > .v4c-bell { margin: 0; padding: 4px 8px 4px 16px; } } /* easier to tap */
+}
+
+/* === PLAYLIST NAMES === */
+/* The time till a video plays, to the left of the name of who added it, and the faint green on
+   everything from the person whose name was clicked. playlist-names.js does both. For a stronger
+   green, raise the 0.15 in both places. Delete this section, and the line in room.js that loads
+   playlist-names.js, to undo it. */
+#rightpane #queue.v4c-names > li .qe_time::before { content: none; } /* the v4c script's own */
+#queue.v4c-names .qe_blame { cursor: pointer; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) { #queue.v4c-names .qe_blame:hover { color: #fff; } }
+#queue .v4c-time-till {
+  float: right;
+  order: 1; /* in thin rows, left of the bell */
+  margin: 0 8px;
+  color: #ddd;
+  font-size: 8pt;
+  white-space: nowrap;
+  text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 2px #000;
+}
+#rightpane #queue#queue > .v4c-same-user {
+  background-image: linear-gradient(rgba(125, 195, 70, 0.15), rgba(125, 195, 70, 0.15)) !important;
+}
+#rightpane #queue#queue > .v4c-same-user::before { /* the number, a little fainter */
+  background-image: linear-gradient(rgba(125, 195, 70, 0.125), rgba(125, 195, 70, 0.125));
+}
+
+/* How many videos the person has, and how long they are together. The highlight's green, but lighter,
+   so that it can be read on black. */
+#v4c-user-total {
+  position: absolute;
+  max-width: calc(100% - 42px);
+  overflow: hidden;
+  color: #9dbd84;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+#v4c-user-total.v4c-in-row { max-width: none; font-size: 13px; }
+@media (max-width: 767px) {
+  /* 6px more between the buttons and the playlist, and the line in the middle of all 21px */
+  :where(html:not(.v4c-old-playlist)) body:not(.fw):not(.hd):not(.chatOnly) #controlsrow { padding-bottom: 6px; }
+  #v4c-user-total { margin-top: 1px; font-size: 10px; line-height: 21px; } /* 1px, because letters sit high in their line */
+}
+#v4c-user-total .v4c-name-end { /* the last letters of a name that is too long */
+  -webkit-mask-image: linear-gradient(to right, #000, transparent);
+  mask-image: linear-gradient(to right, #000, transparent);
+}
+.filter-active #v4c-user-total:not(.v4c-in-row) { position: static; }
+
+/* === HIGHLIGHT MY VIDEOS === */
+/* The purple on your own videos, from Highlight My Videos in Options, is a faint tint over the normal
+   background, as light and as colorful as the green of PLAYLIST NAMES, which replaces it while your
+   name is clicked. Delete this section to go back to the v4c script's stronger purple, which the
+   green doesn't show on. */
+:where(html:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media { background-color: rgba(39, 43, 48, 0.81) !important; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media.queue_active { background-color: rgba(78, 86, 95, 0.81) !important; }
+html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media { background-color: rgba(22, 22, 22, 0.86) !important; }
+html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media.queue_active { background-color: rgba(68, 68, 68, 0.86) !important; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media:not(.v4c-same-user) {
+  background-image: linear-gradient(rgba(190, 145, 245, 0.15), rgba(190, 145, 245, 0.15)) !important;
+}
+:where(html:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queued_media:not(.v4c-same-user)::before { /* the number, a little fainter */
+  background-image: linear-gradient(rgba(190, 145, 245, 0.125), rgba(190, 145, 245, 0.125));
+}
+
+/* === PLAYLIST DRAGGING === */
+/* While a video is dragged to another place, the green line is where it would land and the label
+   with its name follows the mouse. playlist-drag.js makes both. Delete this section, and the line in
+   room.js that loads playlist-drag.js, to undo it. */
+#v4c-drag-line, #v4c-drag-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1040; /* over the top bar, under CyTube's windows */
+  pointer-events: none;
+}
+#v4c-drag-line { display: flex; align-items: center; height: 3px; }
+#v4c-drag-line::before, #v4c-drag-line::after { /* the two halves, with a gap between them for the time */
+  content: "";
+  flex: 1;
+  height: 3px;
+  background: rgba(92, 184, 112, 0.6); /* for a fainter line, lower the 0.6 */
+}
+#v4c-drag-line > span { /* the time until it would play there, in the line's green but less faint, to be readable */
+  margin: 0 8px;
+  color: rgba(92, 184, 112, 0.9);
+  font-size: 11px;
+  font-style: italic;
+  line-height: 16px;
+  white-space: nowrap;
+}
+#v4c-drag-line > span:empty { display: none; }
+/* The grey line between the two videos would show in the gap */
+#rightpane #queue > .v4c-drop-here, #rightpane #queue > .v4c-drop-here::before { border-top-color: transparent; }
+#v4c-drag-label {
+  max-width: min(320px, 80vw);
+  padding: 4px 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(34, 36, 40, 0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#queue > .v4c-dragged { opacity: 0.4; }
+.v4c-dragging, .v4c-dragging #queue, .v4c-dragging #queue * { cursor: grabbing !important; }
+
+/* === PLAYLIST NUMBERS === */
+/* The text box that a video's number turns into, to move the video by typing. playlist-number.js
+   makes it. Delete this section, and the line in room.js that loads playlist-number.js, to undo it. */
+#queue.v4c-can-number > li::before { cursor: text; }
+#rightpane #queue .v4c-number-box {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -28px; /* over the number, from PLAYLIST BOXES */
+  z-index: 2;
+  width: 28px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(92, 184, 112, 0.9); /* the green of PLAYLIST DRAGGING */
+  border-radius: 0;
+  outline: 0;
+  background: #111316;
+  box-shadow: none;
+  color: #fff;
+  font-size: 12px;
+  font-weight: inherit;
+  line-height: normal;
+  text-align: center;
+  -webkit-appearance: none;
+  -moz-appearance: textfield; /* no arrows */
+  appearance: none;
+}
+/* The two green pulses when the video lands. They go over the row's own colors, which stay as they
+   are. For fainter pulses, lower the 0.35. */
+#rightpane #queue > .v4c-landed, #rightpane #queue > .v4c-landed::before { animation: v4c-landed 0.6s ease-in-out 2; }
+@keyframes v4c-landed {
+  0%, 100% { box-shadow: inset 0 0 0 999px rgba(125, 195, 70, 0); }
+  40% { box-shadow: inset 0 0 0 999px rgba(125, 195, 70, 0.35); }
+}
+#queue .v4c-number-box::-webkit-inner-spin-button { display: none; }
+@media (pointer: coarse) {
+  #rightpane #queue .v4c-number-box { width: 44px; font-size: 16px; } /* iPhones zoom the page in on smaller text */
+  :where(html:not(.v4c-old-playlist)) #queue > li { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* or holding a number selects text */
+}
 
 /* === SCROLLING TITLES === */
 /* Titles too long for the playlist and the other lists fade out instead of ending in "...".
@@ -1026,7 +1220,7 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
 /* === FLAT PLAYLIST ITEMS === */
 /* Removes the colored fade that the v4c script puts at the left of each video, such as red
    for YouTube and brown for raw videos. Delete this section to undo it. */
-:where(body:not(.v4c-pregorian)) #queue > .queue_entry { background-image: none !important; }
+:where(html:not(.v4c-old-playlist) body, body:not(.v4c-pregorian)) #queue > .queue_entry { background-image: none !important; }
 
 /* === PLAYLIST BACKGROUND === */
 /* One picture behind the whole playlist box: numbers, videos and item count. It is cropped
@@ -1041,10 +1235,14 @@ html #voteskip#voteskip.v4c-voted { /* the id twice, to win over the v4c script'
   background-clip: border-box;
   background-repeat: no-repeat;
   background-attachment: scroll;
-  box-shadow: inset 0 0 0 9999px rgba(20, 22, 26, 0.65);
+  box-shadow: inset 0 0 0 9999px var(--v4c-playlist-shade);
 }
 #rightpane #queue > li::before { background-color: rgba(34, 36, 40, 0.81); } /* as see-through as the videos */
-#rightpane #plmeta { background-color: rgba(34, 36, 40, 0.93) !important; } /* the shadow doesn't reach here */
+#rightpane #plmeta { background-color: var(--v4c-playlist-bar) !important; } /* the shadow doesn't reach here */
+
+/* Dark Room Theme has 0.91 for both of these. HIGHLIGHT MY VIDEOS has its own. */
+html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue > .queue_entry:not(.my_queued_media) { background-color: rgba(22, 22, 22, 0.86) !important; }
+html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue > .queue_active.queue_temp:not(.my_queued_media) { background-color: rgba(68, 68, 68, 0.86) !important; }
 
 /* The playlist filter draws its own borders, so the bar goes back under the list */
 #playlistrow:not(.filter-active) #rightpane #queue {
@@ -2199,20 +2397,22 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
    On narrower windows and phones, themes.js uses Gregorian's class with v4c-no-profile instead, for
    nearly the same look as there. To remove the theme, delete this section and Pregorian's line in themes.js. */
 
-/* The bell only shows while the mouse is over its row, or once it is on. It goes to the left of the
-   name, in the same line, so that everything else in the row stays where v4c has it. The row's own
-   line break would push it down, so the buttons that can open under the title start a new line
-   themselves. */
-.v4c-pregorian #queue .v4c-bell {
+/* The bell only shows while the mouse is over its row, or once it is on. PLAYLIST BELLS puts it under
+   the length, and this lines it up with the buttons beside it, for people who have them. */
+@media (hover: hover) {
+  .v4c-pregorian #queue > li:not(:hover) > .v4c-bell[aria-pressed="false"]:not(:focus-visible) { opacity: 0; }
+}
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #queue .v4c-bell:has(+ .btn-group:not(.pull-left, [style*="none"])) { margin-top: 6px; }
+/* With Handsome Playlist off, it is to the left of the name instead, in the same line, so that everything
+   else in the row stays where v4c has it. The row's own line break would push it down, so the buttons
+   that can open under the title start a new line themselves. */
+:where(.v4c-old-playlist) .v4c-pregorian #queue .v4c-bell {
   clear: none;
   margin: 0 8px 0 0;
   padding: 4px 0;
 }
-@media (hover: hover) {
-  .v4c-pregorian #queue > li:not(:hover) > .v4c-bell[aria-pressed="false"]:not(:focus-visible) { opacity: 0; }
-}
-.v4c-pregorian #queue > li:not(.pl-noheight) > .qe_clear:has(+ .v4c-bell) { display: none; }
-.v4c-pregorian #queue > li:not(.pl-noheight) > .v4c-bell + .btn-group:not(.pull-left) {
+:where(.v4c-old-playlist) .v4c-pregorian #queue > li:not(.pl-noheight) > .qe_clear:has(+ .v4c-bell) { display: none; }
+:where(.v4c-old-playlist) .v4c-pregorian #queue > li:not(.pl-noheight) > .v4c-bell + .btn-group:not(.pull-left) {
   float: left;
   clear: both;
   margin-top: 2px;
@@ -2227,9 +2427,16 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   mask-image: none;
 }
 
-/* The item count bar over the playlist background is as tall as v4c's own, so nothing below it moves */
-.v4c-pregorian #playlistrow:not(.filter-active) #rightpane #queue { border-bottom-width: 20px !important; }
-.v4c-pregorian #playlistrow:not(.filter-active) #rightpane #plmeta { height: 20px; margin-top: -20px; }
+/* The playlist looks as it does on phones: PLAYLIST BOXES and FLAT PLAYLIST ITEMS above apply to this
+   theme too, and these are the corners and button sizes that phones have. With Handsome Playlist off,
+   those two sections skip this theme on desktop, and it has v4c's own playlist. */
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #rightpane #queue { border-radius: 3px; }
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #rightpane #plmeta { border-radius: 0 0 3px 3px; }
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #rightpane #queue > li > .btn-group:not(.pull-left) > .btn { padding: 4px 8px; }
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #rightpane #queue > li > .btn-group > .btn { border-radius: 0; }
+/* Then the item count bar over the playlist background is as tall as v4c's own, so nothing below it moves */
+:where(.v4c-old-playlist) .v4c-pregorian #playlistrow:not(.filter-active) #rightpane #queue { border-bottom-width: 20px !important; }
+:where(.v4c-old-playlist) .v4c-pregorian #playlistrow:not(.filter-active) #rightpane #plmeta { height: 20px; margin-top: -20px; }
 
 /* Chat times start as clocks. A click on one turns them all into text, as v4c has it, and back. */
 .v4c-pregorian:not(.v4c-chat-clocks) #messagebuffer .timestamp { opacity: 1; }
