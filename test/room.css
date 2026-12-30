@@ -1304,14 +1304,16 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue > .queue_active.
 
 /* === PLAYLIST SCROLLBAR === */
 /* The track has the same see-through color as the videos, so the picture looks the same behind both.
-   If the videos' color changes, change it here too. Firefox only knows scrollbar-color, which would
-   make the bar wider in Chrome, so Chrome gets its own rules. Delete this section to undo it. */
+   If the videos' color changes, change it here too. Firefox goes by scrollbar-color, which would
+   make the bar wider in Chrome, so Chrome gets its own rules. -moz-appearance is how to tell them
+   apart: some versions of Firefox, such as 153, wrongly say that they support selector(::-webkit-scrollbar).
+   Delete this section to undo it. */
 html:not(.v4c-old-playlist) {
   --v4c-playlist-track: rgba(39, 43, 48, 0.81);
   --v4c-playlist-thumb: rgba(160, 160, 160, 0.6);
 }
 html.lightsout:not(.v4c-old-playlist) { --v4c-playlist-track: rgba(22, 22, 22, 0.86); }
-@supports not selector(::-webkit-scrollbar) {
+@supports (-moz-appearance: none) {
   html:not(.v4c-old-playlist) #rightpane #queue { scrollbar-color: var(--v4c-playlist-thumb) var(--v4c-playlist-track); }
 }
 html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar { background-color: var(--v4c-playlist-track) !important; }
