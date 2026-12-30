@@ -2,3 +2,4 @@ Patch notes for the next push to ?labs. README.md says how to use them, under te
 Never list the achievements while they are on hold. The last push was 12/29.3.
 
 - Moderators can double-click /bumppls in chat to bump whoever posted it.
+- On phones, pressing the keyboard's send key twice with nothing typed sends your last message again.
