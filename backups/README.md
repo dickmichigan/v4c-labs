@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-30-bumppls` | A moderator's double-click on /bumppls sending `$bump` for whoever posted it (`reuse.js`), plus everything before it. The one below is from just before it |
 | `2026-12-29-playlist-count` | The real number of videos and total length under the playlist (`playlist-count.js`), plus everything before it. Also in `labs/`, added to 12/29.3, without the achievements |
 | `2026-12-29-reupload-fix` | Region-blocked YouTube videos no longer getting lost when their copy takes their place, and only one message in chat for them (`restricted.js`), plus everything before it. Also in `labs/`, as 12/29.3, without the achievements |
 | `2026-12-29-handsome-playlist` | Handsome Playlist, the labs option that switches all of the 12/29 playlist changes on or off (`handsome-playlist.js`), and the green pulse when a typed move lands, plus everything before it. Also in `labs/`, as 12/29.2, without the achievements |
