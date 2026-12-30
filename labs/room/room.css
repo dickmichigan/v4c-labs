@@ -509,6 +509,17 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   background: linear-gradient(transparent 25cqw, #14161a 33cqw);
 }
 
+/* === POLL AND SCRATCH PAD WIDTH === */
+/* On desktop, polls and the scratch pad stop growing at 560px when their column is dragged wider, and
+   stay under the left end of the buttons above them. The banner follows, because it goes by the width
+   of #leftpane-inner. Pregorian has 30px of space inside that box, beside the polls. To change the
+   limit, change 560px. Delete this section to undo it. */
+@media (min-width: 992px) {
+  #leftpane { --v4c-left-max: 560px; }
+  #leftpane > #leftpane-inner, #leftpane > #pad_notes_wrap { max-width: var(--v4c-left-max); }
+  .v4c-pregorian #leftpane > #leftpane-inner { max-width: calc(var(--v4c-left-max) + 30px); }
+}
+
 /* === SCRIPT PERMISSION PROMPT === */
 /* Keeps CyTube's Allow/Deny prompt in front of the room's buttons and shows all of it,
    including "Remember my choice". On mobile it sits in the middle of the screen.
@@ -623,7 +634,42 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   scrollbar-width: thin;
   scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
 }
-#v4c-user.v4c-locked { background: #111316; }
+#v4c-user.v4c-locked, #v4c-user.v4c-docked { background: #111316; }
+/* The arrow that moves the box into the user list and back. The line for dragging the list's
+   edge covers the first 6px of the box, so the arrow is just past that. */
+.v4c-user-arrow { display: none; }
+:is(.v4c-arrow-left, .v4c-arrow-right) > .v4c-user-arrow {
+  position: absolute;
+  top: 3px;
+  display: block;
+  width: 16px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0.35;
+}
+.v4c-user-arrow:hover { opacity: 0.9; }
+.v4c-arrow-left > .v4c-user-arrow { left: 6px; }
+.v4c-arrow-right > .v4c-user-arrow { right: 2px; }
+.v4c-user-arrow::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 10px;
+  margin: auto;
+  background: #ddd;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.v4c-arrow-left > .v4c-user-arrow::before { transform: scaleX(-1); }
+.v4c-arrow-left > .v4c-user-header { padding-left: 14px; }
+.v4c-arrow-right > .v4c-user-header { padding-right: 12px; }
+/* In a narrow list, the arrow and the picture go above the name, and there is less space at the edges */
+#v4c-user.v4c-slim { padding: 6px 3px; font-size: 12px; line-height: 16px; scrollbar-width: none; }
+.v4c-slim > .v4c-user-header { flex-direction: column; gap: 4px; padding: 14px 0 0 3px; }
+.v4c-slim > .v4c-user-header > div { width: 100%; }
+.v4c-slim > .v4c-user-header strong { font-size: 13px; }
+.v4c-slim > .v4c-user-options button { padding: 3px 0; font-size: 11px; line-height: 14px; }
 .v4c-user-header { display: flex; align-items: flex-start; gap: 8px; }
 .v4c-user-header img { flex: none; width: 48px; height: 48px; object-fit: cover; }
 .v4c-user-header > div { min-width: 0; overflow-wrap: anywhere; }
@@ -1256,6 +1302,22 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue > .queue_active.
   margin-top: -28px;
 }
 
+/* === PLAYLIST SCROLLBAR === */
+/* The track has the same see-through color as the videos, so the picture looks the same behind both.
+   If the videos' color changes, change it here too. Firefox only knows scrollbar-color, which would
+   make the bar wider in Chrome, so Chrome gets its own rules. Delete this section to undo it. */
+html:not(.v4c-old-playlist) {
+  --v4c-playlist-track: rgba(39, 43, 48, 0.81);
+  --v4c-playlist-thumb: rgba(160, 160, 160, 0.6);
+}
+html.lightsout:not(.v4c-old-playlist) { --v4c-playlist-track: rgba(22, 22, 22, 0.86); }
+@supports not selector(::-webkit-scrollbar) {
+  html:not(.v4c-old-playlist) #rightpane #queue { scrollbar-color: var(--v4c-playlist-thumb) var(--v4c-playlist-track); }
+}
+html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar { background-color: var(--v4c-playlist-track) !important; }
+html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar-thumb { background-color: var(--v4c-playlist-thumb); }
+html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar-thumb:hover { background-color: rgba(190, 190, 190, 0.7); }
+
 /* === NO "ADD AS TEMPORARY" === */
 /* Hides the checkbox in every add panel and leaves a small gap in its place. It has to
    stay on the page, ticked, because CyTube reads it when a video is added.
@@ -1551,14 +1613,6 @@ nav:has(#logoutform) ~ #mainpage #motdrow { display: none; }
 #messagebuffer.v4c-text-sized :is(.poll-notify, .server-whisper) { font-size: max(8px, 13px + var(--v4c-text-add)); }
 #messagebuffer.v4c-text-sized .timestamp { font-size: max(8px, 8pt + var(--v4c-text-add)); }
 
-/* === NO BLUE LINES ON HOVER === */
-/* The v4c script turns all of a person's messages blue while the mouse is over one of them.
-   This hides that. Messages that mention you keep the v4c stylesheet's own highlight, which
-   the blue would otherwise replace. Delete this section to undo it. */
-#messagebuffer .nick-hover { background-color: transparent !important; }
-#messagebuffer .nick-hover.nick-highlight { background-color: rgba(144, 44, 44, 0.6) !important; }
-html.lightsout #messagebuffer .nick-hover.nick-highlight { background-color: rgba(234, 78, 128, 0.35) !important; }
-
 /* === TYPING ON MOBILE === */
 /* Avoid [class^="..."] and [class*="..."] anywhere in this file. They make the browser restyle
    most of the page whenever any class changes. */
@@ -1808,21 +1862,7 @@ body.v4c-typing-side #videowrap .embed-responsive:not(:fullscreen) {
 /* === TAB COMPLETION === */
 /* The full word in the chat box, and the list of matches above it, from complete.js.
    Delete this section, and TAB COMPLETION in room.js, to undo it. */
-/* The letters not typed yet are faded by a mask, which is 2.5 times as wide as they are: solid
-   on the left, faded on the right. Holding Tab slides it, which fills them in from the left. */
-.v4c-complete-rest {
-  margin-right: -3px; /* room for the lean of the last letter in italics */
-  padding-right: 3px;
-  -webkit-mask: linear-gradient(90deg, #000 40%, rgba(0, 0, 0, 0.45) 60%) 100% 0 / 250% 100%;
-  mask: linear-gradient(90deg, #000 40%, rgba(0, 0, 0, 0.45) 60%) 100% 0 / 250% 100%;
-  transition: -webkit-mask-position 0.12s, mask-position 0.12s; /* letting go early */
-}
-.v4c-complete-filling > .v4c-complete-chosen .v4c-complete-rest {
-  -webkit-mask-position: 0 0;
-  mask-position: 0 0;
-  transition-duration: 0.22s; /* FILL in complete.js */
-  transition-timing-function: cubic-bezier(0.45, 0.15, 0.85, 0.45); /* speeds up into the end */
-}
+.v4c-complete-rest { opacity: 0.45; } /* the letters that weren't typed */
 
 #v4c-complete-list {
   position: fixed;
