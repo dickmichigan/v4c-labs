@@ -1302,6 +1302,22 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue > .queue_active.
   margin-top: -28px;
 }
 
+/* === PLAYLIST SCROLLBAR === */
+/* The track has the same see-through color as the videos, so the picture looks the same behind both.
+   If the videos' color changes, change it here too. Firefox only knows scrollbar-color, which would
+   make the bar wider in Chrome, so Chrome gets its own rules. Delete this section to undo it. */
+html:not(.v4c-old-playlist) {
+  --v4c-playlist-track: rgba(39, 43, 48, 0.81);
+  --v4c-playlist-thumb: rgba(160, 160, 160, 0.6);
+}
+html.lightsout:not(.v4c-old-playlist) { --v4c-playlist-track: rgba(22, 22, 22, 0.86); }
+@supports not selector(::-webkit-scrollbar) {
+  html:not(.v4c-old-playlist) #rightpane #queue { scrollbar-color: var(--v4c-playlist-thumb) var(--v4c-playlist-track); }
+}
+html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar { background-color: var(--v4c-playlist-track) !important; }
+html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar-thumb { background-color: var(--v4c-playlist-thumb); }
+html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar-thumb:hover { background-color: rgba(190, 190, 190, 0.7); }
+
 /* === NO "ADD AS TEMPORARY" === */
 /* Hides the checkbox in every add panel and leaves a small gap in its place. It has to
    stay on the page, ticked, because CyTube reads it when a video is added.
