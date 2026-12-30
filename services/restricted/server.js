@@ -1,26 +1,28 @@
 /*
  * Makes temporary copies of YouTube videos for roitest2 and v4c: age-restricted ones, because
- * YouTube doesn't let them play on other sites, and ones that are blocked in a major region. It
- * runs on Fly.io as its own app, apart from the bots.
+ * YouTube doesn't let them play on other sites, and ones that are blocked in a major region. Also
+ * of TikTok videos, which CyTube can't play. It runs on Fly.io as its own app, apart from the bots.
  * test/restricted.js is the part that runs in the room.
  *
  *   POST /prepare          { "id": YouTube video ID } starts a copy, or finds one that exists.
+ *                          Or { "tiktok": link }, and then the answer has the video's ID.
  *   GET  /prepare/ID       How far along it is.
  *   POST /playlist         { "room": name, "links": [] } from a room's bot, with BOT_KEY: the copies
  *                          that are in its playlist now.
- *   GET  /v/TOKEN.mp4      The copy itself. TOKEN starts with the YouTube ID, so that the room can
+ *   GET  /v/TOKEN.mp4      The copy itself. TOKEN starts with the video's ID, so that the room can
  *                          link to the original. Browsers that open this as a page go there too.
  *
- * Only those videos, of up to 2 hours, are copied. That is checked here, with yt-dlp. A video that
- * is blocked where this server runs, in the US, can't be copied.
+ * Only those videos are copied, YouTube ones of up to 2 hours and TikTok ones of up to 10 minutes.
+ * That is checked here, with yt-dlp. A video that is blocked where this server runs, in the US,
+ * can't be copied. MAX_WAITING and MAX_DISK are for videos from both sites together.
  * A copy is deleted 10 minutes after it has left the playlists. The rooms' bots tell when that is,
  * with bot-restricted.cjs.
  *
  * The Origin check stops other websites from using this, but not a program that pretends to be
  * the room. MAX_WAITING and MAX_DISK limit what one could do.
  *
- * YouTube often changes, which breaks older versions of yt-dlp. If every video starts to fail,
- * raise its version in the Dockerfile and deploy again.
+ * YouTube and TikTok often change, which breaks older versions of yt-dlp. If every video from one
+ * of them starts to fail, raise its version in the Dockerfile and deploy again.
  */
 
 import { execFile, spawn } from "node:child_process";
@@ -39,17 +41,21 @@ const BOT_KEY = env.BOT_KEY; // a Fly secret that the bots have too
 const YTDLP = env.YTDLP || "yt-dlp";
 
 const MAX_LENGTH = 2 * 60 * 60; // seconds
+const MAX_TIKTOK = 10 * 60; // seconds
 const REGIONS = ["US", "CA", "GB", "AU", "DE", "JP", "RU"]; // the same as in test/restricted.js
 const KEEP = Number(env.KEEP_MS) || 10 * 60 * 1000; // after it's cleared
 const BLIND = 3 * 60 * 60 * 1000; // how long a bot's last list counts if it goes quiet
 const IDLE = Number(env.IDLE_MS) || 5 * 60 * 1000; // stops the server when there's nothing to do
 const TICK = Number(env.TICK_MS) || 10 * 1000;
 const MAX_WAITING = 20; // videos being prepared at one time. They download one by one.
+const BUSY = "Too many videos are being prepared. Try again in a few minutes.";
 const MAX_DISK = Number(env.MAX_DISK) || 4.6e9; // bytes, below the size of the Fly volume
 const MAX_FILE = 2e9; // bytes
 // H.264 and AAC in an MP4 file play in every browser, and YouTube has them ready, so nothing
 // needs converting, only joining
 const FORMAT = "bv*[vcodec^=avc1][height<=720]+ba[acodec^=mp4a]/b[vcodec^=avc1][height<=720]";
+// TikTok has the picture and sound in one file. The smaller side is at most 720, if there is one.
+const TIKTOK_FORMAT = ["-f", "b[vcodec^=h264]/b[vcodec^=avc1]", "-S", "res:720"];
 const CHECK_TIME = 90 * 1000;
 const DOWNLOAD_TIME = 30 * 60 * 1000;
 
@@ -59,10 +65,10 @@ const LIST = path.join(DATA, "copies.json");
 
 /* --- The copies --- */
 
-// YouTube ID -> { token, title, size, free }
+// video ID -> { token, title, size, free }
 //   free   when it was last known to be out of the playlists, or null while it is in one
 const copies = new Map();
-// Videos that have no copy yet: YouTube ID -> { state, size, percent, reason, message }
+// Videos that have no copy yet: video ID -> { state, size, percent, reason, message }
 //   state  "checking", "processing" or "refused"
 //   size   an estimate while it is processing
 const jobs = new Map();
@@ -112,6 +118,14 @@ function used() {
   return total;
 }
 
+// YouTube's IDs have 11 characters. TikTok's are long numbers.
+function isTikTok(id) { return /^\d{15,20}$/.test(id); }
+
+function pageOf(id) {
+  return isTikTok(id) ? `https://www.tiktok.com/@_/video/${id}` // it works with any user name
+    : `https://www.youtube.com/watch?v=${id}`;
+}
+
 /* --- Preparing a video --- */
 
 class Refusal extends Error {
@@ -149,20 +163,25 @@ function readCountries(folder) {
   return null;
 }
 
+function siteArgs(id) {
+  return isTikTok(id) ? TIKTOK_FORMAT : [...cookieArgs(), "-f", FORMAT];
+}
+
 function readInfo(id, folder) {
   const args = ["--ignore-config", "--js-runtimes", "node", "--no-playlist", "--no-warnings",
-    ...cookieArgs(), "--write-pages", "-f", FORMAT, "-J", `https://www.youtube.com/watch?v=${id}`];
+    ...siteArgs(id), ...(isTikTok(id) ? [] : ["--write-pages"]), "-J", pageOf(id)];
   return new Promise((resolve, reject) => {
     const options = { cwd: folder, timeout: CHECK_TIME, maxBuffer: 50e6 };
     execFile(YTDLP, args, options, (error, stdout, stderr) => {
       if (error) {
         console.error(`check ${id}:`, stderr || error.message);
-        return reject(new Refusal("youtube", explain(stderr)));
+        return reject(isTikTok(id) ? new Refusal("tiktok", explainTikTok(stderr))
+          : new Refusal("youtube", explain(stderr)));
       }
       try {
         resolve(JSON.parse(stdout));
       } catch {
-        reject(new Refusal("youtube", "YouTube's answer could not be read."));
+        reject(new Refusal("server", "The site's answer could not be read."));
       }
     });
   });
@@ -176,6 +195,33 @@ function explain(text) {
   if (/in your country/i.test(text)) return "The video is blocked in the server's country too.";
   if (/private|unavailable|removed|not available/i.test(text)) return "The video is not available.";
   return "YouTube did not let the server open this video.";
+}
+
+function explainTikTok(text) {
+  if (/log.?in|comfortable for some/i.test(text)) return "TikTok only shows it to people who sign in.";
+  // Such as photo posts with music. This error also has "not available" in it.
+  if (/requested format|no video formats/i.test(text)) return "It has no video that browsers can play.";
+  // TikTok also says that the address is blocked when a video doesn't exist
+  if (/ip address is blocked|not available|unavailable|private|removed|status code/i.test(text)) {
+    return "The video is private, deleted or not available in the server's country.";
+  }
+  return "TikTok did not let the server open this video. Try again.";
+}
+
+function checkTikTok(info) {
+  if (info.is_live) throw new Refusal("live", "Live streams can't be copied.");
+  if (!(info.duration > 0)) throw new Refusal("tiktok", "The video's length could not be read.");
+  if (info.duration > MAX_TIKTOK) {
+    throw new Refusal("long", "Cannot add TikTok videos longer than 10 minutes.");
+  }
+}
+
+// The caption, because TikTok videos have no title. yt-dlp's own title cuts it short.
+function titleOf(id, info) {
+  if (!isTikTok(id)) return info.title;
+  const caption = (info.description ?? "").replace(/\s+/g, " ").trim();
+  const letters = [...(caption || `TikTok video by @${info.uploader ?? "unknown"}`)];
+  return letters.length > 100 ? letters.slice(0, 97).join("").trimEnd() + "..." : letters.join("");
 }
 
 function check(info, countries) {
@@ -195,28 +241,46 @@ function check(info, countries) {
 // +faststart lets the video start before it has all loaded.
 function download(id, infoFile, target, job) {
   const args = ["--ignore-config", "--js-runtimes", "node", "--no-playlist", "--no-warnings",
-    ...cookieArgs(), "--load-info-json", infoFile,
-    "-f", FORMAT,
+    ...siteArgs(id), "--load-info-json", infoFile,
     "--merge-output-format", "mp4", "--ppa", "Merger+ffmpeg_o:-movflags +faststart",
     "--max-filesize", String(MAX_FILE), "--newline",
     "--progress-template", "download:%(progress._percent_str)s", "-o", target];
   return new Promise((resolve, reject) => {
-    const run = spawn(YTDLP, args, { stdio: ["ignore", "pipe", "pipe"], timeout: DOWNLOAD_TIME });
+    const child = spawn(YTDLP, args, { stdio: ["ignore", "pipe", "pipe"], timeout: DOWNLOAD_TIME });
     let errors = "";
-    run.stdout.on("data", (text) => {
+    child.stdout.on("data", (text) => {
       // The sound comes after the picture and counts from 0 again, so only going up counts
       for (const [, percent] of String(text).matchAll(/([\d.]+)%/g)) {
         job.percent = Math.max(job.percent, Math.min(99, Math.floor(percent)));
       }
     });
-    run.stderr.on("data", (text) => { errors = (errors + text).slice(-4000); });
-    run.on("error", reject);
-    run.on("close", (code) => {
+    child.stderr.on("data", (text) => { errors = (errors + text).slice(-4000); });
+    child.on("error", reject);
+    child.on("close", (code) => {
       if (code === 0 && fs.existsSync(target)) return resolve();
       console.error(`download ${id}: code ${code}`, errors);
-      reject(new Refusal("youtube", "The video could not be downloaded."));
+      reject(new Refusal("download", "The video could not be downloaded."));
     });
   });
+}
+
+function run(program, args) {
+  return new Promise((resolve, reject) => {
+    execFile(program, args, { timeout: CHECK_TIME }, (error, stdout, stderr) => {
+      if (error) reject(new Error(`${program}: ${stderr || error.message}`));
+      else resolve(stdout);
+    });
+  });
+}
+
+// TikTok sometimes gives a file in another format than it says. The faststart that yt-dlp adds is
+// only for files that it joins.
+async function finishTikTok(file, target) {
+  const codec = await run("ffprobe", ["-v", "error", "-select_streams", "v:0",
+    "-show_entries", "stream=codec_name", "-of", "csv=p=0", file]);
+  if (!/^h264\b/.test(codec)) throw new Refusal("tiktok", "It has no video that browsers can play.");
+  await run("ffmpeg", ["-v", "error", "-i", file, "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy",
+    "-map_metadata", "-1", "-movflags", "+faststart", target]);
 }
 
 // Checks run one at a time, and so do downloads, but a check doesn't wait for a download
@@ -230,7 +294,8 @@ function prepare(id) {
   checks = checks.then(async () => {
     try {
       const info = await readInfo(id, folder);
-      check(info, readCountries(folder));
+      if (isTikTok(id)) checkTikTok(info);
+      else check(info, readCountries(folder));
       // Joining the picture and sound briefly takes twice the space
       const size = info.filesize || info.filesize_approx || info.duration * 300e3; // a high guess
       if (used() + 2 * size > MAX_DISK) {
@@ -238,7 +303,7 @@ function prepare(id) {
       }
       fs.writeFileSync(infoFile, JSON.stringify(info));
       Object.assign(job, { state: "processing", size, percent: 0 });
-      downloads = downloads.then(() => fetchCopy(id, info.title, folder, infoFile));
+      downloads = downloads.then(() => fetchCopy(id, titleOf(id, info), folder, infoFile));
     } catch (error) {
       refuse(id, error, folder);
     }
@@ -247,8 +312,10 @@ function prepare(id) {
 
 async function fetchCopy(id, title, folder, infoFile) {
   try {
-    const target = path.join(folder, "video.mp4");
-    await download(id, infoFile, target, jobs.get(id));
+    const file = path.join(folder, "video.mp4");
+    const target = isTikTok(id) ? path.join(folder, "finished.mp4") : file;
+    await download(id, infoFile, file, jobs.get(id));
+    if (isTikTok(id)) await finishTikTok(file, target);
     const { size } = fs.statSync(target);
     const copy = {
       token: `${id}-${randomBytes(16).toString("hex")}`, title, size, free: Date.now(),
@@ -285,10 +352,7 @@ function request(id) {
   }
   if (isBusy(jobs.get(id))) return;
   if ([...jobs.values()].filter(isBusy).length >= MAX_WAITING) {
-    jobs.set(id, {
-      state: "refused", reason: "busy", at: Date.now(),
-      message: "Too many videos are being prepared. Try again in a few minutes.",
-    });
+    jobs.set(id, { state: "refused", reason: "busy", message: BUSY, at: Date.now() });
     return;
   }
   jobs.set(id, { state: "checking" });
@@ -302,6 +366,52 @@ function status(id) {
   if (!job) return { state: "none" };
   const { state, percent, reason, message } = job;
   return { state, percent, reason, message };
+}
+
+/* --- TikTok links --- */
+
+const TIKTOK_VIDEO =
+  /^https:\/\/(?:www\.|m\.)?tiktok\.com\/(?:[^?#]*\/)?(video|v|photo)\/(\d{15,20})(?=[/.?#]|$)/;
+// From the Share button in the app or on the site
+const TIKTOK_SHORT = /^https:\/\/(?:v[mt]\.tiktok\.com|(?:www\.)?tiktok\.com\/t)\/[\w-]+\/?(?=[?#]|$)/;
+const MAX_HOPS = 4;
+let opening = 0;
+
+// Only ever opens addresses that match TIKTOK_SHORT
+async function readTikTokLink(link) {
+  for (let hop = 0; hop < MAX_HOPS; hop++) {
+    const video = TIKTOK_VIDEO.exec(link);
+    if (video?.[1] === "photo") throw new Refusal("photo", "It is a photo post, not a video.");
+    if (video) return video[2];
+    const short = TIKTOK_SHORT.exec(link);
+    if (!short) break;
+    const response = await fetch(short[0], {
+      redirect: "manual", headers: { "User-Agent": "facebookexternalhit/1.1" },
+      signal: AbortSignal.timeout(10000),
+    }).catch(() => { throw new Refusal("tiktok", "TikTok did not answer. Try again."); });
+    response.body?.cancel().catch(() => {});
+    const next = response.headers.get("location");
+    if (!next) break;
+    link = new URL(next, short[0]).href;
+  }
+  throw new Refusal("tiktok", "The link doesn't lead to a TikTok video.");
+}
+
+async function requestTikTok(link) {
+  if (opening >= MAX_WAITING) {
+    return { state: "refused", reason: "busy", message: BUSY };
+  }
+  opening++;
+  try {
+    const id = await readTikTokLink(link);
+    request(id);
+    return { id, ...status(id) };
+  } catch (error) {
+    if (!(error instanceof Refusal)) throw error;
+    return { state: "refused", reason: error.reason, message: error.message };
+  } finally {
+    opening--;
+  }
 }
 
 /* --- The playlists --- */
@@ -340,7 +450,7 @@ function sendFile(req, res, token) {
   // Only when it is opened as a page, not by a video player or CyTube. Also for deleted copies.
   if (req.headers["sec-fetch-dest"] === "document" && token.length > 32) {
     res.writeHead(302, {
-      Location: `https://www.youtube.com/watch?v=${token.slice(0, 11)}`,
+      Location: pageOf(token.slice(0, -33)),
       "Cache-Control": "no-store", Vary: "Sec-Fetch-Dest",
     });
     return res.end();
@@ -409,11 +519,11 @@ async function readBody(req) {
   }
 }
 
-const ID = /^[\w-]{11}$/;
+const ID = /^(?:[\w-]{11}|\d{15,20})$/;
 
 async function handle(req, res) {
   const { pathname } = new URL(req.url, "http://localhost");
-  const file = /^\/v\/((?:[\w-]{11}-)?[0-9a-f]{32})\.mp4$/.exec(pathname);
+  const file = /^\/v\/((?:(?:[\w-]{11}|\d{15,20})-)?[0-9a-f]{32})\.mp4$/.exec(pathname);
   if (file && (req.method === "GET" || req.method === "HEAD")) return sendFile(req, res, file[1]);
   if (req.method === "OPTIONS") return answer(res, 200, {});
   if (req.method === "POST" && pathname === "/playlist") {
@@ -430,7 +540,11 @@ async function handle(req, res) {
   if (!pathname.startsWith("/prepare")) return answer(res, 404, { error: "Not found" });
   if (req.headers.origin !== ROOM_ORIGIN) return answer(res, 403, { error: "Only for the room" });
   if (req.method === "POST" && pathname === "/prepare") {
-    const id = (await readBody(req))?.id;
+    const { id, tiktok } = (await readBody(req)) ?? {};
+    if (typeof tiktok === "string") {
+      lastUse = Date.now();
+      return answer(res, 200, await requestTikTok(tiktok));
+    }
     if (typeof id !== "string" || !ID.test(id)) return answer(res, 400, { error: "Bad video ID" });
     lastUse = Date.now();
     request(id);
