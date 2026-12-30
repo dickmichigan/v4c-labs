@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-30-moderator-warnings` | Clearer red warnings for people who aren't moderators and add an age-restricted, TikTok, Twitter, Instagram or Bluesky video (`restricted.js`), plus everything before it. Also in `labs/` under the same name, published without a number, and without the achievements |
 | `2026-12-30-shorter-titles` | Those titles cut to 30 characters, with the fade from 20 to 23 (`restricted.js`, `room.css`), plus everything before it. Also in `labs/` under the same name, published without a number, and without the achievements |
 | `2026-12-30-short-titles` | Titles of TikTok, Twitter, Instagram and Bluesky videos cut to 40 characters, with a fade in the playlist and above the video (`restricted.js`, `room.css`), and those sites turned on in v4c too, plus everything before it. Also in `labs/` as `2026-12-30-more-sites`, published as 12/30.1, without the achievements |
 | `2026-12-30-more-sites` | Twitter, Instagram and Bluesky videos of up to 10 minutes as temporary copies, with purple icons (`restricted.js`, `room.css`), plus everything before it. It needs the version of the video server from the same day |
