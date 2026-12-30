@@ -199,11 +199,12 @@ function explain(text) {
 
 function explainTikTok(text) {
   if (/log.?in|comfortable for some/i.test(text)) return "TikTok only shows it to people who sign in.";
+  // Such as photo posts with music. This error also has "not available" in it.
+  if (/requested format|no video formats/i.test(text)) return "It has no video that browsers can play.";
   // TikTok also says that the address is blocked when a video doesn't exist
   if (/ip address is blocked|not available|unavailable|private|removed|status code/i.test(text)) {
     return "The video is private, deleted or not available in the server's country.";
   }
-  if (/requested format|no video formats/i.test(text)) return "It has no video that browsers can play.";
   return "TikTok did not let the server open this video. Try again.";
 }
 
