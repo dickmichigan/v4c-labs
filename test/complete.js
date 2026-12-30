@@ -2,14 +2,12 @@
  * Completes names and emotes in the chat box with the Tab key, or the Tab button on phones.
  *
  * The first Tab opens a small list of the matches above the chat box, and the chat box shows the
- * chosen one in full. The letters typed so far are only seen in the list, where the rest of each
- * match is faded. While the list is open:
+ * chosen one in full. In the list, the letters that weren't typed are faded. The list keeps the
+ * matches it opened with. While it is open:
  *
  *   Tab, Up        shows the next match, going up the list
  *   Shift+Tab,
  *   Down           goes back down
- *   Holding Tab    completes the word shown, without a space. Its faded letters in the list fill
- *                  in from the left meanwhile, and empty again if Tab is let go too early.
  *   Space          completes the word, with a space after it
  *   Enter, Send    sends the message with the word completed
  *   Tapping a row
@@ -17,17 +15,15 @@
  *   Swiping the
  *   list           scrolls through the matches, and so does the mouse wheel. The match shown in
  *                  the chat box stays the same.
- *   Typing         narrows the matches down
- *   Backspace      deletes the last typed letter, which finds more matches. With no letters left,
- *                  the word is gone and the list closes.
+ *   Typing or
+ *   deleting       closes the list and goes back to the letters that were typed, with that change
  *   Escape         goes back to only the typed letters
  *
  * Anything else, such as the Left key or a click elsewhere, completes the word without a space.
  * With the list closed, Up and Down go through sent messages as usual. A completed word
  * pulses brighter once.
  *
- * Tab shows the next match as soon as it is pressed. If it turns out to be held, the list goes back
- * to the match from before, which is the one that a hold completes.
+ * Holding Tab does no more than pressing it.
  *
  * It offers the people in the room, with a colon after a name that starts the message, and
  * emotes and bot commands for words that start with a symbol, such as "/" or "$". The list
@@ -35,7 +31,7 @@
  * that has to be changed by hand when the bot's commands change.
  *
  * Until then the chat box really only holds what was typed, so that typing and deleting letters
- * works as usual, also with a phone's keyboard. Its own text and cursor are made invisible, and a
+ * goes on from there as usual, also with a phone's keyboard. Its own text and cursor are made invisible, and a
  * copy with the full word, and a cursor after it, is drawn over them.
  *
  * It is the New Autocomplete option in the labs menu (labs-menu.js), which starts turned on. While it is off,
@@ -56,8 +52,6 @@
   var AHEAD = 3; // rows to fill in before they are in view, so that they and their pictures are ready
   var NEARBY = 60; // rows to make on both sides of the ones in view. Further ones are blank space.
   var PICTURES = 100; // the most to keep for the next word
-  var TAP = 200; // ms. Letting go of Tab later than this is a hold.
-  var FILL = 220; // ms after that until the word is complete. The fill in room.css takes as long.
 
   // The roitest2 bot's own commands, by the rank that can use them. Only people with that rank
   // see them. ChozoBot's built-in commands are left out.
@@ -77,8 +71,8 @@
   //   matches: what it could be, each { text, image: of an emote, rank: of a bot command }
   //   index: the one that is shown }
   var word = null;
-  var hold = null; // while Tab is down: { from: the index before it, filling, timer }
   var tapped = false; // whether the Tab button's next click has been handled already
+  var tappedFrom = 0; // the index before that
   var pictures = new Map(); // by link, so that they don't load again
   var listed = null; // the matches that the rows of the list are for
   var rows = []; // the ones that are made, by index
@@ -227,54 +221,12 @@
     accept(full || /^\s/.test(word.after) ? "" : " ");
   }
 
-  /* --- Holding Tab --- */
-
-  function press(step) {
-    stopHold();
-    if (word && !textIsOurs()) cancel(); // another script changed the text
-    var opened = !word;
-    if (opened) start();
-    if (!word) return;
-    var from = word.index;
-    if (!opened) move(step);
-    hold = { from: from, filling: false, timer: setTimeout(fill, TAP) };
-  }
-
-  function fill() {
-    goBack();
-    hold = { from: word.index, filling: true, timer: setTimeout(accept, FILL, "") };
-    list.classList.add("v4c-complete-filling");
-  }
-
-  // To the match from before this press
-  function goBack() {
-    var from = hold.from;
-    stopHold();
-    if (word.index === from) return;
-    word.index = from;
-    draw();
-  }
-
-  // The browser took over the touch, so it wasn't a tap
-  function cancelPress() {
-    if (hold && !hold.filling) goBack();
-    else stopHold();
-  }
-
-  function stopHold() {
-    if (!hold) return;
-    clearTimeout(hold.timer);
-    hold = null;
-    list.classList.remove("v4c-complete-filling");
-  }
-
   /* --- Drawing --- */
 
   // When only the page around it moved, the list keeps its rows and how far it is scrolled.
   // This measures everything first and changes the page after that, because measuring in between
   // makes the browser lay out the page again each time.
   function draw(onlyMoved) {
-    stopHold(); // what it was filling in has changed
     if (!word) {
       chat.classList.remove("v4c-completing");
       list.hidden = copy.hidden = true;
@@ -481,7 +433,7 @@
     if (e.key === "Tab" && !shortcut) {
       e.preventDefault();
       e.stopPropagation();
-      if (!e.repeat) press(e.shiftKey ? -1 : 1);
+      if (!e.repeat) move(e.shiftKey ? -1 : 1);
     } else if (!word) {
       return;
     } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !shortcut) {
@@ -500,39 +452,35 @@
     }
   }
 
-  function onKeyUp(e) {
-    if (e.key === "Tab") stopHold();
-  }
-
-  // The Tab button on phones, which can be held too
+  // The Tab button on phones. This is sooner than its click.
   function onPointerDown(e) {
     tapped = on && e.isPrimary && e.button === 0 && !!e.target.closest && !!e.target.closest("#v4c-tab");
-    if (tapped) press(1);
+    if (!tapped) return;
+    tappedFrom = word ? word.index : 0;
+    move(1);
+  }
+
+  // The browser took over the touch, such as to scroll the page, so it wasn't a tap
+  function onPointerCancel() {
+    if (tapped && word) {
+      word.index = tappedFrom;
+      draw();
+    }
+    tapped = false;
   }
 
   function onInput() {
-    if (!word) return;
+    if (!word || textIsOurs()) return; // some phone keyboards report a change without one
+    // A phone's keyboard can also correct the word when space is pressed. The choice wins.
     var value = chat.value;
     var end = value.length - word.after.length;
     var typed = value.slice(word.before.length, end);
-    if (value.slice(0, word.before.length) !== word.before || value.slice(end) !== word.after ||
-      chat.selectionEnd !== end) return cancel();
-
-    // A phone's keyboard can also correct the word when space is pressed. The choice wins.
-    if (/^\S+\s$/.test(typed)) {
+    if (/^\S+\s$/.test(typed) && chat.selectionEnd === end &&
+      value.slice(0, word.before.length) === word.before && value.slice(end) === word.after) {
       word.typed = typed;
       return accept(" ");
     }
-    if (!typed || /\s/.test(typed)) return cancel();
-
-    var chosen = choice();
-    word.typed = typed;
-    word.matches = findMatches(word.before, typed, word.after);
-    if (!word.matches.length) return cancel();
-    word.index = Math.max(0, word.matches.findIndex(function (match) {
-      return match.text === chosen; // stays on it while it still fits
-    }));
-    draw();
+    cancel(); // the chat box has the typed letters with this change
   }
 
   /* --- Turning it on and off --- */
@@ -586,10 +534,8 @@
   function onMove() { if (word) draw(true); }
 
   document.addEventListener("keydown", onKey, true);
-  document.addEventListener("keyup", onKeyUp, true);
   document.addEventListener("pointerdown", onPointerDown, true);
-  document.addEventListener("pointerup", stopHold, true);
-  document.addEventListener("pointercancel", cancelPress, true);
+  document.addEventListener("pointercancel", onPointerCancel, true);
   document.addEventListener("click", onClick, true);
   document.addEventListener("contextmenu", onClick, true); // on a name, the v4c script types it
   list.addEventListener("mousedown", onListPress);
@@ -616,10 +562,8 @@
       list.remove();
       copy.remove();
       document.removeEventListener("keydown", onKey, true);
-      document.removeEventListener("keyup", onKeyUp, true);
       document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("pointerup", stopHold, true);
-      document.removeEventListener("pointercancel", cancelPress, true);
+      document.removeEventListener("pointercancel", onPointerCancel, true);
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("contextmenu", onClick, true);
       chat.removeEventListener("input", onInput);
