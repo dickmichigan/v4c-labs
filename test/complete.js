@@ -16,7 +16,8 @@
  *   list           scrolls through the matches, and so does the mouse wheel. The match shown in
  *                  the chat box stays the same.
  *   Typing or
- *   deleting       closes the list and goes back to the letters that were typed, with that change
+ *   deleting       closes the list and keeps the word shown, with that letter added to it or with
+ *                  its last letter deleted
  *   Escape         goes back to only the typed letters
  *
  * Anything else, such as the Left key or a click elsewhere, completes the word without a space.
@@ -30,9 +31,10 @@
  * shows a small picture beside each emote. Bot commands are in COMMANDS below, a fixed list
  * that has to be changed by hand when the bot's commands change.
  *
- * Until then the chat box really only holds what was typed, so that typing and deleting letters
- * goes on from there as usual, also with a phone's keyboard. Its own text and cursor are made invisible, and a
- * copy with the full word, and a cursor after it, is drawn over them.
+ * Until then the chat box really only holds what was typed, because changing its text while a phone's
+ * keyboard is in the middle of a word confuses the keyboard. Its own text and cursor are made
+ * invisible, and a copy with the full word, and a cursor after it, is drawn over them. The first
+ * change that the browser makes to the typed letters is then made to the full word instead.
  *
  * It is the New Autocomplete option in the labs menu (labs-menu.js), which starts turned on. While it is off,
  * Tab does the v4c script's own completion. The choice is saved in the viewer's browser.
@@ -200,18 +202,22 @@
     draw();
   }
 
-  function accept(space) {
-    if (!word) return;
-    var before = word.before;
-    var done = textIsOurs() ? choice() : "";
-    if (done) {
-      var text = before + done + space;
-      chat.value = text + word.after;
-      chat.setSelectionRange(text.length, text.length);
-    }
+  // Ends with this in place of the typed letters
+  function finish(text) {
+    text = word.before + text;
+    chat.value = text + word.after;
+    chat.setSelectionRange(text.length, text.length);
     cancel();
     if (chat.selectionEnd === chat.value.length) chat.scrollLeft = chat.scrollWidth;
-    if (done) startPulse(before, done);
+  }
+
+  function accept(space) {
+    if (!word) return;
+    if (!textIsOurs()) return cancel();
+    var before = word.before;
+    var done = choice();
+    finish(done + space);
+    startPulse(before, done);
   }
 
   // With a space after it, unless there is one already or no room for it
@@ -445,7 +451,7 @@
     } else if (e.key === "ArrowRight") {
       e.preventDefault(); // the cursor is already past the word
       accept("");
-    } else if (/^(Enter|Arrow.*|Home|End|Page.*)$/.test(e.key) ||
+    } else if (/^(Enter|Delete|Arrow.*|Home|End|Page.*)$/.test(e.key) ||
       // AltGr types letters on some keyboards
       shortcut && e.key.length === 1 && !e.getModifierState("AltGraph")) {
       accept("");
@@ -469,18 +475,34 @@
     tapped = false;
   }
 
-  function onInput() {
+  function onInput(e) {
     if (!word || textIsOurs()) return; // some phone keyboards report a change without one
-    // A phone's keyboard can also correct the word when space is pressed. The choice wins.
     var value = chat.value;
     var end = value.length - word.after.length;
+    if (chat.selectionEnd !== end || value.slice(0, word.before.length) !== word.before ||
+      value.slice(end) !== word.after) return cancel();
+
     var typed = value.slice(word.before.length, end);
-    if (/^\S+\s$/.test(typed) && chat.selectionEnd === end &&
-      value.slice(0, word.before.length) === word.before && value.slice(end) === word.after) {
+    // A phone's keyboard can also correct the word when space is pressed. The choice wins.
+    if (/^\S+\s$/.test(typed)) {
       word.typed = typed;
       return accept(" ");
     }
-    cancel(); // the chat box has the typed letters with this change
+    var room = chat.maxLength > 0 ?
+      chat.maxLength - word.before.length - choice().length - word.after.length : Infinity;
+    if (startsWith(typed, word.typed)) {
+      finish(choice() + typed.slice(word.typed.length).slice(0, room));
+    } else if (startsWith(word.typed, typed) && typed.length === word.typed.length - 1 &&
+      !/Word|Line/.test(e.inputType)) {
+      finish(Array.from(choice()).slice(0, -1).join("")); // an emoji is one letter
+    } else {
+      cancel(); // such as after deleting the whole word
+    }
+  }
+
+  // Phone keyboards can change capitals along the way
+  function startsWith(text, start) {
+    return text.slice(0, start.length).toLowerCase() === start.toLowerCase();
   }
 
   /* --- Turning it on and off --- */
