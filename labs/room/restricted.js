@@ -19,9 +19,9 @@
  * VIDEOS section of room.css. Everywhere the room shows their link, it is the one of the original video.
  * For people without this file, the service sends anyone who opens a copy's own link there too.
  *
- * Only for moderators and up, who also need to be allowed to add raw videos. For everyone else
- * CyTube does what it always did. This is only checked here, because the service can't tell who
- * is asking.
+ * Only for moderators and up, who also need to be allowed to add raw videos. Everyone else gets a
+ * red warning that says so (MODS_ONLY), and CyTube's own one for region-blocked videos. This is only
+ * checked here, because the service can't tell who is asking.
  *
  * Age-restricted videos longer than 2 hours get CyTube's usual warning, changed to say so. If a
  * region-blocked video can't be copied, such as when it is too long or also blocked in the US,
@@ -68,6 +68,7 @@
   var REFUSED = /^Cannot add age.restricted videos/i;
   var BLOCKED = /^Video is blocked in the following countries: (.*)/i;
   var queue = document.getElementById("queue");
+  var MODS_ONLY = " videos are moderator-only while we test this feature."; // after the kind of video
   var TOO_LONG = "Cannot add age restricted videos longer than 2 hours.";
 
   function isAllowed() {
@@ -139,7 +140,7 @@
 
   function addFrom(site, video) {
     var id = video.id;
-    if (!isAllowed()) return failed("rank", "Only moderators can add " + site.name + " videos.");
+    if (!isAllowed()) return failed("rank", site.name + MODS_ONLY);
     asked[id] = video.pos;
     getCopy(id, failed, video.type);
 
@@ -158,9 +159,11 @@
 
   var refuse = Callbacks.queueFail;
   Callbacks.queueFail = function (data) {
-    if (!data || !(data.id in asked) || !REFUSED.test(data.msg) || !isAllowed()) {
-      return refuse.apply(this, arguments);
+    if (!data || !(data.id in asked) || !REFUSED.test(data.msg)) return refuse.apply(this, arguments);
+    if (CLIENT.rank < MIN_RANK) {
+      return refuse.call(Callbacks, { id: data.id, link: data.link, msg: "Age-restricted" + MODS_ONLY });
     }
+    if (!isAllowed()) return refuse.apply(this, arguments);
     getCopy(data.id, function (reason, message) {
       refuse.call(Callbacks, {
         id: data.id,
