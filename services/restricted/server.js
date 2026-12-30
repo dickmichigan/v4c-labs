@@ -123,7 +123,7 @@ function used() {
 // The smaller side is at most 720, if there is such a version. Some of these sites don't say what a
 // file has in it, so finish() checks that.
 const SMALL = ["-S", "res:720"];
-const ANY_FORMAT = ["-f", "b[vcodec^=avc1]/b[vcodec^=h264]/bv*[vcodec^=avc1]+ba/b", ...SMALL];
+const ANY_FORMAT = ["-f", "b[vcodec^=avc1]/b[vcodec^=h264]/bv*[vcodec^=avc1]+ba/bv*[vcodec^=avc1]/b", ...SMALL];
 
 // Every video from these can be copied.
 //   id       what this server uses for the video. YouTube's own IDs have 11 characters.
