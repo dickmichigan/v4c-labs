@@ -536,7 +536,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/emotes.js');
 
 /* === EMOTES AND NAMES IN CHAT === */
 /* Double-clicking an emote in chat types its code in the chat box, and so does tapping a name on
-   phones. Delete this line to turn it off. */
+   phones. For moderators, double-clicking /bumppls bumps whoever posted it. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/reuse.js');
 
 /* === YOUTUBE LINKS FROM PHONES === */
