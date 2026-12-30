@@ -657,8 +657,8 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/compact-bar.js');
 
 /* === RESTRICTED VIDEOS === */
 /* Lets moderators and up add YouTube videos of up to 2 hours that are age-restricted, or blocked
-   in a major region, and TikTok videos of up to 10 minutes, as temporary raw copies. Delete this
-   line to turn it off. TIKTOK_ROOMS in the file is for turning off only the TikTok part. */
+   in a major region, and TikTok videos of up to 10 minutes and Vimeo videos of up to 30, as temporary
+   raw copies. Delete this line to turn it off. SITES in the file has the rooms for TikTok and Vimeo. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/restricted.js');
 
 /* === HIDDEN VIDEO LINKS === */

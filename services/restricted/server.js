@@ -1,27 +1,30 @@
 /*
  * Makes temporary copies of YouTube videos for roitest2 and v4c: age-restricted ones, because
  * YouTube doesn't let them play on other sites, and ones that are blocked in a major region. Also
- * of TikTok videos, which CyTube can't play. It runs on Fly.io as its own app, apart from the bots.
+ * of TikTok videos, which CyTube can't play, and of Vimeo videos. It runs on Fly.io as its
+ * own app, apart from the bots.
  * test/restricted.js is the part that runs in the room.
  *
  *   POST /prepare          { "id": YouTube video ID } starts a copy, or finds one that exists.
- *                          Or { "tiktok": link }, and then the answer has the video's ID.
+ *                          Or { "tiktok": link } or { "vimeo": link }, and then the answer has the
+ *                          ID that this server uses for the video.
  *   GET  /prepare/ID       How far along it is.
  *   POST /playlist         { "room": name, "links": [] } from a room's bot, with BOT_KEY: the copies
  *                          that are in its playlist now.
  *   GET  /v/TOKEN.mp4      The copy itself. TOKEN starts with the video's ID, so that the room can
  *                          link to the original. Browsers that open this as a page go there too.
  *
- * Only those videos are copied, YouTube ones of up to 2 hours and TikTok ones of up to 10 minutes.
- * That is checked here, with yt-dlp. A video that is blocked where this server runs, in the US,
- * can't be copied. MAX_WAITING and MAX_DISK are for videos from both sites together.
+ * Only those videos are copied: YouTube ones of up to 2 hours, TikTok ones of up to 10 minutes and
+ * Vimeo ones of up to 30 minutes. That is checked here, with yt-dlp. A video that is blocked where
+ * this server runs, in the US, can't be copied. MAX_WAITING and MAX_DISK are for videos from all
+ * sites together.
  * A copy is deleted 10 minutes after it has left the playlists. The rooms' bots tell when that is,
  * with bot-restricted.cjs.
  *
  * The Origin check stops other websites from using this, but not a program that pretends to be
  * the room. MAX_WAITING and MAX_DISK limit what one could do.
  *
- * YouTube and TikTok often change, which breaks older versions of yt-dlp. If every video from one
+ * These sites often change, which breaks older versions of yt-dlp. If every video from one
  * of them starts to fail, raise its version in the Dockerfile and deploy again.
  */
 
@@ -42,6 +45,7 @@ const YTDLP = env.YTDLP || "yt-dlp";
 
 const MAX_LENGTH = 2 * 60 * 60; // seconds
 const MAX_TIKTOK = 10 * 60; // seconds
+const MAX_VIMEO = 30 * 60; // seconds
 const REGIONS = ["US", "CA", "GB", "AU", "DE", "JP", "RU"]; // the same as in test/restricted.js
 const KEEP = Number(env.KEEP_MS) || 10 * 60 * 1000; // after it's cleared
 const BLIND = 3 * 60 * 60 * 1000; // how long a bot's last list counts if it goes quiet
@@ -56,6 +60,9 @@ const MAX_FILE = 2e9; // bytes
 const FORMAT = "bv*[vcodec^=avc1][height<=720]+ba[acodec^=mp4a]/b[vcodec^=avc1][height<=720]";
 // TikTok has the picture and sound in one file. The smaller side is at most 720, if there is one.
 const TIKTOK_FORMAT = ["-f", "b[vcodec^=h264]/b[vcodec^=avc1]", "-S", "res:720"];
+// Some Vimeo videos have no sound
+const VIMEO_FORMAT = ["-f",
+  "bv*[vcodec^=avc1]+ba[acodec^=mp4a]/b[vcodec^=avc1]/bv*[vcodec^=avc1]", "-S", "res:720"];
 const CHECK_TIME = 90 * 1000;
 const DOWNLOAD_TIME = 30 * 60 * 1000;
 
@@ -118,12 +125,28 @@ function used() {
   return total;
 }
 
-// YouTube's IDs have 11 characters. TikTok's are long numbers.
-function isTikTok(id) { return /^\d{15,20}$/.test(id); }
+// YouTube's IDs have 11 characters. TikTok's are long numbers. For Vimeo, this server uses
+// vimeo.NUMBER, or vimeo.NUMBER.CODE for unlisted videos, which have a code in their link.
+const ID = /^(?:[\w-]{11}|\d{15,20}|vimeo\.\d{1,12}(?:\.[0-9a-f]{8,12})?)$/;
+
+function siteOf(id) {
+  if (id.startsWith("vimeo.")) return "vimeo";
+  return /^\d{15,20}$/.test(id) ? "tiktok" : "youtube";
+}
 
 function pageOf(id) {
-  return isTikTok(id) ? `https://www.tiktok.com/@_/video/${id}` // it works with any user name
-    : `https://www.youtube.com/watch?v=${id}`;
+  switch (siteOf(id)) {
+    case "tiktok": return `https://www.tiktok.com/@_/video/${id}`; // it works with any user name
+    case "vimeo": return `https://vimeo.com/${id.split(".").slice(1).join("/")}`;
+    default: return `https://www.youtube.com/watch?v=${id}`;
+  }
+}
+
+// What yt-dlp opens. Vimeo's own pages need a sign-in, but its player for other sites doesn't.
+function sourceOf(id) {
+  if (siteOf(id) !== "vimeo") return pageOf(id);
+  const [, number, code] = id.split(".");
+  return `https://player.vimeo.com/video/${number}${code ? `?h=${code}` : ""}`;
 }
 
 /* --- Preparing a video --- */
@@ -164,19 +187,24 @@ function readCountries(folder) {
 }
 
 function siteArgs(id) {
-  return isTikTok(id) ? TIKTOK_FORMAT : [...cookieArgs(), "-f", FORMAT];
+  switch (siteOf(id)) {
+    case "tiktok": return TIKTOK_FORMAT;
+    case "vimeo": return VIMEO_FORMAT;
+    default: return [...cookieArgs(), "-f", FORMAT];
+  }
 }
 
 function readInfo(id, folder) {
   const args = ["--ignore-config", "--js-runtimes", "node", "--no-playlist", "--no-warnings",
-    ...siteArgs(id), ...(isTikTok(id) ? [] : ["--write-pages"]), "-J", pageOf(id)];
+    ...siteArgs(id), ...(siteOf(id) === "youtube" ? ["--write-pages"] : []), "-J", sourceOf(id)];
   return new Promise((resolve, reject) => {
     const options = { cwd: folder, timeout: CHECK_TIME, maxBuffer: 50e6 };
     execFile(YTDLP, args, options, (error, stdout, stderr) => {
       if (error) {
         console.error(`check ${id}:`, stderr || error.message);
-        return reject(isTikTok(id) ? new Refusal("tiktok", explainTikTok(stderr))
-          : new Refusal("youtube", explain(stderr)));
+        const site = siteOf(id);
+        return reject(new Refusal(site, site === "tiktok" ? explainTikTok(stderr)
+          : site === "vimeo" ? explainVimeo(stderr) : explain(stderr)));
       }
       try {
         resolve(JSON.parse(stdout));
@@ -208,17 +236,34 @@ function explainTikTok(text) {
   return "TikTok did not let the server open this video. Try again.";
 }
 
-function checkTikTok(info) {
-  if (info.is_live) throw new Refusal("live", "Live streams can't be copied.");
-  if (!(info.duration > 0)) throw new Refusal("tiktok", "The video's length could not be read.");
-  if (info.duration > MAX_TIKTOK) {
-    throw new Refusal("long", "Cannot add TikTok videos longer than 10 minutes.");
+function explainVimeo(text) {
+  if (/password/i.test(text)) return "It is protected by a password.";
+  if (/privacy settings|embed-only|referer/i.test(text)) {
+    return "Its owner doesn't let it play on other sites.";
+  }
+  if (/log.?ged.in|log.?in/i.test(text)) return "Vimeo only shows it to people who sign in.";
+  if (/requested format|no video formats/i.test(text)) return "It has no video that browsers can play.";
+  if (/data center|error (403|429)|fingerprint/i.test(text)) return "Vimeo is blocking the server right now.";
+  if (/error 404|not found|does not exist|private|unavailable/i.test(text)) {
+    return "The video is private or deleted.";
+  }
+  return "Vimeo did not let the server open this video. Try again.";
+}
+
+// For the sites where every video can be copied
+function checkLength(info, max, site) {
+  if (info.is_live || info.live_status === "is_upcoming") {
+    throw new Refusal("live", "Live streams can't be copied.");
+  }
+  if (!(info.duration > 0)) throw new Refusal("length", "The video's length could not be read.");
+  if (info.duration > max) {
+    throw new Refusal("long", `Cannot add ${site} videos longer than ${max / 60} minutes.`);
   }
 }
 
 // The caption, because TikTok videos have no title. yt-dlp's own title cuts it short.
 function titleOf(id, info) {
-  if (!isTikTok(id)) return info.title;
+  if (siteOf(id) !== "tiktok") return info.title;
   const caption = (info.description ?? "").replace(/\s+/g, " ").trim();
   const letters = [...(caption || `TikTok video by @${info.uploader ?? "unknown"}`)];
   return letters.length > 100 ? letters.slice(0, 97).join("").trimEnd() + "..." : letters.join("");
@@ -275,10 +320,10 @@ function run(program, args) {
 
 // TikTok sometimes gives a file in another format than it says. The faststart that yt-dlp adds is
 // only for files that it joins.
-async function finishTikTok(file, target) {
+async function finish(file, target) {
   const codec = await run("ffprobe", ["-v", "error", "-select_streams", "v:0",
     "-show_entries", "stream=codec_name", "-of", "csv=p=0", file]);
-  if (!/^h264\b/.test(codec)) throw new Refusal("tiktok", "It has no video that browsers can play.");
+  if (!/^h264\b/.test(codec)) throw new Refusal("format", "It has no video that browsers can play.");
   await run("ffmpeg", ["-v", "error", "-i", file, "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy",
     "-map_metadata", "-1", "-movflags", "+faststart", target]);
 }
@@ -294,7 +339,8 @@ function prepare(id) {
   checks = checks.then(async () => {
     try {
       const info = await readInfo(id, folder);
-      if (isTikTok(id)) checkTikTok(info);
+      if (siteOf(id) === "tiktok") checkLength(info, MAX_TIKTOK, "TikTok");
+      else if (siteOf(id) === "vimeo") checkLength(info, MAX_VIMEO, "Vimeo");
       else check(info, readCountries(folder));
       // Joining the picture and sound briefly takes twice the space
       const size = info.filesize || info.filesize_approx || info.duration * 300e3; // a high guess
@@ -313,9 +359,10 @@ function prepare(id) {
 async function fetchCopy(id, title, folder, infoFile) {
   try {
     const file = path.join(folder, "video.mp4");
-    const target = isTikTok(id) ? path.join(folder, "finished.mp4") : file;
+    const unfinished = siteOf(id) !== "youtube";
+    const target = unfinished ? path.join(folder, "finished.mp4") : file;
     await download(id, infoFile, file, jobs.get(id));
-    if (isTikTok(id)) await finishTikTok(file, target);
+    if (unfinished) await finish(file, target);
     const { size } = fs.statSync(target);
     const copy = {
       token: `${id}-${randomBytes(16).toString("hex")}`, title, size, free: Date.now(),
@@ -412,6 +459,23 @@ async function requestTikTok(link) {
   } finally {
     opening--;
   }
+}
+
+/* --- Vimeo links --- */
+
+// vimeo.com/NUMBER, with a code after it if it is unlisted, or a channel, group or showcase before it
+const VIMEO_VIDEO =
+  /^https:\/\/(?:www\.)?vimeo\.com\/(?:(?:channels|groups|showcase|album)\/[\w-]+\/(?:videos?\/)?)?(\d{1,12})(?:\/([0-9a-f]{8,12}))?\/?(?=[?#]|$)/;
+const VIMEO_PLAYER = /^https:\/\/player\.vimeo\.com\/video\/(\d{1,12})\/?(?:\?(?:[^#]*&)?h=([0-9a-f]{8,12}))?/;
+
+function requestVimeo(link) {
+  const video = VIMEO_VIDEO.exec(link) ?? VIMEO_PLAYER.exec(link);
+  if (!video) {
+    return { state: "refused", reason: "link", message: "The link doesn't lead to a Vimeo video." };
+  }
+  const id = ["vimeo", video[1], video[2]].filter(Boolean).join(".");
+  request(id);
+  return { id, ...status(id) };
 }
 
 /* --- The playlists --- */
@@ -519,12 +583,13 @@ async function readBody(req) {
   }
 }
 
-const ID = /^(?:[\w-]{11}|\d{15,20})$/;
-
 async function handle(req, res) {
   const { pathname } = new URL(req.url, "http://localhost");
-  const file = /^\/v\/((?:(?:[\w-]{11}|\d{15,20})-)?[0-9a-f]{32})\.mp4$/.exec(pathname);
-  if (file && (req.method === "GET" || req.method === "HEAD")) return sendFile(req, res, file[1]);
+  // Older copies have no ID in their name
+  const file = /^\/v\/(?:([\w.-]+)-)?([0-9a-f]{32})\.mp4$/.exec(pathname);
+  if (file && (!file[1] || ID.test(file[1])) && (req.method === "GET" || req.method === "HEAD")) {
+    return sendFile(req, res, file[1] ? `${file[1]}-${file[2]}` : file[2]);
+  }
   if (req.method === "OPTIONS") return answer(res, 200, {});
   if (req.method === "POST" && pathname === "/playlist") {
     if (!BOT_KEY || req.headers.authorization !== `Bearer ${BOT_KEY}`) {
@@ -540,10 +605,14 @@ async function handle(req, res) {
   if (!pathname.startsWith("/prepare")) return answer(res, 404, { error: "Not found" });
   if (req.headers.origin !== ROOM_ORIGIN) return answer(res, 403, { error: "Only for the room" });
   if (req.method === "POST" && pathname === "/prepare") {
-    const { id, tiktok } = (await readBody(req)) ?? {};
+    const { id, tiktok, vimeo } = (await readBody(req)) ?? {};
     if (typeof tiktok === "string") {
       lastUse = Date.now();
       return answer(res, 200, await requestTikTok(tiktok));
+    }
+    if (typeof vimeo === "string") {
+      lastUse = Date.now();
+      return answer(res, 200, requestVimeo(vimeo));
     }
     if (typeof id !== "string" || !ID.test(id)) return answer(res, 400, { error: "Bad video ID" });
     lastUse = Date.now();
