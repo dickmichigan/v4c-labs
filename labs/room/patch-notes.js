@@ -100,6 +100,10 @@
       [
         "Fixed some weirdness with adding age/region locked videos to the playlist.",
         "Fixed phantom videos appearing in playlist count."
+      ],
+      [
+        "Moderators can double-click /bumppls in chat to bump whoever posted it.",
+        "On phones, pressing the keyboard's send key twice with nothing typed sends your last message again."
       ]
     ] }
   ];

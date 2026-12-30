@@ -391,6 +391,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/complete.js');
    which completes names and emotes. See TAB COMPLETION.
    The second does the same as Enter. While the chat box is empty, tapping either one twice or
    holding it brings back your last message: Tab puts it in the chat box, and Send sends it again.
+   Pressing the send key on the phone's keyboard twice does the same as tapping Send twice.
    room.css shows them only on phones and tablets. Delete this section, and the TAB AND SEND BUTTONS ON MOBILE section of room.css, to undo it. */
 
 (function () {
@@ -426,12 +427,34 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/complete.js');
 
   function isEmpty() { return !chat.value.trim(); }
 
+  // Returns a function to call for each tap, before it does anything to the chat box. It returns
+  // whether that was the second of two quick taps while the chat box was empty.
+  function countTaps() {
+    var emptyTap = 0; // when the first of two taps was
+    var textTap = 0; // when it was last tapped with text in the chat box
+    return function () {
+      var now = Date.now();
+      var second = false;
+      if (!isEmpty()) {
+        textTap = now;
+        emptyTap = 0;
+      } else if (now - textTap < DOUBLE) {
+        textTap = now; // extra taps right after sending don't send it twice
+      } else if (now - emptyTap < DOUBLE) {
+        emptyTap = 0;
+        second = true;
+      } else {
+        emptyTap = now;
+      }
+      return second;
+    };
+  }
+
   // Runs the action when the button is tapped twice or held while the chat box is empty
   function onTwiceOrHeld(button, action) {
     var timer = 0;
     var held = false; // whether this press has run it already
-    var emptyTap = 0; // when the first of two taps was
-    var textTap = 0; // when it was last tapped with text in the chat box
+    var isSecondTap = countTaps();
 
     function stop() { clearTimeout(timer); }
 
@@ -442,7 +465,6 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/complete.js');
       timer = setTimeout(function () {
         if (!isEmpty()) return;
         held = true;
-        emptyTap = 0;
         action();
       }, HOLD);
     }).on("pointerup pointercancel pointerleave", stop)
@@ -450,30 +472,30 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/complete.js');
 
     // Runs before the button's own click, which can empty the chat box
     button[0].addEventListener("click", function (e) {
-      var now = Date.now();
       if (held) { // letting go after a hold
         held = false;
         e.stopImmediatePropagation();
-      } else if (!isEmpty()) {
-        textTap = now;
-        emptyTap = 0;
-      } else if (now - textTap < DOUBLE) {
-        textTap = now; // extra taps right after sending don't send it twice
-      } else if (now - emptyTap < DOUBLE) {
-        emptyTap = 0;
+      } else if (isSecondTap()) {
         e.stopImmediatePropagation(); // or Tab would complete the last word of the message
         action();
-      } else {
-        emptyTap = now;
       }
     }, true);
   }
 
   // The v4c script does this for Ctrl+Enter in an empty chat box, once until Enter is let go
-  onTwiceOrHeld(send, function () {
+  function sendAgain() {
     $(chat).trigger($.Event("keydown", { which: 13, keyCode: 13, ctrlKey: true }))
       .trigger($.Event("keyup", { which: 13, keyCode: 13, key: "Enter" }));
-  });
+  }
+  onTwiceOrHeld(send, sendAgain);
+
+  // The send key on the phone's keyboard, while the Send button is on the page. Runs before the
+  // v4c script's own handler, which empties the chat box. To undo only this, delete these lines.
+  var isSecondPress = countTaps();
+  chat.addEventListener("keydown", function (e) {
+    if (e.keyCode !== 13 || e.repeat || e.ctrlKey || !send[0].offsetWidth) return;
+    if (isSecondPress()) sendAgain();
+  }, true);
 
   onTwiceOrHeld(tab, function () {
     var last = window.CHATHIST && CHATHIST[CHATHIST.length - 1]; // the same one that Send uses
@@ -509,7 +531,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/emotes.js');
 
 /* === EMOTES AND NAMES IN CHAT === */
 /* Double-clicking an emote in chat types its code in the chat box, and so does tapping a name on
-   phones. Delete this line to turn it off. */
+   phones. For moderators, double-clicking /bumppls bumps whoever posted it. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/reuse.js');
 
 /* === YOUTUBE LINKS FROM PHONES === */

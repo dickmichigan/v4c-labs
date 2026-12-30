@@ -11,6 +11,10 @@
  * script after DOUBLE, once no second click has followed. Emotes that do nothing when clicked
  * wait as well, which can't be noticed.
  *
+ * For moderators, double-clicking /bumppls sends "$bump NAME" in chat instead, as them, where NAME
+ * is whoever posted it. It is the same message as the one from the $bump button in the v4c script's
+ * profile card. To undo only this, delete bumpFor and the line that uses it.
+ *
  * A name goes in the way Tab completes it: after anything already typed, and with a colon if it
  * starts the message. The keyboard opens for the rest of the message. Holding a name opens that
  * person's box instead, which users.js does. With a mouse on a wide page, names work as before.
@@ -63,6 +67,30 @@
     if (window.V4CTyping) V4CTyping.opening(); // makes room for the keyboard
   }
 
+  // Who posted the message that the emote is in. Messages that follow another one from the same person
+  // don't show the name, but every message has it in a class, with \$ in place of accented letters.
+  function posterOf(emote) {
+    var message = emote.closest("[class*='chat-msg-']");
+    var found = message && /(?:^|\s)chat-msg-(\S+)/.exec(message.className);
+    if (!found) return null;
+    if (/^[\w-]+$/.test(found[1])) return found[1];
+    for (var each = message; each; each = each.previousElementSibling) {
+      var name = each.classList.contains("chat-msg-" + found[1]) && each.querySelector(".username");
+      if (name) return name.textContent.replace(/:\s*$/, "");
+    }
+    return null;
+  }
+
+  // Returns whether this was a moderator's double-click on /bumppls
+  function bumpFor(emote) {
+    if (emote.title !== "/bumppls" || CLIENT.rank < 2) return false;
+    var name = posterOf(emote);
+    if (!name) return false;
+    // Only the second click sends it, so that extra clicks don't bump twice
+    if (clicks.count === 2) socket.emit("chatMsg", { msg: "$bump " + name, meta: { modflair: CLIENT.rank } });
+    return true;
+  }
+
   // No more clicks came. A single one goes on to the v4c script.
   function finish() {
     if (!clicks) return;
@@ -95,7 +123,9 @@
     }
     clearTimeout(clicks.timer);
     clicks.timer = setTimeout(finish, DOUBLE);
-    if (++clicks.count % 2 === 0) type(emote.title); // four quick clicks type it twice
+    if (++clicks.count % 2) return;
+    if (bumpFor(emote)) return;
+    type(emote.title); // four quick clicks type it twice
   }
 
   // Keeps a double-click from selecting the emote. On phones, also keeps the first tap from
