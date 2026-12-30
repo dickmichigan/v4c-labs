@@ -104,6 +104,12 @@
       [
         "Moderators can double-click /bumppls in chat to bump whoever posted it.",
         "On phones, pressing the keyboard's send key twice with nothing typed sends your last message again."
+      ],
+      [
+        "Simplified the new tab autocomplete and made it less clunky.",
+        "On desktop, an arrow in the user info box docks it in the user list.",
+        "Hovering over a message in chat highlights all of that person's messages.",
+        "Fixed polls and the scratch pad stretching too wide."
       ]
     ] }
   ];
