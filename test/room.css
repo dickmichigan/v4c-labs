@@ -509,6 +509,17 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   background: linear-gradient(transparent 25cqw, #14161a 33cqw);
 }
 
+/* === POLL AND SCRATCH PAD WIDTH === */
+/* On desktop, polls and the scratch pad stop growing at 560px when their column is dragged wider, and
+   stay under the left end of the buttons above them. The banner follows, because it goes by the width
+   of #leftpane-inner. Pregorian has 30px of space inside that box, beside the polls. To change the
+   limit, change 560px. Delete this section to undo it. */
+@media (min-width: 992px) {
+  #leftpane { --v4c-left-max: 560px; }
+  #leftpane > #leftpane-inner, #leftpane > #pad_notes_wrap { max-width: var(--v4c-left-max); }
+  .v4c-pregorian #leftpane > #leftpane-inner { max-width: calc(var(--v4c-left-max) + 30px); }
+}
+
 /* === SCRIPT PERMISSION PROMPT === */
 /* Keeps CyTube's Allow/Deny prompt in front of the room's buttons and shows all of it,
    including "Remember my choice". On mobile it sits in the middle of the screen.
