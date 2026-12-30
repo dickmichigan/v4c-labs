@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-30-more-sites` | Twitter, Instagram and Bluesky videos of up to 10 minutes as temporary copies, with purple icons (`restricted.js`, `room.css`), plus everything before it. It needs the version of the video server from the same day |
 | `2026-12-30-tiktok` | TikTok videos of up to 10 minutes as temporary copies, with a purple TikTok icon (`restricted.js`, `room.css`), plus everything before it. It needs the version of the video server from the same day. The one below is from before it |
 | `2026-12-30-docked-user-box-push` | Highlighting a person's messages on hover, the width limit for polls and the scratch pad, and the playlist scrollbar's background (`room.css`), plus everything before it. Also in `labs/` as `2026-12-29-docked-user-box`, published as 12/29.5, without the achievements |
 | `2026-12-30-user-box-gap` | One more name showing between a name and its box in the user list (`users.js`), plus everything before it |

@@ -8,12 +8,13 @@
  * a warning, so there the copy takes the video's place, unless that one is already playing or gone.
  * Chat only says once that the video was added. This page has to stay open meanwhile.
  *
- * TikTok videos of up to 10 minutes work the same way, from the links that TikTok's site and app
- * give, because CyTube can't play those at all. They are only in the rooms in TIKTOK_ROOMS. These
- * links never go to CyTube, only the finished copy does. The service opens the short ones.
+ * Videos of up to 10 minutes from the sites in SITES work the same way, from the links that those
+ * sites and their apps give, because CyTube can't play them at all. They are only in the rooms in
+ * SITE_ROOMS. These links never go to CyTube, only the finished copy does. The service opens the
+ * short ones.
  *
- * Copies look like YouTube videos with a purple icon, or a TikTok one, from the RESTRICTED VIDEOS
- * section of room.css. Everywhere the room shows their link, it is the one of the original video.
+ * Copies look like YouTube videos with a purple icon, or the one of their site, from the RESTRICTED
+ * VIDEOS section of room.css. Everywhere the room shows their link, it is the one of the original video.
  * For people without this file, the service sends anyone who opens a copy's own link there too.
  *
  * Only for moderators and up, who also need to be allowed to add raw videos. For everyone else
@@ -34,7 +35,24 @@
   if (["roitest2", "v4c"].indexOf(CHANNEL.name.toLowerCase()) < 0) return;
   window.RoomRestricted = true;
 
-  var TIKTOK_ROOMS = ["roitest2"];
+  var SITE_ROOMS = ["roitest2"];
+  // The service has the same ones. ids and page are for the ID in a copy's link.
+  var SITES = {
+    tiktok: { name: "TikTok", hosts: ["tiktok.com"], ids: /^\d{15,20}$/, page: function (id) {
+      return "https://www.tiktok.com/@_/video/" + id; // works with any user name
+    } },
+    twitter: { name: "Twitter", hosts: ["twitter.com", "x.com", "t.co"], ids: /^x\./, page: function (id) {
+      return "https://x.com/i/status/" + id.slice(2);
+    } },
+    instagram: { name: "Instagram", hosts: ["instagram.com"], ids: /^ig\./, page: function (id) {
+      return "https://www.instagram.com/p/" + id.slice(3) + "/";
+    } },
+    bluesky: { name: "Bluesky", hosts: ["bsky.app"], ids: /^bsky\./, page: function (id) {
+      var parts = /^bsky\.(\w+)\.(.+)$/.exec(id); // the post and the user, with _ for : in did:plc:...
+      return "https://bsky.app/profile/" + parts[2].replace(/^did_([a-z]+)_/, "did:$1:") +
+        "/post/" + parts[1];
+    } }
+  };
   var SERVICE = "https://roitest2-videos-4d8b8c.fly.dev";
   var MIN_RANK = 2; // moderator
   var REGIONS = ["US", "CA", "GB", "AU", "DE", "JP", "RU"]; // the service has the same ones
@@ -45,7 +63,6 @@
   var REFUSED = /^Cannot add age.restricted videos/i;
   var BLOCKED = /^Video is blocked in the following countries: (.*)/i;
   var queue = document.getElementById("queue");
-  var TIKTOK = "tiktok"; // the type of its links on this page
   var TOO_LONG = "Cannot add age restricted videos longer than 2 hours.";
 
   function isAllowed() {
@@ -77,8 +94,8 @@
   // CyTube's answers don't say where the video should go
   var send = socket.emit;
   socket.emit = function (name, video) {
-    if (name === "queue" && video && video.type === TIKTOK) {
-      setTimeout(function () { addTikTok(video); }, 0); // CyTube's progress bar comes after this
+    if (name === "queue" && video && SITES.hasOwnProperty(video.type)) {
+      setTimeout(function () { addFrom(SITES[video.type], video); }, 0); // after CyTube's progress bar
       return socket;
     }
     if (name === "queue" && video && video.type === "yt") {
@@ -87,41 +104,47 @@
     return send.apply(socket, arguments);
   };
 
-  /* --- TikTok links --- */
+  /* --- Links to the other sites --- */
 
-  // Gives TikTok links a type of their own, which only this file knows
-  if (TIKTOK_ROOMS.indexOf(CHANNEL.name.toLowerCase()) >= 0) {
+  // Gives them a type of their own, which only this file knows
+  if (SITE_ROOMS.indexOf(CHANNEL.name.toLowerCase()) >= 0) {
     var parse = window.parseMediaLink;
     window.parseMediaLink = function (link) {
-      var tiktok = readTikTok(link);
-      return tiktok ? { type: TIKTOK, id: tiktok } : parse.apply(this, arguments);
+      return readLink(link) || parse.apply(this, arguments);
     };
   }
 
-  // The link without what TikTok adds to it for tracking, or null if it isn't one
-  function readTikTok(link) {
+  // Leaves out what the sites add to their links for tracking. Null if it isn't one of them.
+  function readLink(link) {
     if (typeof link !== "string") return null;
     try {
-      var url = new URL(link.trim().replace(/^(?=([a-z]+\.)?tiktok\.com\/)/i, "https://"));
-      if (!/^https?:$/.test(url.protocol) || !/(^|\.)tiktok\.com$/.test(url.hostname)) return null;
-      return "https://" + url.hostname + url.pathname;
+      link = link.trim();
+      var url = new URL(/^[a-z]+:/i.test(link) ? link : "https://" + link);
+      if (!/^https?:$/.test(url.protocol)) return null;
+      var type = Object.keys(SITES).find(function (key) {
+        return SITES[key].hosts.some(function (host) {
+          return url.hostname === host || url.hostname.slice(-host.length - 1) === "." + host;
+        });
+      });
+      return type ? { type: type, id: "https://" + url.hostname + url.pathname } : null;
     } catch (e) {
       return null;
     }
   }
 
-  function addTikTok(video) {
+  function addFrom(site, video) {
     var id = video.id;
-    if (!isAllowed()) return failed("rank", "Only moderators can add TikTok videos.");
+    if (!isAllowed()) return failed("rank", "Only moderators can add " + site.name + " videos.");
     asked[id] = video.pos;
-    getCopy(id, failed);
+    getCopy(id, failed, video.type);
 
     function failed(reason, message) {
       refuse.call(Callbacks, {
         id: id,
         link: id,
         msg: reason === "rank" || reason === "long" ? message
-          : "Could not add this TikTok video. " + (message || "The video server did not answer.")
+          : "Could not add this " + site.name + " video. " +
+            (message || "The video server did not answer.")
       });
     }
   }
@@ -168,18 +191,19 @@
 
   /* --- Waiting for the copy --- */
 
-  // id is a YouTube ID or a TikTok link. failed(reason, message) runs if there is no copy, without a
-  // reason if the service didn't answer.
-  function getCopy(id, failed) {
+  // id is a YouTube ID, or a link if there is a type, from SITES. failed(reason, message) runs if there
+  // is no copy, without a reason if the service didn't answer.
+  function getCopy(id, failed, type) {
     if (busy[id]) return;
     busy[id] = true;
     var misses = 0;
-    var tiktok = /^https:/.test(id);
-    var number = tiktok ? null : id; // the service finds out the TikTok video's ID
+    var number = type ? null : id; // the service finds out the ID from a link
+    var question = {};
+    question[type || "id"] = id;
     start();
 
     function start() {
-      ask("POST", "/prepare", tiktok ? { tiktok: id } : { id: id }).then(next, missed);
+      ask("POST", "/prepare", question).then(next, missed);
     }
 
     function later() {
@@ -301,15 +325,24 @@
 
   /* --- Copies in the playlist --- */
 
-  // A copy's link is SERVICE/v/ID-TOKEN.mp4. TikTok's IDs are long numbers, and its links work with
-  // any user name.
-  function originalOf(media) {
+  // A copy's link is SERVICE/v/ID-TOKEN.mp4. Returns the ID, or null if it isn't one.
+  function idOf(media) {
     var start = SERVICE + "/v/";
     var id = media && String(media.id).indexOf(start) === 0 &&
-      /^([\w-]{11}|\d{15,20})-[0-9a-f]{32}\.mp4$/.exec(media.id.slice(start.length));
+      /^([\w.-]+)-[0-9a-f]{32}\.mp4$/.exec(media.id.slice(start.length));
+    return id ? id[1] : null;
+  }
+
+  // The name in SITES, or undefined for YouTube
+  function siteOf(id) {
+    return Object.keys(SITES).find(function (key) { return SITES[key].ids.test(id); });
+  }
+
+  function originalOf(media) {
+    var id = idOf(media);
     if (!id) return null;
-    if (id[1].length > 11) return "https://www.tiktok.com/@_/video/" + id[1];
-    return "https://www.youtube.com/watch?v=" + id[1];
+    var site = siteOf(id);
+    return site ? SITES[site].page(id) : "https://www.youtube.com/watch?v=" + id;
   }
 
   // CyTube and the v4c script use this for the titles, "Retrieve playlist links" and recent videos
@@ -322,8 +355,8 @@
     $(queue).children(".queue_entry").each(function () {
       var media = $(this).data("media");
       if (media && String(media.id).indexOf(SERVICE + "/v/") === 0) {
-        $(this).addClass("v4c-copy source-yt").removeClass("raw-video")
-          .toggleClass("v4c-tiktok", /tiktok\.com/.test(originalOf(media)));
+        var site = siteOf(idOf(media));
+        $(this).addClass("v4c-copy source-yt" + (site ? " v4c-" + site : "")).removeClass("raw-video");
         // For the ones that were there before this file loaded
         $(this).children(".qe_title").attr("href", formatURL(media));
       }
