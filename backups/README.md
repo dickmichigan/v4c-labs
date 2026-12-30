@@ -5,7 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
-| `2026-12-29-keyboard-send` | Pressing the send key on a phone's keyboard twice, with an empty chat box, sends your last message again (`room.js`), plus everything before it |
+| `2026-12-29-keyboard-send` | Pressing the send key on a phone's keyboard twice, with an empty chat box, sends your last message again (`room.js`), plus everything before it. Also in `labs/` as `2026-12-29-bumppls-send-key`, published as 12/29.4, without the achievements |
 | `2026-12-30-bumppls` | A moderator's double-click on /bumppls sending `$bump` for whoever posted it (`reuse.js`), plus everything before it. The one below is from just before it |
 | `2026-12-29-playlist-count` | The real number of videos and total length under the playlist (`playlist-count.js`), plus everything before it. Also in `labs/`, added to 12/29.3, without the achievements |
 | `2026-12-29-reupload-fix` | Region-blocked YouTube videos no longer getting lost when their copy takes their place, and only one message in chat for them (`restricted.js`), plus everything before it. Also in `labs/`, as 12/29.3, without the achievements |
