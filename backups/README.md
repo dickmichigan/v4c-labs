@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-30-user-box-gap` | One more name showing between a name and its box in the user list (`users.js`), plus everything before it |
 | `2026-12-30-user-box-in-list` | The arrow that moves a user's box into the user list and back (`users.js`, `room.css`), plus everything before it. The one below is from just before it |
 | `2026-12-30-simpler-tab-box` | Typing or deleting closes the autocomplete list, and holding Tab no longer completes the word (`complete.js`), plus everything before it |
 | `2026-12-29-keyboard-send` | Pressing the send key on a phone's keyboard twice, with an empty chat box, sends your last message again (`room.js`), plus everything before it. Also in `labs/` as `2026-12-29-bumppls-send-key`, published as 12/29.4, without the achievements |

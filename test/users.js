@@ -5,7 +5,7 @@
  * while the mouse is on or near the list or the box. Clicking the name locks the box there
  * until a click outside it.
  *
- * The small arrow in the box's corner moves it into the user list, under the name, and back
+ * The small arrow in the box's corner moves it into the user list, one name below, and back
  * over the chat. The choice is saved in the viewer's browser. In the list, the box is as wide
  * as the list, up to its normal width. While the list is narrower than DOCK_MIN, the box shows
  * over the chat, without the arrow, whatever the choice is.
@@ -58,6 +58,7 @@
     var DOCK_MIN = 90; // px, the narrowest list that the box goes in
     var SLIM = 110; // px, a box in the list narrower than this has less space inside its edges
     var DOCK_DELAY = 120; // ms the mouse rests on a name before the box covers the ones below it
+    var CROSS_DELAY = 200; // the same for the name between the box and its own, where the mouse passes
     var GRACE = 16; // px around the list and the box where the mouse still keeps it open
     var RETURN_DELAY = 150; // ms before names switch again after moving from the box to the list
     var HOLD_TIME = 450; // ms that a name in the chat is held on phones to open the box
@@ -271,8 +272,8 @@
       var docked = inList && canDock();
       placeArrow(docked, listOnRight);
       if (docked) {
-        // Under the name, or above it if there is only room there. The box scrolls if there is
-        // room in neither place.
+        // Under the name, or above it if there is only room there, with one more name showing in
+        // between. The box scrolls if there is room in neither place.
         var row = user.entry[0].getBoundingClientRect();
         var listTop = users.top + list.clientTop;
         var listBottom = listTop + list.clientHeight;
@@ -282,13 +283,15 @@
         }
         var inside = Math.min(list.clientWidth, 2 * COLUMN + 20);
         box.classList.toggle("v4c-slim", inside < SLIM);
-        setBox(users.left + list.clientLeft, row.bottom, inside, "auto",
+        var gap = row.height;
+        setBox(users.left + list.clientLeft, row.bottom + gap, inside, "auto",
           inside >= 2 * MIN_COLUMN + 20 ? 2 : 1);
-        var below = listBottom - row.bottom;
-        var above = row.top - listTop;
+        var below = listBottom - row.bottom - gap;
+        var above = row.top - gap - listTop;
         var under = box.offsetHeight <= below || below >= above;
         box.style.maxHeight = (under ? below : above) + "px";
-        if (!under) box.style.top = row.top - box.offsetHeight - from.top - chat.clientTop + "px";
+        user.between = user.entry[under ? "next" : "prev"]()[0];
+        if (!under) box.style.top = row.top - gap - box.offsetHeight - from.top - chat.clientTop + "px";
       } else if (phone.matches) {
         // Covers the messages exactly, up to the edge of the list
         setBox(left, area.top, right - left, area.height + "px", 2);
@@ -471,14 +474,28 @@
       pointed = e.target.closest(".userlist_item");
       var docked = inList && canDock();
       if (docked || (box && fromBox)) {
-        stopReturn();
-        returning = setTimeout(function () {
-          returning = 0;
-          showPointed();
-        }, box && fromBox ? RETURN_DELAY : DOCK_DELAY);
+        showAfter(docked && isBetween() ? CROSS_DELAY : box && fromBox ? RETURN_DELAY : DOCK_DELAY);
       }
       fromBox = false;
       if (!returning) showPointed();
+    }
+
+    function showAfter(delay) {
+      stopReturn();
+      returning = setTimeout(function () {
+        returning = 0;
+        showPointed();
+      }, delay);
+    }
+
+    // On the way to a box in the list, the mouse crosses the name in between. That name's own box
+    // only shows once the mouse stops there.
+    function isBetween() {
+      return !!box && inList && canDock() && !!pointed && pointed === user.between;
+    }
+
+    function onListMove() {
+      if (returning && isBetween()) showAfter(CROSS_DELAY);
     }
 
     function showPointed() {
@@ -569,6 +586,7 @@
     list.addEventListener("touchmove", onSwipe, { passive: false });
     list.addEventListener("scroll", onListScroll);
     list.addEventListener("pointerover", onHover);
+    list.addEventListener("pointermove", onListMove);
     list.addEventListener("pointerleave", stopReturn);
     document.addEventListener("pointermove", followMouse, true);
     document.addEventListener("pointerover", followMouse, true);
@@ -600,6 +618,7 @@
         list.removeEventListener("touchmove", onSwipe);
         list.removeEventListener("scroll", onListScroll);
         list.removeEventListener("pointerover", onHover);
+        list.removeEventListener("pointermove", onListMove);
         list.removeEventListener("pointerleave", stopReturn);
         document.removeEventListener("pointermove", followMouse, true);
         document.removeEventListener("pointerover", followMouse, true);
