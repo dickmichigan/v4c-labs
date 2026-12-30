@@ -1,6 +1,6 @@
 # Restricted videos
 
-Makes temporary copies of YouTube videos of up to 2 hours that are age-restricted, or blocked in a major region but not in the US, for roitest2 and v4c. Also of TikTok videos of up to 10 minutes and Vimeo videos of up to 30 minutes, which only roitest2 asks for so far. Up to 20 videos can be waiting at one time, from all sites together. `server.js` says how it works. `test/restricted.js` is the part in the room. It is its own Fly.io app, apart from the bots.
+Makes temporary copies of YouTube videos of up to 2 hours that are age-restricted, or blocked in a major region but not in the US, for roitest2 and v4c. Also of TikTok videos of up to 10 minutes, which only roitest2 asks for so far. Up to 20 videos can be waiting at one time, from both sites together. `server.js` says how it works. `test/restricted.js` is the part in the room. It is its own Fly.io app, apart from the bots.
 
 `bot-restricted.cjs` goes in the bot of each room. It tells the server when copies leave the playlist, and says how to install it. A room whose bot doesn't have it can't use this, because its copies would be deleted after 10 minutes.
 
@@ -19,7 +19,7 @@ The app is `roitest2-videos-4d8b8c`. To set it up again under another name, chan
 ## If it stops working
 
 - Every video fails: raise the version of yt-dlp in the `Dockerfile`, and deploy again.
-- Only TikTok or Vimeo videos fail: also raise the version of yt-dlp. They need no sign-in. For Vimeo, the server opens the player that other sites use. yt-dlp's `curl-cffi` part, in the `Dockerfile`, makes it look like a browser to them.
+- Only TikTok videos fail: also raise the version of yt-dlp. TikTok needs no sign-in. yt-dlp's `curl-cffi` part, in the `Dockerfile`, makes it look like a browser to TikTok.
 - "YouTube did not accept the server's account": export the cookies again and replace the secret.
 - "YouTube is blocking the server": YouTube refuses this server's address. A new sign-in may help.
 

@@ -9,12 +9,10 @@
  * Chat only says once that the video was added. This page has to stay open meanwhile.
  *
  * TikTok videos of up to 10 minutes work the same way, from the links that TikTok's site and app
- * give, because CyTube can't play those at all. So do Vimeo videos of up to 30 minutes. Which rooms
- * have them is in SITES. These links never go to CyTube, only the finished copy does. The service
- * opens TikTok's short ones. For people who aren't moderators, Vimeo links go to CyTube's own Vimeo
- * player, as they always did.
+ * give, because CyTube can't play those at all. They are only in the rooms in TIKTOK_ROOMS. These
+ * links never go to CyTube, only the finished copy does. The service opens the short ones.
  *
- * Copies look like YouTube videos with a purple icon, or the one of their site, from the RESTRICTED VIDEOS
+ * Copies look like YouTube videos with a purple icon, or a TikTok one, from the RESTRICTED VIDEOS
  * section of room.css. Everywhere the room shows their link, it is the one of the original video.
  * For people without this file, the service sends anyone who opens a copy's own link there too.
  *
@@ -36,11 +34,7 @@
   if (["roitest2", "v4c"].indexOf(CHANNEL.name.toLowerCase()) < 0) return;
   window.RoomRestricted = true;
 
-  // The sites whose videos are always copied, and the rooms where they are
-  var SITES = {
-    tiktok: { name: "TikTok", read: readTikTok, rooms: ["roitest2"] },
-    vimeo: { name: "Vimeo", read: readVimeo, rooms: ["roitest2"], cytube: true } // CyTube has it too
-  };
+  var TIKTOK_ROOMS = ["roitest2"];
   var SERVICE = "https://roitest2-videos-4d8b8c.fly.dev";
   var MIN_RANK = 2; // moderator
   var REGIONS = ["US", "CA", "GB", "AU", "DE", "JP", "RU"]; // the service has the same ones
@@ -51,6 +45,7 @@
   var REFUSED = /^Cannot add age.restricted videos/i;
   var BLOCKED = /^Video is blocked in the following countries: (.*)/i;
   var queue = document.getElementById("queue");
+  var TIKTOK = "tiktok"; // the type of its links on this page
   var TOO_LONG = "Cannot add age restricted videos longer than 2 hours.";
 
   function isAllowed() {
@@ -82,8 +77,8 @@
   // CyTube's answers don't say where the video should go
   var send = socket.emit;
   socket.emit = function (name, video) {
-    if (name === "queue" && video && SITES.hasOwnProperty(video.type)) {
-      setTimeout(function () { addFrom(SITES[video.type], video); }, 0); // after CyTube's progress bar
+    if (name === "queue" && video && video.type === TIKTOK) {
+      setTimeout(function () { addTikTok(video); }, 0); // CyTube's progress bar comes after this
       return socket;
     }
     if (name === "queue" && video && video.type === "yt") {
@@ -92,63 +87,41 @@
     return send.apply(socket, arguments);
   };
 
-  /* --- TikTok and Vimeo links --- */
+  /* --- TikTok links --- */
 
-  // Gives their links a type of their own, which only this file knows
-  var parse = window.parseMediaLink;
-  window.parseMediaLink = function (link) {
-    for (var type in SITES) {
-      var site = SITES[type];
-      if (site.rooms.indexOf(CHANNEL.name.toLowerCase()) < 0) continue;
-      if (site.cytube && !isAllowed()) continue;
-      var found = site.read(link);
-      if (found) return { type: type, id: found };
-    }
-    return parse.apply(this, arguments);
-  };
+  // Gives TikTok links a type of their own, which only this file knows
+  if (TIKTOK_ROOMS.indexOf(CHANNEL.name.toLowerCase()) >= 0) {
+    var parse = window.parseMediaLink;
+    window.parseMediaLink = function (link) {
+      var tiktok = readTikTok(link);
+      return tiktok ? { type: TIKTOK, id: tiktok } : parse.apply(this, arguments);
+    };
+  }
 
-  // The URL of a link to one of the site's pages, or null if it isn't one
-  function readLink(link, host) {
+  // The link without what TikTok adds to it for tracking, or null if it isn't one
+  function readTikTok(link) {
     if (typeof link !== "string") return null;
     try {
-      link = link.trim();
-      if (!/^[a-z]+:/i.test(link)) link = "https://" + link;
-      var url = new URL(link);
-      var ours = url.hostname === host || url.hostname.slice(-host.length - 1) === "." + host;
-      return ours && /^https?:$/.test(url.protocol) ? url : null;
+      var url = new URL(link.trim().replace(/^(?=([a-z]+\.)?tiktok\.com\/)/i, "https://"));
+      if (!/^https?:$/.test(url.protocol) || !/(^|\.)tiktok\.com$/.test(url.hostname)) return null;
+      return "https://" + url.hostname + url.pathname;
     } catch (e) {
       return null;
     }
   }
 
-  // These leave out what the sites add to their links for tracking
-  function readTikTok(link) {
-    var url = readLink(link, "tiktok.com");
-    return url && "https://" + url.hostname + url.pathname;
-  }
-
-  // An unlisted video has a code, which is h in the links of Vimeo's player
-  function readVimeo(link) {
-    var short = /^vi:(\d+)$/.exec(link); // CyTube's own way to write one
-    var url = readLink(short ? "https://vimeo.com/" + short[1] : link, "vimeo.com");
-    if (!url) return null;
-    var code = url.searchParams.get("h");
-    return "https://" + url.hostname + url.pathname + (code ? "?h=" + encodeURIComponent(code) : "");
-  }
-
-  function addFrom(site, video) {
+  function addTikTok(video) {
     var id = video.id;
-    if (!isAllowed()) return failed("rank", "Only moderators can add " + site.name + " videos.");
+    if (!isAllowed()) return failed("rank", "Only moderators can add TikTok videos.");
     asked[id] = video.pos;
-    getCopy(id, failed, video.type);
+    getCopy(id, failed);
 
     function failed(reason, message) {
       refuse.call(Callbacks, {
         id: id,
         link: id,
         msg: reason === "rank" || reason === "long" ? message
-          : "Could not add this " + site.name + " video. " +
-            (message || "The video server did not answer.")
+          : "Could not add this TikTok video. " + (message || "The video server did not answer.")
       });
     }
   }
@@ -195,19 +168,18 @@
 
   /* --- Waiting for the copy --- */
 
-  // id is a YouTube ID, or a link to one of the SITES if there is a type. failed(reason, message) runs
-  // if there is no copy, without a reason if the service didn't answer.
-  function getCopy(id, failed, type) {
+  // id is a YouTube ID or a TikTok link. failed(reason, message) runs if there is no copy, without a
+  // reason if the service didn't answer.
+  function getCopy(id, failed) {
     if (busy[id]) return;
     busy[id] = true;
     var misses = 0;
-    var number = type ? null : id; // the service finds out the ID from a link
-    var question = {};
-    question[type || "id"] = id;
+    var tiktok = /^https:/.test(id);
+    var number = tiktok ? null : id; // the service finds out the TikTok video's ID
     start();
 
     function start() {
-      ask("POST", "/prepare", question).then(next, missed);
+      ask("POST", "/prepare", tiktok ? { tiktok: id } : { id: id }).then(next, missed);
     }
 
     function later() {
@@ -330,15 +302,12 @@
   /* --- Copies in the playlist --- */
 
   // A copy's link is SERVICE/v/ID-TOKEN.mp4. TikTok's IDs are long numbers, and its links work with
-  // any user name. Vimeo's are vimeo.NUMBER, with .CODE after it if the video is unlisted.
+  // any user name.
   function originalOf(media) {
     var start = SERVICE + "/v/";
     var id = media && String(media.id).indexOf(start) === 0 &&
-      /^([\w-]{11}|\d{15,20}|vimeo\.[\w.]+)-[0-9a-f]{32}\.mp4$/.exec(media.id.slice(start.length));
+      /^([\w-]{11}|\d{15,20})-[0-9a-f]{32}\.mp4$/.exec(media.id.slice(start.length));
     if (!id) return null;
-    if (id[1].indexOf("vimeo.") === 0) {
-      return "https://vimeo.com/" + id[1].split(".").slice(1).join("/");
-    }
     if (id[1].length > 11) return "https://www.tiktok.com/@_/video/" + id[1];
     return "https://www.youtube.com/watch?v=" + id[1];
   }
@@ -353,10 +322,8 @@
     $(queue).children(".queue_entry").each(function () {
       var media = $(this).data("media");
       if (media && String(media.id).indexOf(SERVICE + "/v/") === 0) {
-        var original = originalOf(media);
         $(this).addClass("v4c-copy source-yt").removeClass("raw-video")
-          .toggleClass("v4c-tiktok", /tiktok\.com/.test(original))
-          .toggleClass("v4c-vimeo", /vimeo\.com/.test(original));
+          .toggleClass("v4c-tiktok", /tiktok\.com/.test(originalOf(media)));
         // For the ones that were there before this file loaded
         $(this).children(".qe_title").attr("href", formatURL(media));
       }
