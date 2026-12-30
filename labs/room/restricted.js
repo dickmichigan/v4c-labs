@@ -8,9 +8,16 @@
  * a warning, so there the copy takes the video's place, unless that one is already playing or gone.
  * Chat only says once that the video was added. This page has to stay open meanwhile.
  *
- * Copies look like YouTube videos with a purple icon, from the RESTRICTED VIDEOS section of
- * room.css. Everywhere the room shows their link, it is the one of the original YouTube video. For
- * people without this file, the service sends anyone who opens a copy's own link there too.
+ * Videos of up to 10 minutes from the sites in SITES work the same way, from the links that those
+ * sites and their apps give, because CyTube can't play them at all. They are only in the rooms in
+ * SITE_ROOMS. These links never go to CyTube, only the finished copy does. The service opens the
+ * short ones. Their titles are the text of the post, so they are cut to TITLE_MAX letters, for everyone
+ * and for good. The playlist and the title of the playing video only show TITLE_SHOWN of those, and
+ * the last ones fade out.
+ *
+ * Copies look like YouTube videos with a purple icon, or the one of their site, from the RESTRICTED
+ * VIDEOS section of room.css. Everywhere the room shows their link, it is the one of the original video.
+ * For people without this file, the service sends anyone who opens a copy's own link there too.
  *
  * Only for moderators and up, who also need to be allowed to add raw videos. For everyone else
  * CyTube does what it always did. This is only checked here, because the service can't tell who
@@ -30,7 +37,28 @@
   if (["roitest2", "v4c"].indexOf(CHANNEL.name.toLowerCase()) < 0) return;
   window.RoomRestricted = true;
 
+  var SITE_ROOMS = ["roitest2", "v4c"];
+  // The service has the same ones. ids and page are for the ID in a copy's link.
+  var SITES = {
+    tiktok: { name: "TikTok", hosts: ["tiktok.com"], ids: /^\d{15,20}$/, page: function (id) {
+      return "https://www.tiktok.com/@_/video/" + id; // works with any user name
+    } },
+    twitter: { name: "Twitter", hosts: ["twitter.com", "x.com", "t.co"], ids: /^x\./, page: function (id) {
+      return "https://x.com/i/status/" + id.slice(2);
+    } },
+    instagram: { name: "Instagram", hosts: ["instagram.com"], ids: /^ig\./, page: function (id) {
+      return "https://www.instagram.com/p/" + id.slice(3) + "/";
+    } },
+    bluesky: { name: "Bluesky", hosts: ["bsky.app"], ids: /^bsky\./, page: function (id) {
+      var parts = /^bsky\.(\w+)\.(.+)$/.exec(id); // the post and the user, with _ for : in did:plc:...
+      return "https://bsky.app/profile/" + parts[2].replace(/^did_([a-z]+)_/, "did:$1:") +
+        "/post/" + parts[1];
+    } }
+  };
   var SERVICE = "https://roitest2-videos-4d8b8c.fly.dev";
+  var TITLE_MAX = 40; // letters that a copy from SITES is added with, and the "..." is part of them
+  var TITLE_FADE = 30; // letters before the fade
+  var TITLE_SHOWN = 33; // letters until the end of the fade
   var MIN_RANK = 2; // moderator
   var REGIONS = ["US", "CA", "GB", "AU", "DE", "JP", "RU"]; // the service has the same ones
   var ASK_EVERY = 1000; // ms, until the copy is ready
@@ -71,11 +99,62 @@
   // CyTube's answers don't say where the video should go
   var send = socket.emit;
   socket.emit = function (name, video) {
+    if (name === "queue" && video && SITES.hasOwnProperty(video.type)) {
+      setTimeout(function () { addFrom(SITES[video.type], video); }, 0); // after CyTube's progress bar
+      return socket;
+    }
     if (name === "queue" && video && video.type === "yt") {
       asked[video.id] = video.pos;
     }
     return send.apply(socket, arguments);
   };
+
+  /* --- Links to the other sites --- */
+
+  // Gives them a type of their own, which only this file knows
+  if (SITE_ROOMS.indexOf(CHANNEL.name.toLowerCase()) >= 0) {
+    var parse = window.parseMediaLink;
+    window.parseMediaLink = function (link) {
+      return readLink(link) || parse.apply(this, arguments);
+    };
+  }
+
+  // Leaves out what the sites add to their links for tracking. Null if it isn't one of them.
+  function readLink(link) {
+    if (typeof link !== "string") return null;
+    try {
+      link = link.trim();
+      var url = new URL(/^[a-z]+:/i.test(link) ? link : "https://" + link);
+      if (!/^https?:$/.test(url.protocol)) return null;
+      var type = Object.keys(SITES).find(function (key) {
+        return SITES[key].hosts.some(function (host) {
+          return url.hostname === host || url.hostname.slice(-host.length - 1) === "." + host;
+        });
+      });
+      return type ? { type: type, id: "https://" + url.hostname + url.pathname } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function addFrom(site, video) {
+    var id = video.id;
+    if (!isAllowed()) return failed("rank", "Only moderators can add " + site.name + " videos.");
+    asked[id] = video.pos;
+    getCopy(id, failed, video.type);
+
+    function failed(reason, message) {
+      refuse.call(Callbacks, {
+        id: id,
+        link: id,
+        msg: reason === "rank" || reason === "long" ? message
+          : "Could not add this " + site.name + " video. " +
+            (message || "The video server did not answer.")
+      });
+    }
+  }
+
+  /* --- YouTube videos that CyTube refuses or warns about --- */
 
   var refuse = Callbacks.queueFail;
   Callbacks.queueFail = function (data) {
@@ -115,17 +194,28 @@
     });
   };
 
-  // failed(reason, message) runs if there is no copy, without a reason if the service didn't answer
-  function getCopy(id, failed) {
+  /* --- Waiting for the copy --- */
+
+  // id is a YouTube ID, or a link if there is a type, from SITES. failed(reason, message) runs if there
+  // is no copy, without a reason if the service didn't answer.
+  function getCopy(id, failed, type) {
     if (busy[id]) return;
     busy[id] = true;
     var misses = 0;
+    var number = type ? null : id; // the service finds out the ID from a link
+    var question = {};
+    question[type || "id"] = id;
     start();
 
-    function start() { ask("POST", "/prepare", { id: id }).then(next, missed); }
+    function start() {
+      ask("POST", "/prepare", question).then(next, missed);
+    }
 
     function later() {
-      setTimeout(function () { ask("GET", "/prepare/" + id).then(next, missed); }, ASK_EVERY);
+      setTimeout(function () {
+        if (!number) return start();
+        ask("GET", "/prepare/" + number).then(next, missed);
+      }, ASK_EVERY);
     }
 
     function missed() {
@@ -135,6 +225,7 @@
     }
 
     function next(answer) {
+      number = answer.id || number;
       // It doesn't know the video anymore after a restart
       if (answer.state === "none" && ++misses < MISSES) return start();
       if (answer.state === "checking" || answer.state === "processing") {
@@ -181,7 +272,8 @@
     // Always temporary, so that it leaves the playlist after it plays, and CyTube doesn't keep its
     // link in the room's library
     socket.emit("queue", {
-      id: copy.url, type: "fi", title: copy.title, pos: asked[id], temp: true
+      id: copy.url, type: "fi", pos: asked[id], temp: true,
+      title: siteOf(idOf({ id: copy.url })) ? shorten(copy.title) : copy.title
     });
   }
 
@@ -239,12 +331,24 @@
 
   /* --- Copies in the playlist --- */
 
-  // A copy's link is SERVICE/v/YOUTUBE_ID-TOKEN.mp4
-  function originalOf(media) {
+  // A copy's link is SERVICE/v/ID-TOKEN.mp4. Returns the ID, or null if it isn't one.
+  function idOf(media) {
     var start = SERVICE + "/v/";
     var id = media && String(media.id).indexOf(start) === 0 &&
-      /^([\w-]{11})-[0-9a-f]{32}\.mp4$/.exec(media.id.slice(start.length));
-    return id ? "https://www.youtube.com/watch?v=" + id[1] : null;
+      /^([\w.-]+)-[0-9a-f]{32}\.mp4$/.exec(media.id.slice(start.length));
+    return id ? id[1] : null;
+  }
+
+  // The name in SITES, or undefined for YouTube
+  function siteOf(id) {
+    return Object.keys(SITES).find(function (key) { return SITES[key].ids.test(id); });
+  }
+
+  function originalOf(media) {
+    var id = idOf(media);
+    if (!id) return null;
+    var site = siteOf(id);
+    return site ? SITES[site].page(id) : "https://www.youtube.com/watch?v=" + id;
   }
 
   // CyTube and the v4c script use this for the titles, "Retrieve playlist links" and recent videos
@@ -253,15 +357,99 @@
     return originalOf(media) || format.apply(this, arguments);
   };
 
+  /* --- Short titles for the copies from SITES --- */
+
+  // CyTube puts these before the title of the playing video, until the v4c script takes them away
+  var WORDS = /^Currently Playing: /;
+
+  // The letters of a text. An emoji can be many characters long, and is one letter.
+  function lettersOf(text) {
+    if (!window.Intl || !Intl.Segmenter) return Array.from(text);
+    return Array.from(new Intl.Segmenter().segment(text), function (part) { return part.segment; });
+  }
+
+  // Counts characters and not letters, so that it is never longer than TITLE_MAX anywhere
+  function shorten(title) {
+    if (title.length <= TITLE_MAX) return title;
+    var short = "";
+    lettersOf(title).every(function (letter) {
+      if (short.length + letter.length > TITLE_MAX - 3) return false;
+      short += letter;
+      return true;
+    });
+    return short.trim() + "...";
+  }
+
+  // Puts the letters that fade out in one span, and the ones after it in another, which room.css
+  // hides. They stay in the page, because other scripts read the titles from there.
+  function fade(title) {
+    if (!title || title.querySelector(".v4c-title-fade")) return;
+    var length = lettersOf(title.textContent.replace(WORDS, "")).length + title.querySelectorAll("img").length;
+    if (length <= TITLE_SHOWN) return;
+    // Emoji get their own span in the title of the playing video (room.js), and get it again after
+    // this. That is why short titles are left alone above, or the two would never stop.
+    $(title).find(".v4c-emoji").each(function () { this.replaceWith(this.textContent); });
+    title.normalize();
+    var parts = []; // [node, letters], where an emote is a picture that counts as one letter
+    var walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    while (walker.nextNode()) {
+      var node = walker.currentNode;
+      if (node.nodeType === 3) {
+        var start = WORDS.exec(node.data);
+        if (start && !parts.length) {
+          node.splitText(start[0].length);
+          walker.nextNode();
+          node = walker.currentNode;
+        }
+        parts.push([node, lettersOf(node.data)]);
+      } else if (node.tagName === "IMG") {
+        parts.push([node, [""]]);
+      }
+    }
+    var from = 0;
+    parts.forEach(function (part) {
+      var node = part[0];
+      var letters = part[1];
+      var pieces = [
+        ["", 0, TITLE_FADE], ["v4c-title-fade", TITLE_FADE, TITLE_SHOWN], ["v4c-title-rest", TITLE_SHOWN, length]
+      ].map(function (piece) {
+        var some = letters.slice(Math.max(piece[1] - from, 0), Math.max(piece[2] - from, 0));
+        if (!some.length) return "";
+        var content = node.nodeType === 3 ? some.join("") : node.cloneNode();
+        if (!piece[0]) return content;
+        var span = document.createElement("span");
+        span.className = piece[0];
+        span.append(content);
+        return span;
+      }).filter(Boolean);
+      from += letters.length;
+      node.replaceWith.apply(node, pieces);
+    });
+  }
+
+  var playing = null; // what CyTube last started
+  var current = document.getElementById("currenttitle");
+
+  function fadeCurrent() {
+    var media = playing || $(queue).children(".queue_active").data("media");
+    if (siteOf(idOf(media))) fade(current);
+  }
+
+  socket.on("changeMedia", function (media) { playing = media; });
+  if (current) new MutationObserver(fadeCurrent).observe(current, { childList: true });
+
   function draw() {
     $(queue).children(".queue_entry").each(function () {
       var media = $(this).data("media");
       if (media && String(media.id).indexOf(SERVICE + "/v/") === 0) {
-        $(this).addClass("v4c-copy source-yt").removeClass("raw-video");
+        var site = siteOf(idOf(media));
+        $(this).addClass("v4c-copy source-yt" + (site ? " v4c-" + site : "")).removeClass("raw-video");
         // For the ones that were there before this file loaded
         $(this).children(".qe_title").attr("href", formatURL(media));
+        if (site) fade($(this).children(".qe_title")[0]);
       }
     });
+    fadeCurrent();
   }
 
   // The list changes after a short animation, and is filled again when it is reloaded

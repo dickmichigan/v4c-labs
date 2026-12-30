@@ -1,6 +1,6 @@
 # Restricted videos
 
-Makes temporary copies of YouTube videos of up to 2 hours that are age-restricted, or blocked in a major region but not in the US, for roitest2 and v4c. Also of TikTok, Twitter, Instagram and Bluesky videos of up to 10 minutes, which only roitest2 asks for so far. Up to 20 videos can be waiting at one time, from all sites together. `server.js` says how it works. `test/restricted.js` is the part in the room. It is its own Fly.io app, apart from the bots.
+Makes temporary copies of YouTube videos of up to 2 hours that are age-restricted, or blocked in a major region but not in the US, for roitest2 and v4c. Also of TikTok, Twitter, Instagram and Bluesky videos of up to 10 minutes. Up to 20 videos can be waiting at one time, from all sites together. `server.js` says how it works. `test/restricted.js` is the part in the room. It is its own Fly.io app, apart from the bots.
 
 `bot-restricted.cjs` goes in the bot of each room. It tells the server when copies leave the playlist, and says how to install it. A room whose bot doesn't have it can't use this, because its copies would be deleted after 10 minutes.
 

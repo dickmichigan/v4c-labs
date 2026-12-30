@@ -652,7 +652,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/compact-bar.js');
 
 /* === RESTRICTED VIDEOS === */
 /* Lets moderators and up add YouTube videos of up to 2 hours that are age-restricted, or blocked
-   in a major region, as temporary raw copies. Delete this line to turn it off. */
+   in a major region, and TikTok, Twitter, Instagram and Bluesky videos of up to 10 minutes, as
+   temporary raw copies. Delete this line to turn it off. SITE_ROOMS in the file is for turning off only
+   the other sites. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/restricted.js');
 
 /* === HIDDEN VIDEO LINKS === */
