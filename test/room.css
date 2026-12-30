@@ -1586,14 +1586,6 @@ nav:has(#logoutform) ~ #mainpage #motdrow { display: none; }
 #messagebuffer.v4c-text-sized :is(.poll-notify, .server-whisper) { font-size: max(8px, 13px + var(--v4c-text-add)); }
 #messagebuffer.v4c-text-sized .timestamp { font-size: max(8px, 8pt + var(--v4c-text-add)); }
 
-/* === NO BLUE LINES ON HOVER === */
-/* The v4c script turns all of a person's messages blue while the mouse is over one of them.
-   This hides that. Messages that mention you keep the v4c stylesheet's own highlight, which
-   the blue would otherwise replace. Delete this section to undo it. */
-#messagebuffer .nick-hover { background-color: transparent !important; }
-#messagebuffer .nick-hover.nick-highlight { background-color: rgba(144, 44, 44, 0.6) !important; }
-html.lightsout #messagebuffer .nick-hover.nick-highlight { background-color: rgba(234, 78, 128, 0.35) !important; }
-
 /* === TYPING ON MOBILE === */
 /* Avoid [class^="..."] and [class*="..."] anywhere in this file. They make the browser restyle
    most of the page whenever any class changes. */

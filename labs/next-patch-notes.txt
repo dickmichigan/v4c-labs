@@ -2,3 +2,4 @@ Patch notes for the next push to ?labs. README.md says how to use them, under te
 Never list the achievements while they are on hold. The last push was 12/29.4.
 
 - On desktop, the small arrow in a user's box moves the box into the user list and back.
+- Holding the mouse over a message in chat highlights everything from that person again.
