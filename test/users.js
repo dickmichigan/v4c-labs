@@ -5,6 +5,11 @@
  * while the mouse is on or near the list or the box. Clicking the name locks the box there
  * until a click outside it.
  *
+ * The small arrow in the box's corner moves it into the user list, under the name, and back
+ * over the chat. The choice is saved in the viewer's browser. In the list, the box is as wide
+ * as the list, up to its normal width. While the list is narrower than DOCK_MIN, the box shows
+ * over the chat, without the arrow, whatever the choice is.
+ *
  * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
  * opens that user's box over the messages. So does holding a name in the chat, while a tap on
  * one types it in the chat box, which reuse.js does. While a box
@@ -49,6 +54,10 @@
     var COLUMN = 110; // desktop width of one column of options
     var MIN_COLUMN = 96;
     var MAX_COLUMNS = 4;
+    var DOCK_KEY = CHANNEL.name + "_userBoxInList"; // saved as "1" while the choice is the list
+    var DOCK_MIN = 90; // px, the narrowest list that the box goes in
+    var SLIM = 110; // px, a box in the list narrower than this has less space inside its edges
+    var DOCK_DELAY = 120; // ms the mouse rests on a name before the box covers the ones below it
     var GRACE = 16; // px around the list and the box where the mouse still keeps it open
     var RETURN_DELAY = 150; // ms before names switch again after moving from the box to the list
     var HOLD_TIME = 450; // ms that a name in the chat is held on phones to open the box
@@ -62,6 +71,8 @@
     var keepKeyboard = false; // the current tap shouldn't close the phone's keyboard
     var hold = null; // while a name in the chat is held: { name, x, y, timer }
     var held = false; // the box was just opened by holding, so letting go shouldn't press anything
+    var inList = loadChoice(); // the viewer's choice, even while the list is too narrow for it
+    var moved = null; // where the mouse was when the arrow was clicked: { x, y }
     var user = null; // { entry, name, menu, options, expanded, locked, top } for the open box
 
     function isWide() { return document.body.classList.contains(WIDE); }
@@ -158,9 +169,61 @@
       user.options = optionLabels(user.menu);
       box.textContent = "";
       box.appendChild(buildHeader(entry));
+      box.appendChild(buildArrow());
       var bio = buildBio(entry);
       if (bio) box.appendChild(bio);
       box.appendChild(buildOptions());
+    }
+
+    /* --- In the user list or over the chat --- */
+
+    function loadChoice() {
+      try { return localStorage.getItem(DOCK_KEY) === "1"; } catch (e) { return false; }
+    }
+
+    function saveChoice() {
+      try {
+        if (inList) localStorage.setItem(DOCK_KEY, "1");
+        else localStorage.removeItem(DOCK_KEY);
+      } catch (e) {}
+    }
+
+    function canDock() { return !phone.matches && list.offsetWidth >= DOCK_MIN; }
+
+    function buildArrow() {
+      var arrow = make("button", "v4c-user-arrow");
+      arrow.type = "button";
+      arrow.addEventListener("mousedown", function (e) { e.preventDefault(); }); // keeps the cursor in the chat box
+      arrow.addEventListener("click", function (e) {
+        inList = !inList;
+        saveChoice();
+        moved = { x: e.clientX, y: e.clientY };
+        user.top = levelWith(user.entry[0]);
+        box.scrollTop = 0;
+        place();
+      });
+      return arrow;
+    }
+
+    // The top of a box over the chat whose name is level with this one in the list
+    function levelWith(item) {
+      var row = item.getBoundingClientRect();
+      return row.top + row.height / 2 - NAME_MIDDLE - chat.getBoundingClientRect().top;
+    }
+
+    // The arrow is at the edge between the list and the chat, and points across it
+    function placeArrow(docked, listOnRight) {
+      var shown = canDock();
+      var arrow = box.querySelector(".v4c-user-arrow");
+      arrow.title = docked ? "Show over the chat" : "Show in the user list";
+      box.classList.toggle("v4c-docked", docked);
+      box.classList.remove("v4c-slim");
+      box.classList.toggle("v4c-arrow-left", shown && docked === listOnRight);
+      box.classList.toggle("v4c-arrow-right", shown && docked !== listOnRight);
+    }
+
+    function onListScroll() {
+      if (box && inList && canDock()) place();
     }
 
     function fitBio() {
@@ -181,7 +244,10 @@
         user.entry = entry;
       }
       var menu = user.entry.find(".user-dropdown")[0];
-      if (menu === user.menu && optionLabels(menu) === user.options) return;
+      if (menu === user.menu && optionLabels(menu) === user.options) {
+        onListScroll(); // the name may have moved
+        return;
+      }
       var scrolled = box.scrollTop;
       fill();
       place();
@@ -202,7 +268,28 @@
         if (listOnRight) right = Math.min(right, users.left);
         else left = Math.max(left, users.right);
       }
-      if (phone.matches) {
+      var docked = inList && canDock();
+      placeArrow(docked, listOnRight);
+      if (docked) {
+        // Under the name, or above it if there is only room there. The box scrolls if there is
+        // room in neither place.
+        var row = user.entry[0].getBoundingClientRect();
+        var listTop = users.top + list.clientTop;
+        var listBottom = listTop + list.clientHeight;
+        if (row.bottom <= listTop || row.top >= listBottom) { // scrolled out of sight
+          closeBox();
+          return;
+        }
+        var inside = Math.min(list.clientWidth, 2 * COLUMN + 20);
+        box.classList.toggle("v4c-slim", inside < SLIM);
+        setBox(users.left + list.clientLeft, row.bottom, inside, "auto",
+          inside >= 2 * MIN_COLUMN + 20 ? 2 : 1);
+        var below = listBottom - row.bottom;
+        var above = row.top - listTop;
+        var under = box.offsetHeight <= below || below >= above;
+        box.style.maxHeight = (under ? below : above) + "px";
+        if (!under) box.style.top = row.top - box.offsetHeight - from.top - chat.clientTop + "px";
+      } else if (phone.matches) {
         // Covers the messages exactly, up to the edge of the list
         setBox(left, area.top, right - left, area.height + "px", 2);
       } else {
@@ -234,8 +321,7 @@
 
     function openBox(entry, locked) {
       // Before closing the last one, or the browser has to lay out the page twice
-      var row = entry[0].getBoundingClientRect();
-      var top = row.top + row.height / 2 - NAME_MIDDLE - chat.getBoundingClientRect().top;
+      var top = levelWith(entry[0]);
       closeBox();
       user = { entry: entry, name: entry.data("name"), expanded: false, top: top };
       box = make("div");
@@ -259,6 +345,7 @@
       $(box).remove();
       box = null;
       user = null;
+      moved = null;
       document.body.classList.remove("v4c-user-shown");
     }
 
@@ -359,6 +446,7 @@
 
     function onDesktopClick(e) {
       if (box && box.contains(e.target)) return;
+      if (box && e.target.closest("#v4c-rz")) return; // dragging the edge of the list
       var item = list.contains(e.target) && e.target.closest(".userlist_item");
       // Holding Shift gets the browser's own menu, as it does in CyTube
       if (!item || e.shiftKey) {
@@ -377,13 +465,17 @@
     // names at once, except for a moment after the mouse comes back from the box.
     function onHover(e) {
       if (phone.matches || e.pointerType !== "mouse" || e.buttons || (box && user.locked)) return;
+      // Moving the box with its arrow can leave the mouse on someone else's name
+      if (moved && Math.hypot(e.clientX - moved.x, e.clientY - moved.y) < HOLD_SLOP) return;
+      moved = null;
       pointed = e.target.closest(".userlist_item");
-      if (box && fromBox) {
+      var docked = inList && canDock();
+      if (docked || (box && fromBox)) {
         stopReturn();
         returning = setTimeout(function () {
           returning = 0;
           showPointed();
-        }, RETURN_DELAY);
+        }, box && fromBox ? RETURN_DELAY : DOCK_DELAY);
       }
       fromBox = false;
       if (!returning) showPointed();
@@ -475,6 +567,7 @@
     document.addEventListener("pointerup", stopHold, true);
     document.addEventListener("pointercancel", stopHold, true); // the messages are being scrolled
     list.addEventListener("touchmove", onSwipe, { passive: false });
+    list.addEventListener("scroll", onListScroll);
     list.addEventListener("pointerover", onHover);
     list.addEventListener("pointerleave", stopReturn);
     document.addEventListener("pointermove", followMouse, true);
@@ -505,6 +598,7 @@
         document.removeEventListener("pointerup", stopHold, true);
         document.removeEventListener("pointercancel", stopHold, true);
         list.removeEventListener("touchmove", onSwipe);
+        list.removeEventListener("scroll", onListScroll);
         list.removeEventListener("pointerover", onHover);
         list.removeEventListener("pointerleave", stopReturn);
         document.removeEventListener("pointermove", followMouse, true);

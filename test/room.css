@@ -623,7 +623,42 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   scrollbar-width: thin;
   scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
 }
-#v4c-user.v4c-locked { background: #111316; }
+#v4c-user.v4c-locked, #v4c-user.v4c-docked { background: #111316; }
+/* The arrow that moves the box into the user list and back. The line for dragging the list's
+   edge covers the first 6px of the box, so the arrow is just past that. */
+.v4c-user-arrow { display: none; }
+:is(.v4c-arrow-left, .v4c-arrow-right) > .v4c-user-arrow {
+  position: absolute;
+  top: 3px;
+  display: block;
+  width: 16px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0.35;
+}
+.v4c-user-arrow:hover { opacity: 0.9; }
+.v4c-arrow-left > .v4c-user-arrow { left: 6px; }
+.v4c-arrow-right > .v4c-user-arrow { right: 2px; }
+.v4c-user-arrow::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 10px;
+  margin: auto;
+  background: #ddd;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.v4c-arrow-left > .v4c-user-arrow::before { transform: scaleX(-1); }
+.v4c-arrow-left > .v4c-user-header { padding-left: 14px; }
+.v4c-arrow-right > .v4c-user-header { padding-right: 12px; }
+/* In a narrow list, the arrow and the picture go above the name, and there is less space at the edges */
+#v4c-user.v4c-slim { padding: 6px 3px; font-size: 12px; line-height: 16px; scrollbar-width: none; }
+.v4c-slim > .v4c-user-header { flex-direction: column; gap: 4px; padding: 14px 0 0 3px; }
+.v4c-slim > .v4c-user-header > div { width: 100%; }
+.v4c-slim > .v4c-user-header strong { font-size: 13px; }
+.v4c-slim > .v4c-user-options button { padding: 3px 0; font-size: 11px; line-height: 14px; }
 .v4c-user-header { display: flex; align-items: flex-start; gap: 8px; }
 .v4c-user-header img { flex: none; width: 48px; height: 48px; object-fit: cover; }
 .v4c-user-header > div { min-width: 0; overflow-wrap: anywhere; }
