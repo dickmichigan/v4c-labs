@@ -11,7 +11,9 @@
  * Videos of up to 10 minutes from the sites in SITES work the same way, from the links that those
  * sites and their apps give, because CyTube can't play them at all. They are only in the rooms in
  * SITE_ROOMS. These links never go to CyTube, only the finished copy does. The service opens the
- * short ones.
+ * short ones. Their titles are the text of the post, so they are cut to TITLE_MAX letters, for everyone
+ * and for good. The playlist and the title of the playing video only show TITLE_SHOWN of those, and
+ * the last ones fade out.
  *
  * Copies look like YouTube videos with a purple icon, or the one of their site, from the RESTRICTED
  * VIDEOS section of room.css. Everywhere the room shows their link, it is the one of the original video.
@@ -35,7 +37,7 @@
   if (["roitest2", "v4c"].indexOf(CHANNEL.name.toLowerCase()) < 0) return;
   window.RoomRestricted = true;
 
-  var SITE_ROOMS = ["roitest2"];
+  var SITE_ROOMS = ["roitest2", "v4c"];
   // The service has the same ones. ids and page are for the ID in a copy's link.
   var SITES = {
     tiktok: { name: "TikTok", hosts: ["tiktok.com"], ids: /^\d{15,20}$/, page: function (id) {
@@ -54,6 +56,9 @@
     } }
   };
   var SERVICE = "https://roitest2-videos-4d8b8c.fly.dev";
+  var TITLE_MAX = 40; // letters that a copy from SITES is added with, and the "..." is part of them
+  var TITLE_FADE = 30; // letters before the fade
+  var TITLE_SHOWN = 33; // letters until the end of the fade
   var MIN_RANK = 2; // moderator
   var REGIONS = ["US", "CA", "GB", "AU", "DE", "JP", "RU"]; // the service has the same ones
   var ASK_EVERY = 1000; // ms, until the copy is ready
@@ -267,7 +272,8 @@
     // Always temporary, so that it leaves the playlist after it plays, and CyTube doesn't keep its
     // link in the room's library
     socket.emit("queue", {
-      id: copy.url, type: "fi", title: copy.title, pos: asked[id], temp: true
+      id: copy.url, type: "fi", pos: asked[id], temp: true,
+      title: siteOf(idOf({ id: copy.url })) ? shorten(copy.title) : copy.title
     });
   }
 
@@ -351,6 +357,87 @@
     return originalOf(media) || format.apply(this, arguments);
   };
 
+  /* --- Short titles for the copies from SITES --- */
+
+  // CyTube puts these before the title of the playing video, until the v4c script takes them away
+  var WORDS = /^Currently Playing: /;
+
+  // The letters of a text. An emoji can be many characters long, and is one letter.
+  function lettersOf(text) {
+    if (!window.Intl || !Intl.Segmenter) return Array.from(text);
+    return Array.from(new Intl.Segmenter().segment(text), function (part) { return part.segment; });
+  }
+
+  // Counts characters and not letters, so that it is never longer than TITLE_MAX anywhere
+  function shorten(title) {
+    if (title.length <= TITLE_MAX) return title;
+    var short = "";
+    lettersOf(title).every(function (letter) {
+      if (short.length + letter.length > TITLE_MAX - 3) return false;
+      short += letter;
+      return true;
+    });
+    return short.trim() + "...";
+  }
+
+  // Puts the letters that fade out in one span, and the ones after it in another, which room.css
+  // hides. They stay in the page, because other scripts read the titles from there.
+  function fade(title) {
+    if (!title || title.querySelector(".v4c-title-fade")) return;
+    var length = lettersOf(title.textContent.replace(WORDS, "")).length + title.querySelectorAll("img").length;
+    if (length <= TITLE_SHOWN) return;
+    // Emoji get their own span in the title of the playing video (room.js), and get it again after
+    // this. That is why short titles are left alone above, or the two would never stop.
+    $(title).find(".v4c-emoji").each(function () { this.replaceWith(this.textContent); });
+    title.normalize();
+    var parts = []; // [node, letters], where an emote is a picture that counts as one letter
+    var walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    while (walker.nextNode()) {
+      var node = walker.currentNode;
+      if (node.nodeType === 3) {
+        var start = WORDS.exec(node.data);
+        if (start && !parts.length) {
+          node.splitText(start[0].length);
+          walker.nextNode();
+          node = walker.currentNode;
+        }
+        parts.push([node, lettersOf(node.data)]);
+      } else if (node.tagName === "IMG") {
+        parts.push([node, [""]]);
+      }
+    }
+    var from = 0;
+    parts.forEach(function (part) {
+      var node = part[0];
+      var letters = part[1];
+      var pieces = [
+        ["", 0, TITLE_FADE], ["v4c-title-fade", TITLE_FADE, TITLE_SHOWN], ["v4c-title-rest", TITLE_SHOWN, length]
+      ].map(function (piece) {
+        var some = letters.slice(Math.max(piece[1] - from, 0), Math.max(piece[2] - from, 0));
+        if (!some.length) return "";
+        var content = node.nodeType === 3 ? some.join("") : node.cloneNode();
+        if (!piece[0]) return content;
+        var span = document.createElement("span");
+        span.className = piece[0];
+        span.append(content);
+        return span;
+      }).filter(Boolean);
+      from += letters.length;
+      node.replaceWith.apply(node, pieces);
+    });
+  }
+
+  var playing = null; // what CyTube last started
+  var current = document.getElementById("currenttitle");
+
+  function fadeCurrent() {
+    var media = playing || $(queue).children(".queue_active").data("media");
+    if (siteOf(idOf(media))) fade(current);
+  }
+
+  socket.on("changeMedia", function (media) { playing = media; });
+  if (current) new MutationObserver(fadeCurrent).observe(current, { childList: true });
+
   function draw() {
     $(queue).children(".queue_entry").each(function () {
       var media = $(this).data("media");
@@ -359,8 +446,10 @@
         $(this).addClass("v4c-copy source-yt" + (site ? " v4c-" + site : "")).removeClass("raw-video");
         // For the ones that were there before this file loaded
         $(this).children(".qe_title").attr("href", formatURL(media));
+        if (site) fade($(this).children(".qe_title")[0]);
       }
     });
+    fadeCurrent();
   }
 
   // The list changes after a short animation, and is filled again when it is reloaded

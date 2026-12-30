@@ -111,6 +111,9 @@
         "Hovering over a message in chat highlights all of that person's messages.",
         "Fixed polls and the scratch pad stretching too wide."
       ]
+    ] },
+    { date: "12/30", updates: [
+      ["Added tentative support for Twitter, TikTok, Bluesky and Instagram videos (moderators only for now until I can measure the server costs)."]
     ] }
   ];
 
