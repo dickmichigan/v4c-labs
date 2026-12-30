@@ -56,9 +56,9 @@
     } }
   };
   var SERVICE = "https://roitest2-videos-4d8b8c.fly.dev";
-  var TITLE_MAX = 40; // letters that a copy from SITES is added with, and the "..." is part of them
-  var TITLE_FADE = 30; // letters before the fade
-  var TITLE_SHOWN = 33; // letters until the end of the fade
+  var TITLE_MAX = 30; // letters that a copy from SITES is added with, and the "..." is part of them
+  var TITLE_FADE = 20; // letters before the fade
+  var TITLE_SHOWN = 23; // letters until the end of the fade
   var MIN_RANK = 2; // moderator
   var REGIONS = ["US", "CA", "GB", "AU", "DE", "JP", "RU"]; // the service has the same ones
   var ASK_EVERY = 1000; // ms, until the copy is ready
