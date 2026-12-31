@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-31-betterer-polls` | Betterer Polls, the labs option that switches all of the 12/31 poll changes on or off (`betterer-polls.js`): Poll History with Copy, the tidier polls and the box for making a poll with images and timeouts. Also the pictures behind poll notices (`alerts.js`) and the fading banner, plus everything before it. Also in `labs/` under the same name, published as 12/31.2, without the achievements |
 | `2026-12-31-poll-layout` | Tidier polls, with the x beside the title, the label in the corner, and Copy and End Poll as outlines above it (`room.css`), plus everything before it. The one below is from before it, and has the Poll History bar's first look |
 | `2026-12-31-poll-history` | Poll History, the bar with the last 10 closed polls (`poll-history.js`, `room.css`), plus everything before it. The one below is from just before it |
 | `2026-12-31-spread-pulse` | The `$spreaduser` line softly pulsing twice when the spread is done (`spread.js`, `room.css`), plus everything before it. The one below is from just before it |
@@ -97,7 +98,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`. `labs/` is different: it holds the versions published to `?labs`, which `labs/publish.sh --restore NAME` puts back.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js`, `achievements.js`, `update.js`, `patch-notes.js`, `playlist-buttons.js`, `playlist-drag.js`, `playlist-names.js`, `playlist-number.js`, `poll-history.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js`, `achievements.js`, `update.js`, `patch-notes.js`, `playlist-buttons.js`, `playlist-drag.js`, `playlist-names.js`, `playlist-number.js`, `poll-history.js`, `betterer-polls.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 

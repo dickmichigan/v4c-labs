@@ -483,8 +483,9 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not(:last-child) { margin-bottom: 0; }
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well + .well { border-top: 1px solid rgba(255, 255, 255, 0.1); }
 
-/* See-through so the banner shows, then solid while the mouse is over the poll or
-   someone is typing in it. Only the panel is see-through, so the text stays clear.
+/* See-through so the banner shows, and a bit less while the mouse is over the poll or
+   someone is typing in it, or solid with Betterer Polls off. Only the panel is see-through, so the text
+   stays clear.
    Polls that the v4c script gives their own background are left alone. */
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]) {
   opacity: 1;
@@ -495,19 +496,265 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]):focus-within {
   background-color: rgb(28, 30, 34);
 }
+:where(html:not(.v4c-old-polls)) :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]):hover,
+:where(html:not(.v4c-old-polls)) :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]):focus-within {
+  background-color: rgba(28, 30, 34, 0.7);
+}
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well.muted:not([style*="background"]):not(:hover) > * { opacity: 0.8; }
 
-/* Behind a poll that is taller than the banner, fade out the banner's bottom edge */
-:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap:has(> .well)::before {
+/* === POLL BANNER FADE === */
+/* Behind a poll that is taller than the banner, the banner fades out to see-through towards its bottom
+   edge. The taller the poll, the longer the fade, up to 60% of the banner, and a poll of the banner's own
+   height has none. #pollwrap can't fade its own background without fading the polls, so its ::before
+   shows the same picture instead, as tall as the main poll. Browsers without anchor() use the height of
+   everything in the box. Delete this section to undo it. */
+#leftpane-inner #pollwrap.col-lg-12.col-md-12 {
+  isolation: isolate; /* keeps the picture behind the polls, and in front of the box */
+  background-size: 0 0 !important;
+}
+#leftpane-inner #pollwrap > .well:first-child:not(#v4c-poll-history) { anchor-name: --v4c-main-poll; }
+#leftpane-inner #pollwrap::before {
+  --v4c-height: var(--v4c-banner, 33.25cqw);
+  --v4c-fade: linear-gradient(#000 calc(var(--v4c-height) - min(100% - var(--v4c-height), 0.6 * var(--v4c-height))), transparent var(--v4c-height));
   content: "";
   position: absolute;
+  z-index: -1;
   top: 0;
+  bottom: 0;
+  bottom: anchor(--v4c-main-poll bottom, 0px);
   left: 0;
   right: 0;
-  height: 37cqw;
-  max-height: 100%; /* or it adds a scrollbar to short polls */
-  background: linear-gradient(transparent 25cqw, #14161a 33cqw);
+  border-radius: inherit;
+  background: inherit;
+  background-color: transparent;
+  background-size: 100% auto;
+  background-attachment: scroll; /* it already scrolls with the polls */
+  -webkit-mask-image: var(--v4c-fade);
+  mask-image: var(--v4c-fade);
+  pointer-events: none;
 }
+#leftpane-inner #pollwrap:has(> #v4c-poll-history:first-child)::before { -webkit-mask-image: none; mask-image: none; } /* no main poll */
+
+/* === POLL HISTORY === */
+/* The bar under the main poll that opens and closes the old ones (poll-history.js). It is a .well, as
+   the polls are, so it has their colors, corners and spacing in every theme. With no main poll, the
+   banner keeps its place above the bar. Delete this section, and the line in room.js that loads that
+   file, to undo it. */
+#leftpane-inner #pollwrap > #v4c-poll-history {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+}
+#leftpane-inner #pollwrap > #v4c-poll-history:first-child { margin-top: var(--v4c-banner, 33.25cqw); }
+#leftpane-inner #pollwrap > #v4c-poll-history:last-child { margin-bottom: 0; }
+.v4c-pregorian #v4c-poll-history { opacity: 0.9; } /* as v4c has its open polls */
+.v4c-pregorian #v4c-poll-history:is(:hover, :focus-visible) { opacity: 0.94; } /* and as they have here */
+#v4c-poll-history[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.v4c-old-poll h3 { overflow-wrap: anywhere; }
+
+/* === POLL SPACING === */
+/* The same 16px around a poll's text, the "Polled by" label in the bottom right corner, and a small x
+   in the top left one, inside the 16px, so it takes no room from the title. Options line up: long ones continue under their
+   own text, and the box with the votes keeps its size when it is picked. Works for the old
+   polls under Poll History too, and not for the box that makes a poll. Delete this section to undo it,
+   along with MODERATOR POLL BUTTONS, which needs it. Both are part of Betterer Polls (betterer-polls.js),
+   and with that off the page has the class v4c-old-polls. */
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu, #v4c-poll-history) {
+  position: relative;
+  padding: 16px 16px 34px; /* the bottom has room for the label */
+}
+:where(html:not(.v4c-old-polls)) #pollwrap#pollwrap > .well:not(.poll-menu) > .close.pull-right {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 18px;
+  text-align: center;
+  transition: opacity 0.15s;
+}
+@media (hover: hover) { /* it shows only while the mouse is over the poll. Touchscreens always have it */
+  :where(html:not(.v4c-old-polls)) #pollwrap#pollwrap > .well:not(.poll-menu):not(:hover) > .close.pull-right:not(:focus-visible) { opacity: 0; }
+}
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > h3 { margin: 0 0 12px; }
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .option { margin-top: 6px; padding-left: 44px; }
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > h3 + .option { margin-top: 0; }
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .option > button {
+  min-width: 34px;
+  height: 28px;
+  margin: 0 10px 0 -44px;
+  padding: 0 6px;
+}
+:where(html:not(.v4c-old-polls)) #pollwrap#pollwrap > .well:not(.poll-menu) > .label.pull-right {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px 0 0;
+  border-bottom-right-radius: inherit; /* the poll's own corner, which is square on phones */
+}
+
+/* === MODERATOR POLL BUTTONS === */
+/* Copy and End Poll, which only moderators have, are in the top right corner of a poll, and the title's
+   first line stops before them. They are outlines, and filled under the mouse. The v4c script's Copy reads
+   the poll from the box it is directly in, so the buttons stay where they are in the page and only show in
+   another place. Other viewers' polls don't change. Delete this section to undo it. */
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .btn.pull-right:not([style*="none"]) ~ h3::before { /* keeps the title off them */
+  content: "";
+  float: right;
+  width: 46px; /* only Copy, on closed polls */
+  height: 18px; /* only the first line. The others run under them */
+}
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .btn.btn-danger.pull-right ~ h3::before { width: 116px; }
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right {
+  --v4c-line: #ee5f5b;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 64px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--v4c-line) !important;
+  background: transparent none;
+  color: var(--v4c-line);
+  text-shadow: none;
+}
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .btn.pull-right.copy { --v4c-line: #c873ff; width: 48px; }
+:where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .btn-danger.pull-right + .copy.copy { right: 76px; } /* left of End Poll */
+/* The old polls under Poll History */
+:where(html:not(.v4c-old-polls)) #leftpane-inner #pollwrap > .v4c-old-poll.well > .btn.pull-right.copy {
+  z-index: 1; /* faded titles would cover it */
+  opacity: 1;
+}
+/* v4c fades old polls to 40% as a whole. This fades everything but Copy by the same amount. */
+:where(html:not(.v4c-old-polls)) .v4c-pregorian #leftpane-inner #pollwrap > .v4c-old-poll.well {
+  opacity: 1;
+  border-color: rgba(13, 13, 13, 0.4) !important;
+  background-color: rgba(32, 33, 34, 0.4) !important;
+}
+:where(html:not(.v4c-old-polls)) .v4c-pregorian #pollwrap > .v4c-old-poll.well > :not(.copy) { opacity: 0.4; }
+/* The colors they had before. On a touchscreen they fill only while pressed, or they would stay filled. */
+@media (hover: hover) {
+  :where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right:hover {
+    border-color: transparent !important;
+    background: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49) border-box;
+    color: #fff;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
+  }
+  :where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .btn.pull-right.copy:hover { background-image: linear-gradient(#8849ff, #d157ff 60%, #ec30e9); }
+}
+@media (hover: none) {
+  :where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right:active {
+    border-color: transparent !important;
+    background: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49) border-box;
+    color: #fff;
+  }
+  :where(html:not(.v4c-old-polls)) #pollwrap > .well:not(.poll-menu) > .btn.pull-right.copy:active { background-image: linear-gradient(#8849ff, #d157ff 60%, #ec30e9); }
+}
+
+/* === NEW POLL BOX === */
+/* The box that makes a poll (new-poll.js). Cancel is at the top right, in line with the right edge of
+   the title's box, in the style of End Poll above and a bit smaller. Under the title are the button and
+   the box for an image link. The list of timeouts is 11 times tall, from 0:00 to 5:00, and 3:00 is green.
+   new-poll.js needs this section, and adds the class v4c-poll-menu while Betterer Polls is on. */
+#pollwrap > .well.poll-menu.v4c-poll-menu { position: relative; padding: 18px; }
+/* Spacing: 6px under a heading, 8px between things that belong together, and 18px between sections */
+#pollwrap > .poll-menu.v4c-poll-menu > strong { display: block; margin: 18px 0 6px; line-height: 20px; }
+#pollwrap > .poll-menu.v4c-poll-menu > .btn-danger + strong { margin-top: 0; }
+#pollwrap > .poll-menu.v4c-poll-menu > p { margin: 0 0 8px; }
+#pollwrap > .poll-menu.v4c-poll-menu > :is(input, .v4c-poll-image, .v4c-poll-timeout) { margin: 0; }
+#pollwrap > .poll-menu.v4c-poll-menu > .poll-menu-option + .poll-menu-option { margin-top: 8px; }
+#pollwrap > .poll-menu.v4c-poll-menu > :is(.v4c-poll-image-button, .v4c-poll-image, .v4c-poll-image-error, .checkbox, .poll-menu-option + .btn) { margin: 8px 0 0; }
+#pollwrap > .poll-menu.v4c-poll-menu > .v4c-poll-timeout + .checkbox { margin-top: 18px; } /* the same as below them */
+#pollwrap > .poll-menu.v4c-poll-menu > .checkbox > label { min-height: 20px; padding-top: 0; padding-bottom: 0; }
+#pollwrap > .poll-menu.v4c-poll-menu > .btn-block { margin: 18px 0 0; }
+/* Dark Room Theme leaves no edge on these two, which makes them look indented */
+.lightsout #pollwrap > .poll-menu.v4c-poll-menu > :is(.v4c-poll-image-button, .poll-menu-option + .btn) { border: 1px solid #161616 !important; } /* the text boxes' background */
+#pollwrap > .well.poll-menu.v4c-poll-menu > .btn-danger.pull-right.pull-right {
+  position: absolute;
+  top: 14px; /* as far from the title's box as the heading */
+  right: 18px; /* the padding of the box */
+  width: 54px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #ee5f5b !important;
+  background: transparent none;
+  color: #ee5f5b;
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: none;
+}
+@media (hover: hover) {
+  #pollwrap > .well.poll-menu.v4c-poll-menu > .btn-danger.pull-right.pull-right:hover {
+    border-color: transparent !important;
+    background: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49) border-box;
+    color: #fff;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
+  }
+}
+@media (hover: none) { /* only while pressed, as with End Poll */
+  #pollwrap > .well.poll-menu.v4c-poll-menu > .btn-danger.pull-right.pull-right:active {
+    border-color: transparent !important;
+    background: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49) border-box;
+    color: #fff;
+  }
+}
+.poll-menu.v4c-poll-menu > .v4c-poll-image-button { display: block; }
+.poll-menu.v4c-poll-menu > .v4c-poll-image {
+  height: 38px;
+  overflow: hidden;
+  white-space: nowrap;
+  resize: none;
+}
+.v4c-poll-timeout { position: relative; }
+.v4c-poll-timeout > button { text-align: left; }
+.v4c-poll-timeout > button::after { /* the arrow */
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  margin-top: -2px;
+  border: 5px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+}
+#v4c-poll-times {
+  --v4c-row: 26px;
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(11 * var(--v4c-row) + 2px); /* and its border */
+  margin: 2px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 4px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+#v4c-poll-times > li { height: var(--v4c-row); padding: 0 12px; line-height: var(--v4c-row); cursor: pointer; }
+#v4c-poll-times > .v4c-poll-recommended { background-color: rgba(98, 196, 98, 0.18); }
+#v4c-poll-times > .v4c-poll-marked { background-color: rgba(128, 128, 128, 0.3); }
+#v4c-poll-times > .v4c-poll-recommended.v4c-poll-marked { background-color: rgba(98, 196, 98, 0.32); }
+@media (hover: none) { #v4c-poll-times { --v4c-row: 32px; } } /* easier to tap */
 
 /* === POLL AND SCRATCH PAD WIDTH === */
 /* On desktop, polls and the scratch pad stop growing at 560px when their column is dragged wider, and
@@ -2243,6 +2490,14 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
 }
 */
 
+/* === SPREADING A USER'S VIDEOS === */
+/* The line in chat for a $spreaduser glows softly twice once it is done. spread.js adds the class.
+   Delete this section to undo only the glow. */
+#messagebuffer .v4c-spread-done .mv { animation: v4c-spread-done 1.2s ease-in-out 2; }
+@keyframes v4c-spread-done {
+  50% { filter: brightness(1.35) drop-shadow(0 0 5px rgba(215, 116, 255, 0.75)); }
+}
+
 /* === CHAT NOTICES === */
 /* The x on the notices in chat, and the yellow outline around the chat for a new poll, which only
    shows for those who turn on Annoying Alerts. Both are made by alerts.js. Delete this section,
@@ -2274,6 +2529,29 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
   max-height: 26px; /* one line of a poll's text */
 }
 .poll-notify.v4c-notice { cursor: pointer; }
+/* The v4c script draws a poll's outline as a border-image, which browsers piece together with visible
+   breaks near the corners when the page is zoomed or Windows scales the screen. This draws the same
+   fading outline as one piece. */
+@supports (mask-composite: exclude) {
+  #messagebuffer > .poll-notify.v4c-notice { padding: 1px 27px; border: 0; } /* the same size without a border */
+  .poll-notify > .v4c-notice-close { margin: 1px; }
+  .poll-notify.v4c-notice::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    background: linear-gradient(rgba(255, 128, 0, 0.8), rgba(255, 128, 0, 0.1)) border-box;
+    mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box;
+    mask-composite: exclude; /* leaves only the border */
+    pointer-events: none;
+  }
+}
+/* The poll's picture, as wide as the notice and cut off at the bottom. The box's dark orange
+   goes over it, which also keeps the text readable. Higher last numbers show less of the picture. */
+#messagebuffer > .poll-notify.v4c-poll-picture {
+  background: linear-gradient(rgba(74, 37, 0, 0.75), rgba(40, 20, 0, 0.72)), var(--v4c-poll-picture) top center / cover no-repeat;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 6px #000;
+}
 
 /* The lines: people joining and leaving. The margins give a larger area to click without making
    the line taller. */
@@ -2523,6 +2801,7 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
 }
 .v4c-pregorian #pollwrap > .well { margin-right: 0; }
+:where(html:not(.v4c-old-polls)) .v4c-pregorian #pollwrap > .well.active:hover { opacity: 0.94 !important; } /* from 0.9. The v4c script's own is 1 */
 .v4c-pregorian #pollwrap > .well:first-child { min-height: var(--v4c-banner); }
 
 /* On phones and other narrow windows, which have Gregorian's look and both of these classes: smaller

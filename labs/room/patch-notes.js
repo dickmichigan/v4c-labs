@@ -119,6 +119,9 @@
       [
         "Fixed $spreaduser spamming walls of purple text in chat.",
         "Started cleaning up the room's billion settings menus with the 'Cleaner Menus' option. This is a work in progress and will change over time along with other updates. For now, the Audio and Hide menus have been consolidated into Client Settings as their own tabs."
+      ],
+      [
+        "Updated polls with the 'Betterer Polls' option. Making polls with images should be easier and everything should look a little tidier. Poll history now saves between refreshes."
       ]
     ] }
   ];

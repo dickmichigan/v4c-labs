@@ -612,14 +612,25 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-count.js
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/polls.js');
 
+/* === BETTERER POLLS === */
+/* The labs menu option for the changes to polls below and in room.css. Delete this line to remove the
+   option and leave them on. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/betterer-polls.js');
+
 /* === NEW POLL BOX === */
-/* The box for making a poll opens with 5 options, and on phones the page moves down to it. Delete
-   this line to undo it. */
+/* The box for making a poll opens with 5 options, an image button and a list of timeouts, and on
+   phones the page moves down to it. Delete this line, and the NEW POLL BOX section of room.css, to
+   undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/new-poll.js');
+
+/* === POLL HISTORY === */
+/* A bar under the main poll that shows and hides the last 10 closed polls, which are kept in the
+   database. Delete this line, and the POLL HISTORY section of room.css, to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/poll-history.js');
 
 /* === SPREADING A USER'S VIDEOS === */
 /* One purple line in chat for a whole $spreaduser, in place of one for every video that it moves.
-   Delete this line to undo it. */
+   Delete this line, and the SPREADING A USER'S VIDEOS section of room.css, to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/spread.js');
 
 /* === CHAT NOTICES === */
