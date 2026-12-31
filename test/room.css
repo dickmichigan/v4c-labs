@@ -1535,21 +1535,34 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queu
   top: 1px; /* on the same line as the title's letters */
   margin: 0 17px 0 4px;
   padding: 0 4px; /* room for the last letter's slant and the pulse */
-  color: #c8c8c8;
+  color: #e4e4e4;
   font-size: 11px;
   font-style: italic;
   line-height: 24px;
   white-space: nowrap;
   cursor: default;
 }
+#v4c-claim svg { /* the shovel, slanted like the name */
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  overflow: visible;
+  vertical-align: -1.5px;
+  transform: skewX(-14deg);
+}
 /* A claim while the video plays: one pulse, and a green shine that crosses the letters */
 #v4c-claim.v4c-claim-new {
-  background: linear-gradient(115deg, #c8c8c8 42%, #5dff7f 50%, #c8c8c8 58%) 100% 0 / 300% 100% no-repeat;
+  background: linear-gradient(115deg, #e4e4e4 42%, #5dff7f 50%, #e4e4e4 58%) 100% 0 / 300% 100% no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   transform-origin: left center;
   animation: v4c-claim-pulse 0.7s ease-in-out, v4c-claim-shine 1.6s ease-in-out;
+}
+#v4c-claim.v4c-claim-new svg { animation: v4c-claim-shovel 1.6s ease-in-out; }
+@keyframes v4c-claim-shovel { /* green as the shine passes it */
+  20%, 50% { color: #e4e4e4; }
+  35% { color: #5dff7f; }
 }
 @keyframes v4c-claim-pulse {
   from { opacity: 0; transform: scale(1); }
@@ -1561,6 +1574,7 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queu
 }
 @media (prefers-reduced-motion: reduce) {
   #v4c-claim.v4c-claim-new { animation: none; background: none; -webkit-text-fill-color: currentcolor; }
+  #v4c-claim.v4c-claim-new svg { animation: none; }
 }
 
 /* === RESTRICTED VIDEOS === */

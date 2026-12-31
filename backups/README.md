@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-31-claim-flair` | Claim Flair, the labs option with a claimed video's top emote and claimer beside its title (`claim-flair.js`, `room.css`), plus everything before it. It needs the `video_claim` function in Supabase. The one below is from just before it |
 | `2026-12-31-expiring-links-v4c` | Temporary links for raw videos longer than 1 hour in v4c too (`expire.js`), plus everything before it. Also in `labs/` under the same name, published without a note or a number, and without the achievements |
 | `2026-12-31-expiring-links` | Temporary links for raw videos longer than 1 hour turned back on (`expire.js`), which last 24 hours if the video never plays, plus everything before it |
 | `2026-12-31-betterer-polls` | Betterer Polls, the labs option that switches all of the 12/31 poll changes on or off (`betterer-polls.js`): Poll History with Copy, the tidier polls and the box for making a poll with images and timeouts. Also the pictures behind poll notices (`alerts.js`) and the fading banner, plus everything before it. Also in `labs/` under the same name, published as 12/31.2, without the achievements |

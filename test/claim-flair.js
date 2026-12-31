@@ -3,7 +3,7 @@
  * is saved in their browser. It is only for desktop, on windows wide enough for two columns.
  *
  * For a video that somebody claimed with the bot's $goodvideo or $badvideo, it shows the video's most
- * used emote to the left of its title, and "claimed by" with the name to the right. Pointing at the title
+ * used emote to the left of its title, and a small shovel with the name of who claimed it to the right. Pointing at the title
  * or the claim shows the scores and ranks of the video and of who claimed it.
  *
  * - The emote only shows if the video was claimed before it started, so it never comes in partway.
@@ -70,6 +70,11 @@
   var emote = null;
   var claim = document.createElement("span");
   claim.id = "v4c-claim";
+  claim.setAttribute("role", "note");
+  claim.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8M12 2v12" fill="none" ' +
+    'stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path fill="currentColor" ' +
+    'd="M7.8 12.5h8.4v4.4c0 2.9-1.9 4.9-4.2 6.4-2.3-1.5-4.2-3.5-4.2-6.4z"/></svg><span></span>';
+  var claimer = claim.lastChild;
 
   function clear() {
     if (emote) emote.remove();
@@ -98,7 +103,8 @@
       title.before(emote);
     }
 
-    claim.textContent = "claimed by " + info.claimer;
+    claimer.textContent = info.claimer;
+    claim.setAttribute("aria-label", "Claimed by " + info.claimer);
     if (!claim.isConnected) title.after(claim);
     if (shine) {
       claim.classList.remove("v4c-claim-new");
@@ -106,7 +112,7 @@
       claim.classList.add("v4c-claim-new");
     }
     claim.title = title.title = [
-      scores("Video", info.score, info.rank), scores(info.claimer, info.user_score, info.user_rank)
+      scores("Video", info.score, info.rank), scores("Claimed by " + info.claimer, info.user_score, info.user_rank)
     ].filter(Boolean).join("\n");
     header.classList.add("v4c-claimed");
     measure();
