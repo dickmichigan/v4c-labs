@@ -611,15 +611,15 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 }
 
 /* === NEW POLL BOX === */
-/* The box that makes a poll (new-poll.js). Cancel is in the top right corner, in the style of End Poll
-   above, as far from the box's edges, and a bit smaller. Under the title are the button and the box for
-   an image link, and 3:00 is green in the list of timeouts. Phones that show their own list instead of
-   the browser's may leave out the green. Delete this section to undo the look. */
+/* The box that makes a poll (new-poll.js). Cancel is at the top right, in line with the right edge of
+   the title's box, in the style of End Poll above and a bit smaller. Under the title are the button and
+   the box for an image link. The list of timeouts is 11 times tall, from 0:00 to 5:00, and 3:00 is green.
+   new-poll.js needs this section. */
 #pollwrap > .well.poll-menu { position: relative; }
 #pollwrap > .well.poll-menu > .btn-danger.pull-right.pull-right {
   position: absolute;
   top: 6px;
-  right: 6px;
+  right: 19px; /* the padding of the box */
   width: 54px;
   height: 24px;
   margin: 0;
@@ -654,8 +654,42 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   white-space: nowrap;
   resize: none;
 }
-.poll-menu > .v4c-poll-timeout { margin-bottom: 10px; }
-.v4c-poll-timeout > .v4c-poll-recommended { background-color: #2f8f3a; color: #fff; }
+.v4c-poll-timeout { position: relative; margin-bottom: 10px; }
+.v4c-poll-timeout > button { text-align: left; }
+.v4c-poll-timeout > button::after { /* the arrow */
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  margin-top: -2px;
+  border: 5px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+}
+#v4c-poll-times {
+  --v4c-row: 26px;
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(11 * var(--v4c-row) + 2px); /* and its border */
+  margin: 2px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 4px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+#v4c-poll-times > li { height: var(--v4c-row); padding: 0 12px; line-height: var(--v4c-row); cursor: pointer; }
+#v4c-poll-times > .v4c-poll-recommended { background-color: rgba(98, 196, 98, 0.18); }
+#v4c-poll-times > .v4c-poll-marked { background-color: rgba(128, 128, 128, 0.3); }
+#v4c-poll-times > .v4c-poll-recommended.v4c-poll-marked { background-color: rgba(98, 196, 98, 0.32); }
+@media (hover: none) { #v4c-poll-times { --v4c-row: 32px; } } /* easier to tap */
 
 /* === POLL AND SCRATCH PAD WIDTH === */
 /* On desktop, polls and the scratch pad stop growing at 560px when their column is dragged wider, and
