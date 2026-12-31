@@ -1550,6 +1550,7 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queu
   vertical-align: baseline;
   transform: skewX(-14deg);
 }
+#v4c-claim .v4c-shovel { margin-right: 7px; } /* more than in chat */
 .v4c-no-shovels .v4c-shovel { display: none; }
 /* A claim while the video plays: one pulse, and a green shine that crosses the letters,
    in a brighter version of the green in PLAYLIST NAMES */
