@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-31-drink-pulse` | The messages of a `$drink` round pulsing together (`drink.js`, `room.css`), and more space around the claimer's name (`room.css`), plus everything before it |
 | `2026-12-31-claim-shovels` | The shovel in the bot's messages too, as tall as the letters, and a yellower green for the shine (`claim-flair.js`, `room.css`), plus everything before it |
 | `2026-12-31-claim-flair` | Claim Flair, the labs option with a claimed video's top emote and claimer beside its title (`claim-flair.js`, `room.css`), plus everything before it. It needs the `video_claim` function in Supabase. The one below is from just before it |
 | `2026-12-31-expiring-links-v4c` | Temporary links for raw videos longer than 1 hour in v4c too (`expire.js`), plus everything before it. Also in `labs/` under the same name, published without a note or a number, and without the achievements |
