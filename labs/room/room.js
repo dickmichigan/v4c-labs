@@ -689,9 +689,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/restricted.js');
 // $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/links.js');
 
 /* === EXPIRING VIDEO LINKS === */
-/* Shelved for now, so raw videos are added with their real links. expire.js gives raw videos
-   longer than 1 hour a link that expires. Take out the two slashes to bring it back. */
-// $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/expire.js');
+/* Raw videos longer than 1 hour get a stand-in link that stops working 6 hours after the
+   video starts playing. Delete this line to turn it off. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/expire.js');
 
 
 /* === CINEMA MODE TICKET === */

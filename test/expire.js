@@ -22,8 +22,8 @@
  */
 (function () {
   if (window.RoomExpire) return;
-  // Only the test room, because the main room's viewers and library would get the dead links
-  if (CHANNEL.name.toLowerCase() !== "roitest2") return;
+  // In v4c, only people using ?labs load this, so only the videos that they add get stand-ins
+  if (["roitest2", "v4c"].indexOf(CHANNEL.name.toLowerCase()) < 0) return;
   window.RoomExpire = true;
 
   var SERVICE = "https://fpwzedjhwlpdnjwottwm.supabase.co/functions/v1/go";

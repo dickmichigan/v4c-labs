@@ -1,6 +1,6 @@
 /*
- * Gives long raw videos in roitest2 a stand-in link that stops working 6 hours after the video
- * starts playing, or after 24 hours if it never plays.
+ * Gives long raw videos in roitest2 and v4c a stand-in link that stops working 6 hours after the
+ * video starts playing, or after 24 hours if it never plays.
  * It runs as a Supabase Edge Function. test/expire.js is the part that runs in the room.
  *
  *   POST /go               { "type": "fi" or "cm", "url": the real link } saves the link and
