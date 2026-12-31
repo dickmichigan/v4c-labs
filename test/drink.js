@@ -1,15 +1,17 @@
 /*
- * The messages of a $drink round pulse together until the round is over.
+ * The messages of a $drink round pulse in time with each other.
  *
  * The bot opens a round with "NAME is having a sippy, type $drink to join in." and closes it with
- * how many people drank. In between, the opening message, the $drink that started it and every other
- * $drink glow in time with each other, also those that come in later. A $drink outside of a round,
- * such as during the wait after one, doesn't glow.
+ * how many people drank. The opening message pulses once when it appears, along with the $drink that
+ * started the round. Every other $drink during the round makes all of the round's messages pulse once,
+ * together. When the closing message comes, it pulses first, and then the others do one after another
+ * from the newest to the oldest, like a wave going up the chat. A $drink outside of a round, such as
+ * during the wait after one, doesn't pulse.
  *
  * It goes by the bot's wording, so if commands/drink.js of the bot gets other messages, change OPENED
- * and CLOSED too. If the closing message never comes, the pulse stops by itself. It only changes how
+ * and CLOSED too. If the closing message never comes, the round ends by itself. It only changes how
  * the messages look, not the messages or the bot. To remove it, delete the line in room.js that
- * loads it, and the DRINKS section of room.css.
+ * loads it.
  */
 (function () {
   var chat = document.getElementById("messagebuffer");
@@ -19,11 +21,14 @@
   var DRINK = /^\s*\$drink(?!\S)/i;
   var OPENED = /^\s*(\S+) is having a sippy, type \$drink to join in\./;
   var CLOSED = /\d+ \S+ (?:got sloshed|became alcohol abusers?|got good n' tipsy|took a sippy|took a drink)/;
-  var PULSE = 1200; // ms, the same as in room.css
+  var PULSE = 900; // ms
+  var STEP = 130; // ms from one message to the next in the closing wave
+  var WAVE = 2000; // ms that all those steps can take together, so many messages go quicker
+  var GLOW = { color: "#ffc64d", textShadow: "0 0 7px rgba(255, 176, 32, 0.8)" }; // the color of beer
   var ANSWER = 5000; // ms within which the bot answers the $drink that starts a round
-  var QUIET = 13000; // ms without a new $drink after which a round is over, a bit over the bot's 10 s
+  var QUIET = 15000; // ms without a new $drink after which a round is over, more than the bot's 10 s
 
-  var round = null; // the open one: { start, lines, timer }
+  var round = null; // the open one: { lines, timer }
   var waiting = []; // the $drinks from just before: { name, line, at }
 
   // Chat turns some _ and * into italics and bold, so names are compared without them
@@ -34,50 +39,59 @@
     return found ? found[1] : "";
   }
 
-  function glow(line) {
-    line.classList.add("v4c-drink");
-    round.lines.push(line);
-    // As if they had all started at the same moment
-    line.getAnimations({ subtree: true }).forEach(function (animation) {
-      if (animation.animationName === "v4c-drink") animation.startTime = round.start;
+  function bodyOf(line) { return line.querySelector(":scope > span:last-of-type"); }
+
+  // One pulse, from the colors that the message has at that moment and back, so a pulse that starts
+  // during another one goes on smoothly. A chat filter puts messages that start with $ in a span with
+  // its own color, so everything inside the message has to be animated too.
+  function pulse(line, delay) {
+    var body = bodyOf(line);
+    if (!line.isConnected || !body) return; // old messages are taken out of the chat
+    [body].concat(Array.from(body.querySelectorAll("*"))).forEach(function (part) {
+      part.animate([Object.assign({ offset: 0.5 }, GLOW)],
+        { duration: PULSE, delay: delay || 0, easing: "ease-in-out" });
     });
-    clearTimeout(round.timer);
-    round.timer = setTimeout(close, QUIET);
   }
 
-  function close() {
-    if (!round) return;
-    var over = round;
+  function together() {
+    round.lines.forEach(function (line) { pulse(line); });
+    clearTimeout(round.timer);
+    round.timer = setTimeout(function () { round = null; }, QUIET);
+  }
+
+  function close(line) {
+    var lines = round.lines.reverse();
+    clearTimeout(round.timer);
     round = null;
-    clearTimeout(over.timer);
-    // At the end of a pulse, so that the glow doesn't break off
-    setTimeout(function () {
-      over.lines.forEach(function (line) { line.classList.remove("v4c-drink"); });
-    }, PULSE - (document.timeline.currentTime - over.start) % PULSE);
+    var step = Math.min(STEP, WAVE / lines.length);
+    pulse(line);
+    lines.forEach(function (each, i) { pulse(each, (i + 1) * step); });
   }
 
   function onLine(line) {
     var name = nameOf(line);
-    var body = line.querySelector(":scope > span:last-of-type");
+    var body = bodyOf(line);
     if (!name || !body) return;
     var text = body.textContent;
 
     if (/^gregore$/i.test(name)) {
       var opened = OPENED.exec(text);
       if (opened) {
-        close();
-        round = { start: document.timeline.currentTime, lines: [] };
         // From the $drink that started it on
         var recent = waiting.filter(function (each) { return Date.now() - each.at < ANSWER; });
         var names = recent.map(function (each) { return key(each.name); });
         var first = names.indexOf(key(opened[1]));
-        if (first >= 0) recent.slice(first).forEach(function (each) { glow(each.line); });
+        var lines = first < 0 ? [] : recent.slice(first).map(function (each) { return each.line; });
+        if (round) clearTimeout(round.timer);
+        round = { lines: lines.concat(line) };
         waiting = [];
-        glow(line);
-      } else if (CLOSED.test(text)) close();
+        together();
+      } else if (round && CLOSED.test(text)) close(line);
     } else if (DRINK.test(text)) {
-      if (round) glow(line);
-      else waiting = waiting.slice(-19).concat({ name: name, line: line, at: Date.now() });
+      if (round) {
+        round.lines.push(line);
+        together();
+      } else waiting = waiting.slice(-19).concat({ name: name, line: line, at: Date.now() });
     }
   }
 

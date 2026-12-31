@@ -2498,14 +2498,6 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
   50% { filter: brightness(1.35) drop-shadow(0 0 5px rgba(215, 116, 255, 0.75)); }
 }
 
-/* === DRINKS === */
-/* The messages of a $drink round glow in the color of beer, in time with each other, until it is
-   over. drink.js adds the class. Delete this section to undo only the glow. */
-#messagebuffer .v4c-drink > span:last-of-type { animation: v4c-drink 1.2s ease-in-out infinite; }
-@keyframes v4c-drink {
-  50% { color: #ffc64d; text-shadow: 0 0 7px rgba(255, 176, 32, 0.8); }
-}
-
 /* === CHAT NOTICES === */
 /* The x on the notices in chat, and the yellow outline around the chat for a new poll, which only
    shows for those who turn on Annoying Alerts. Both are made by alerts.js. Delete this section,
