@@ -555,20 +555,25 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 .v4c-old-poll h3 { overflow-wrap: anywhere; }
 
 /* === POLL SPACING === */
-/* The same 16px around a poll's text, the "Polled by" label in the bottom right corner, and the x in the
-   bottom left one instead of on a line above the title. Options line up: long ones continue under their
+/* The same 16px around a poll's text, the "Polled by" label in the bottom right corner, and a small x
+   in the top left one, inside the 16px, so it takes no room from the title. Options line up: long ones continue under their
    own text, and the box with the votes keeps its size when it is picked. Works for the old
    polls under Poll History too, and not for the box that makes a poll. Delete this section to undo it,
    along with MODERATOR POLL BUTTONS, which needs it. */
 #pollwrap > .well:not(.poll-menu, #v4c-poll-history) {
   position: relative;
-  padding: 16px 16px 34px; /* the bottom has room for the label and the x */
+  padding: 16px 16px 34px; /* the bottom has room for the label */
 }
 #pollwrap#pollwrap > .well:not(.poll-menu) > .close.pull-right {
   position: absolute;
-  bottom: 4px;
-  left: 10px;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
   margin: 0;
+  font-size: 15px;
+  line-height: 16px;
+  text-align: center;
 }
 #pollwrap > .well:not(.poll-menu) > h3 { margin: 0 0 12px; }
 #pollwrap > .well:not(.poll-menu) > .option { margin-top: 6px; padding-left: 44px; }
