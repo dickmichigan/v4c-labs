@@ -1497,7 +1497,7 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queu
 
 /* === CLAIM FLAIR === */
 /* The emote, title, claim and "via" of a claimed video in one line, on desktop. claim-flair.js adds
-   the class. The title gives way first, so that the claim always stays 20px or more from "via".
+   the class. The title gives way first, so that the claim always stays 30px or more from "via".
    Delete this section, and the line in room.js that loads claim-flair.js, to undo it. */
 @media (min-width: 992px) {
   body:not(.fw) #videowrap-header.v4c-claimed { display: flex; align-items: center; }
@@ -1533,7 +1533,7 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queu
 #v4c-claim {
   position: relative;
   top: 1px; /* on the same line as the title's letters */
-  margin: 0 17px 0 4px;
+  margin: 0 27px 0 4px;
   padding: 0 4px; /* room for the last letter's slant and the pulse */
   color: #e4e4e4;
   font-size: 11px;
