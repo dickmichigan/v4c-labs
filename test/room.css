@@ -483,7 +483,7 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not(:last-child) { margin-bottom: 0; }
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well + .well { border-top: 1px solid rgba(255, 255, 255, 0.1); }
 
-/* See-through so the banner shows, then solid while the mouse is over the poll or
+/* See-through so the banner shows, and a bit less while the mouse is over the poll or
    someone is typing in it. Only the panel is see-through, so the text stays clear.
    Polls that the v4c script gives their own background are left alone. */
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]) {
@@ -493,21 +493,42 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 }
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]):hover,
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well:not([style*="background"]):focus-within {
-  background-color: rgb(28, 30, 34);
+  background-color: rgba(28, 30, 34, 0.7);
 }
 :where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap > .well.muted:not([style*="background"]):not(:hover) > * { opacity: 0.8; }
 
-/* Behind a poll that is taller than the banner, fade out the banner's bottom edge */
-:where(body:not(.v4c-pregorian)) #leftpane-inner #pollwrap:has(> .well)::before {
+/* === POLL BANNER FADE === */
+/* Behind a poll that is taller than the banner, the banner fades out to see-through towards its bottom
+   edge. The taller the poll, the longer the fade, up to 60% of the banner, and a poll of the banner's own
+   height has none. #pollwrap can't fade its own background without fading the polls, so its ::before
+   shows the same picture instead, as tall as the main poll. Browsers without anchor() use the height of
+   everything in the box. Delete this section to undo it. */
+#leftpane-inner #pollwrap.col-lg-12.col-md-12 {
+  isolation: isolate; /* keeps the picture behind the polls, and in front of the box */
+  background-size: 0 0 !important;
+}
+#leftpane-inner #pollwrap > .well:first-child:not(#v4c-poll-history) { anchor-name: --v4c-main-poll; }
+#leftpane-inner #pollwrap::before {
+  --v4c-height: var(--v4c-banner, 33.25cqw);
+  --v4c-fade: linear-gradient(#000 calc(var(--v4c-height) - min(100% - var(--v4c-height), 0.6 * var(--v4c-height))), transparent var(--v4c-height));
   content: "";
   position: absolute;
+  z-index: -1;
   top: 0;
+  bottom: 0;
+  bottom: anchor(--v4c-main-poll bottom, 0px);
   left: 0;
   right: 0;
-  height: 37cqw;
-  max-height: 100%; /* or it adds a scrollbar to short polls */
-  background: linear-gradient(transparent 25cqw, #14161a 33cqw);
+  border-radius: inherit;
+  background: inherit;
+  background-color: transparent;
+  background-size: 100% auto;
+  background-attachment: scroll; /* it already scrolls with the polls */
+  -webkit-mask-image: var(--v4c-fade);
+  mask-image: var(--v4c-fade);
+  pointer-events: none;
 }
+#leftpane-inner #pollwrap:has(> #v4c-poll-history:first-child)::before { -webkit-mask-image: none; mask-image: none; } /* no main poll */
 
 /* === POLL HISTORY === */
 /* The bar under the main poll that opens and closes the old ones (poll-history.js). It is a .well, as
@@ -528,7 +549,8 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 }
 #leftpane-inner #pollwrap > #v4c-poll-history:first-child { margin-top: var(--v4c-banner, 33.25cqw); }
 #leftpane-inner #pollwrap > #v4c-poll-history:last-child { margin-bottom: 0; }
-.v4c-pregorian #v4c-poll-history:not(:hover, :focus-visible) { opacity: 0.9; } /* as v4c has its open polls */
+.v4c-pregorian #v4c-poll-history { opacity: 0.9; } /* as v4c has its open polls */
+.v4c-pregorian #v4c-poll-history:is(:hover, :focus-visible) { opacity: 0.94; } /* and as they have here */
 #v4c-poll-history[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .v4c-old-poll h3 { overflow-wrap: anywhere; }
 
@@ -2724,6 +2746,7 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
   scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
 }
 .v4c-pregorian #pollwrap > .well { margin-right: 0; }
+.v4c-pregorian #pollwrap > .well.active:hover { opacity: 0.94 !important; } /* from 0.9. The v4c script's own is 1 */
 .v4c-pregorian #pollwrap > .well:first-child { min-height: var(--v4c-banner); }
 
 /* On phones and other narrow windows, which have Gregorian's look and both of these classes: smaller
