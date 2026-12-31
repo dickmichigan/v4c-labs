@@ -4,7 +4,7 @@
  * The bot moves the videos one at a time, and the v4c script writes a line for each move in every
  * viewer's own chat. After someone sends "$spreaduser NAME", this replaces all of those lines with
  * "NAME is being spread, 11 videos moving now...", until no video has moved for a while. Then the
- * line changes to "NAME was spread, 24 videos moved". It goes away a minute after the last move, like
+ * line changes to "NAME was spread, 24 videos moved" and softly pulses twice. It goes away a minute after the last move, like
  * the ones it replaces.
  *
  * The bot doesn't say what it will move, and it also makes room by moving other people's videos up. So
@@ -17,7 +17,8 @@
  * changes what the viewer sees, not the bot or the playlist.
  *
  * It has to see the command in chat, so a spread that was started by private message, or before the
- * page was opened, still shows every line. To remove it, delete the line in room.js that loads it.
+ * page was opened, still shows every line. To remove it, delete the line in room.js that loads it,
+ * and the SPREADING A USER'S VIDEOS section of room.css.
  */
 (function () {
   var chat = document.getElementById("messagebuffer");
@@ -113,6 +114,7 @@
     clearTimeout(now.timer);
     now.timer = setTimeout(function () {
       write(now, " was spread, ", now.count, " videos moved");
+      now.line.classList.add("v4c-spread-done"); // pulses twice, see room.css
       now.timer = setTimeout(function () { now.line.remove(); }, KEEP - QUIET);
     }, QUIET);
   }
