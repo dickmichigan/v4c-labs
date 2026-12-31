@@ -617,6 +617,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/polls.js');
    this line to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/new-poll.js');
 
+/* === SPREADING A USER'S VIDEOS === */
+/* One purple line in chat for a whole $spreaduser, in place of one for every video that it moves.
+   Delete this line to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/spread.js');
+
 /* === CHAT NOTICES === */
 /* An x on the notices of polls and of people coming and going, a poll's notice that goes to the
    poll when clicked, and the Annoying Alerts option, which pulses the chat's outline for a new
@@ -633,6 +638,16 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/themes.js').done(
      as profiles. Off while Gregorian is shelved. Take out the two slashes to bring it back. */
   // $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/editor.js');
 });
+
+/* === CLEANER MENUS === */
+/* The option in the labs menu for the newer menus and settings, with the features below. It is on
+   until a viewer turns it off. Delete this line to remove the option and keep it always on. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/cleaner-menus.js');
+
+/* === SETTINGS TABS === */
+/* Audio & Misc Settings and Hide Options are tabs in Client Settings, without their shortcuts in the
+   Settings menu. Delete this line to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/settings-tabs.js');
 
 /* === INFO BUTTON === */
 /* A button in the top bar that opens and closes the bar of links under it. Delete this line to

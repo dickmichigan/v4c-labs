@@ -114,6 +114,12 @@
     ] },
     { date: "12/30", updates: [
       ["Added tentative support for Twitter, TikTok, Bluesky and Instagram videos (moderators only for now until I can measure the server costs)."]
+    ] },
+    { date: "12/31", updates: [
+      [
+        "Fixed $spreaduser spamming walls of purple text in chat.",
+        "Started cleaning up the room's billion settings menus with the 'Cleaner Menus' option. This is a work in progress and will change over time along with other updates. For now, the Audio and Hide menus have been consolidated into Client Settings as their own tabs."
+      ]
     ] }
   ];
 
