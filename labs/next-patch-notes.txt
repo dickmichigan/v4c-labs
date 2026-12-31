@@ -1,6 +1,6 @@
 Patch notes for the next push to ?labs. README.md says how to use them, under test/patch-notes.js.
 Never list the achievements while they are on hold. The last push was 12/31.1.
 
-Poll History: a bar under the poll that opens the last 10 polls, which now stay after a refresh.
+Poll History: a bar under the poll that opens the last 10 polls, which now stay after a refresh. Moderators can copy any of them.
   (Not a note: first let v4c save its polls, see test/poll-history.js in README.md.)
 Making a poll: an Add Image button for Discord image links, and a list of times for the timeout.
