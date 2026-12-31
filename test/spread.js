@@ -2,17 +2,19 @@
  * One line in chat for a whole $spreaduser, in place of a purple "moved" line for every video.
  *
  * The bot moves the videos one at a time, and the v4c script writes a line for each move in every
- * viewer's own chat. After someone sends "$spreaduser NAME", this replaces the lines for NAME's
- * videos with "NAME is being spread, 11/24 videos moving now...". The bot doesn't say how many it
- * will move, so the total is how many videos NAME has in the playlist when the command is sent,
- * without the one that is playing. The bot can leave some where they are, so once the moves stop,
- * the line changes to "NAME was spread, 22 videos moved". It goes away a minute after the last move,
- * like the ones it replaces.
+ * viewer's own chat. After someone sends "$spreaduser NAME", this replaces all of those lines with
+ * "NAME is being spread, 11 videos moving now...", until no video has moved for a while. Then the
+ * line changes to "NAME was spread, 24 videos moved". It goes away a minute after the last move, like
+ * the ones it replaces.
  *
- * All other moves keep their own line, also during a spread. So does the first video until a second
- * one follows, so a command that the bot refuses changes nothing. Nothing shows for viewers who
- * turned off "Show Moved Video Messages". It only changes what the viewer sees, not the bot or the
- * playlist.
+ * The bot doesn't say what it will move, and it also makes room by moving other people's videos up. So
+ * any video that moves right after the command counts, also one that a moderator moves by hand. While
+ * only NAME's own videos have moved, the line has a total too, as in "11/24": how many videos NAME had
+ * in the playlist when the command was sent, without the one that is playing.
+ *
+ * The first video keeps its own line until a second one follows, so a command that the bot refuses
+ * changes nothing. Nothing shows for viewers who turned off "Show Moved Video Messages". It only
+ * changes what the viewer sees, not the bot or the playlist.
  *
  * It has to see the command in chat, so a spread that was started by private message, or before the
  * page was opened, still shows every line. To remove it, delete the line in room.js that loads it.
@@ -26,7 +28,9 @@
   var QUIET = 15000; // ms without a move after which the spread is over
   var KEEP = 60000; // ms that the line stays after the last move, as in the v4c script
 
-  var spreads = {}; // by name, see key: { until, total, moved: { uid: true }, first, line, timer }
+  // The newest one: { name, until, total, others: whether someone else's video moved, count, first,
+  // line, timer }
+  var spread = null;
   var newest = 0; // the time of the newest chat message
 
   // Chat turns some _ and * into italics and bold, so names are compared without them
@@ -36,69 +40,92 @@
     return new DOMParser().parseFromString(html, "text/html").body.textContent;
   }
 
-  function onChat(data) {
-    // The server sends old messages again after a reconnection
-    if (!data || !(data.time > newest)) return;
-    newest = data.time;
-    var found = /^\s*\$spreaduser\s+@?([^\s:,]+)/i.exec(textOf(String(data.msg)));
-    if (!found) return;
-    var name = key(found[1]);
-    spreads[name] = { until: Date.now() + START_WITHIN, total: countOf(name), moved: {} };
-    // Goes last again, so that the v4c script has written its line when onMove runs
-    socket.off("moveVideo", onMove);
-    socket.on("moveVideo", onMove);
-  }
-
-  function ownerOf(uid) {
-    var name = document.querySelector("#queue .pluid-" + uid + " .qe_blame");
+  function ownerOf(row) {
+    var name = row && row.querySelector(".qe_blame");
     return name ? name.textContent.split("|")[0].trim() : "";
   }
 
-  function countOf(wanted) {
-    return Array.prototype.filter.call(document.querySelectorAll("#queue > .queue_entry"), function (row) {
-      var name = row.querySelector(".qe_blame");
-      return name && key(name.textContent.split("|")[0].trim()) === wanted &&
-        $(row).data("uid") !== PL_CURRENT;
-    }).length;
+  // The full name for what was typed, which can be only a part of it
+  function fullName(typed, owners) {
+    var wanted = key(typed);
+    var names = owners.filter(function (name, i) { return name && owners.indexOf(name) === i; });
+    var tests = [
+      function (name) { return key(name) === wanted; },
+      function (name) { return key(name).indexOf(wanted) === 0; },
+      function (name) { return key(name).indexOf(wanted) > 0; }
+    ];
+    for (var i = 0; i < tests.length; i++) {
+      var found = names.filter(tests[i]);
+      if (found.length) return found.length === 1 ? found[0] : typed;
+    }
+    return typed;
   }
 
-  // The brighter purple is what the v4c script gives titles and numbers
-  function write(spread, name, before, number, after) {
-    spread.line.querySelector(".mv").innerHTML = '<span class="mv-title"></span>' + before +
-      '<span class="mv-to">' + number + "</span>" + after;
-    spread.line.querySelector(".mv-title").textContent = name;
+  function onChat(data) {
+    // Notices about people leaving can have a later time than they were sent at (connection.js)
+    if (!data || data.username === "[server]") return;
+    // The server sends old messages again after a reconnection
+    if (data.time < newest) return;
+    newest = data.time;
+    var found = /^\s*\$spreaduser\s+@?([^\s:,]+)/i.exec(textOf(String(data.msg)));
+    if (!found) return;
+    var owners = $("#queue > .queue_entry").toArray()
+      .filter(function (row) { return $(row).data("uid") !== PL_CURRENT; }).map(ownerOf);
+    var name = fullName(found[1], owners);
+    spread = {
+      name: name,
+      until: Date.now() + START_WITHIN,
+      total: owners.filter(function (owner) { return owner === name; }).length,
+      others: false,
+      count: 0
+    };
   }
 
   function onMove(data) {
-    var name = ownerOf(data.from);
-    var spread = name && spreads[key(name)];
-    if (!spread) return;
-    if (Date.now() > spread.until) { delete spreads[key(name)]; return; }
+    if (!spread || Date.now() > spread.until) return;
+    var owner = ownerOf(document.querySelector("#queue .pluid-" + data.from));
+    if (owner && owner !== spread.name) spread.others = true;
+  }
 
-    // Not there if the viewer has these lines turned off
-    var line = chat.lastElementChild;
-    if (!line || !line.matches(".chat-movevideo:not(.v4c-spread)") || line === spread.first) return;
+  // The brighter purple is what the v4c script gives titles and numbers
+  function write(of, before, number, after) {
+    of.line.querySelector(".mv").innerHTML = '<span class="mv-title"></span>' + before +
+      '<span class="mv-to">' + number + "</span>" + after;
+    of.line.querySelector(".mv-title").textContent = of.name;
+  }
 
-    spread.until = Date.now() + QUIET;
-    spread.moved[data.from] = true; // a video that moves twice counts once
-    var count = Object.keys(spread.moved).length;
-    if (!spread.first) { spread.first = line; return; }
-    if (!spread.line) {
+  function onLine(line) {
+    if (!spread || Date.now() > spread.until) return;
+    var now = spread; // a new command starts another one, while the timers go on for this one
+    now.until = Date.now() + QUIET;
+    now.count++;
+    if (now.count === 1) { now.first = line; return; }
+    if (!now.line) {
       // A copy, because the v4c script removes its own line a minute after writing it
-      spread.line = spread.first.cloneNode(true);
-      spread.line.classList.add("v4c-spread");
-      if (spread.first.isConnected) spread.first.replaceWith(spread.line);
-      else line.before(spread.line);
+      now.line = now.first.cloneNode(true);
+      now.line.classList.add("v4c-spread");
+      if (now.first.isConnected) now.first.replaceWith(now.line);
+      else line.before(now.line);
     }
     line.remove();
-    write(spread, name, " is being spread, ", count + "/" + Math.max(count, spread.total),
-      " videos moving now...");
-    clearTimeout(spread.timer);
-    spread.timer = setTimeout(function () {
-      write(spread, name, " was spread, ", count, count === 1 ? " video moved" : " videos moved");
-      spread.timer = setTimeout(function () { spread.line.remove(); }, KEEP - QUIET);
+    write(now, " is being spread, ",
+      now.count + (now.others || now.total < now.count ? "" : "/" + now.total), " videos moving now...");
+    clearTimeout(now.timer);
+    now.timer = setTimeout(function () {
+      write(now, " was spread, ", now.count, " videos moved");
+      now.timer = setTimeout(function () { now.line.remove(); }, KEEP - QUIET);
     }, QUIET);
   }
 
+  // This runs before the browser draws the new lines, and after onMove
+  new MutationObserver(function (records) {
+    records.forEach(function (record) {
+      record.addedNodes.forEach(function (node) {
+        if (node.nodeType === 1 && node.matches(".chat-movevideo:not(.v4c-spread)")) onLine(node);
+      });
+    });
+  }).observe(chat, { childList: true });
+
   socket.on("chatMsg", onChat);
+  socket.on("moveVideo", onMove);
 })();
