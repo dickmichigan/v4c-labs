@@ -6,7 +6,8 @@
 -- room shows everything in here as plain text. To take a poll out, run this in the SQL Editor:
 --   delete from public.polls where room = 'roitest2' and title = 'the title';
 --
--- To let another room save its polls, add it to ROOMS in save_poll.
+-- Each room has its own 10. To let another room save its polls, add it to ROOMS in save_poll, and run
+-- that function again with "create or replace".
 -- To remove all of this: drop function public.save_poll, public.poll_history; drop table public.polls;
 
 create table public.polls (
@@ -34,7 +35,7 @@ create function public.save_poll(in_room text, in_opened_at bigint, in_opener te
 returns void
 language plpgsql security definer set search_path = '' as $$
 declare
-  rooms constant text[] := array['roitest2']; -- ROOMS
+  rooms constant text[] := array['roitest2', 'v4c']; -- ROOMS
   keep constant integer := 10;
   clean jsonb;
 begin

@@ -21,7 +21,8 @@
     "freep",             // Freep Mode, freep.js
     "compactBar",        // Compact Control Bar, compact-bar.js
     "handsomePlaylist",  // Handsome Playlist, handsome-playlist.js
-    "cleanerMenus"       // Cleaner Menus, cleaner-menus.js
+    "cleanerMenus",      // Cleaner Menus, cleaner-menus.js
+    "bettererPolls"      // Betterer Polls, betterer-polls.js
   ];
 
   var options = {}; // by key: { value, onToggle, item }

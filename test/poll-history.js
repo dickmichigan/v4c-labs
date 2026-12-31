@@ -14,6 +14,9 @@
  *
  * Moderators have a Copy button on each of them, which opens the box for making a poll, filled in.
  *
+ * It is part of Betterer Polls (betterer-polls.js). With that off, there is no bar and closed polls stay
+ * on the page until a refresh, as CyTube has it. This browser still saves them.
+ *
  * The styles are in the POLL HISTORY section of room.css. To remove it, delete that section and the
  * line in room.js that loads this file.
  */
@@ -210,11 +213,21 @@
   }
 
   var drawn = ""; // what is under the bar now
+  var away = []; // CyTube's own closed polls that were taken off the page, newest first
 
   function draw() {
     // The newest of CyTube's polls is first. The older ones are under the bar instead.
     var own = $(wrap).children(".well:not(.poll-menu, .v4c-old-poll, #v4c-poll-history)");
-    own.slice(1).remove();
+    if (document.documentElement.classList.contains("v4c-old-polls")) {
+      bar.detach();
+      $(wrap).children(".v4c-old-poll").remove();
+      $(wrap).append(away);
+      away = [];
+      drawn = "";
+      watcher.takeRecords();
+      return;
+    }
+    away = own.slice(1).detach().get().concat(away).slice(0, KEEP);
     if (bar[0].parentNode !== wrap) bar.appendTo(wrap); // CyTube puts everything of its own above it
 
     var main = own.length ? timeOf(own[0]) : null;
@@ -263,6 +276,7 @@
     if (last) finish(last);
     else draw();
   });
+  document.addEventListener("v4c-polls-option", draw);
   // Who has Copy, after CyTube has saved the change
   socket.on("rank", draw);
   socket.on("setPermissions", draw);

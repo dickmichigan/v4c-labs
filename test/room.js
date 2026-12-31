@@ -617,6 +617,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-count.js');
 /* Plays the poll sound for new polls, at most once every 2 minutes. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
 
+/* === BETTERER POLLS === */
+/* The labs menu option for the changes to polls below and in room.css. Delete this line to remove the
+   option and leave them on. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/betterer-polls.js');
+
 /* === NEW POLL BOX === */
 /* The box for making a poll opens with 5 options, an image button and a list of timeouts, and on
    phones the page moves down to it. Delete this line, and the NEW POLL BOX section of room.css, to
