@@ -574,12 +574,12 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
    "Polled by" label. They are outlines, and filled under the mouse. The v4c script's Copy reads the poll
    from the box it is directly in, so the buttons stay where they are in the page and only show in another
    place. Other viewers' polls don't change. Delete this section to undo it. */
-#pollwrap > .well:not(.poll-menu, #v4c-poll-history):has(> .btn.pull-right:not([style*="none"])) { padding-bottom: 72px; }
+#pollwrap > .well:not(.poll-menu, #v4c-poll-history):has(> .btn.pull-right:not([style*="none"])) { padding-bottom: 67px; }
 #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right {
   --v4c-line: #ee5f5b;
   position: absolute;
-  right: 10px;
-  bottom: 32px;
+  right: 6px;
+  bottom: 27px;
   width: 64px;
   height: 28px;
   margin: 0;
@@ -590,7 +590,7 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   text-shadow: none;
 }
 #pollwrap > .well:not(.poll-menu) > .btn.pull-right.copy { --v4c-line: #c873ff; width: 48px; }
-#pollwrap > .well:not(.poll-menu) > .btn-danger.pull-right + .copy.copy { right: 80px; } /* left of End Poll */
+#pollwrap > .well:not(.poll-menu) > .btn-danger.pull-right + .copy.copy { right: 76px; } /* left of End Poll */
 /* The colors they had before. On a touchscreen they fill only while pressed, or they would stay filled. */
 @media (hover: hover) {
   #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right:hover {
