@@ -555,23 +555,22 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 .v4c-old-poll h3 { overflow-wrap: anywhere; }
 
 /* === POLL SPACING === */
-/* The same 16px around a poll's text, the "Polled by" label in the bottom right corner, and the x at the
-   end of the title's first line instead of on a line of its own. Options line up: long ones continue
-   under their own text, and the box with the votes keeps its size when it is picked. Works for the old
+/* The same 16px around a poll's text, the "Polled by" label in the bottom right corner, and the x in the
+   bottom left one instead of on a line above the title. Options line up: long ones continue under their
+   own text, and the box with the votes keeps its size when it is picked. Works for the old
    polls under Poll History too, and not for the box that makes a poll. Delete this section to undo it,
    along with MODERATOR POLL BUTTONS, which needs it. */
 #pollwrap > .well:not(.poll-menu, #v4c-poll-history) {
   position: relative;
-  padding: 16px 16px 34px; /* the bottom has room for the label */
+  padding: 16px 16px 34px; /* the bottom has room for the label and the x */
 }
 #pollwrap#pollwrap > .well:not(.poll-menu) > .close.pull-right {
   position: absolute;
-  top: 16px;
-  right: 14px;
+  bottom: 4px;
+  left: 10px;
   margin: 0;
 }
 #pollwrap > .well:not(.poll-menu) > h3 { margin: 0 0 12px; }
-#pollwrap > .well:not(.poll-menu) > .close ~ h3 { padding-right: 24px; }
 #pollwrap > .well:not(.poll-menu) > .option { margin-top: 6px; padding-left: 44px; }
 #pollwrap > .well:not(.poll-menu) > h3 + .option { margin-top: 0; }
 #pollwrap > .well:not(.poll-menu) > .option > button {
@@ -592,16 +591,22 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 }
 
 /* === MODERATOR POLL BUTTONS === */
-/* Copy and End Poll, which only moderators have, are at the bottom right of a poll, right above the
-   "Polled by" label. They are outlines, and filled under the mouse. The v4c script's Copy reads the poll
-   from the box it is directly in, so the buttons stay where they are in the page and only show in another
-   place. Other viewers' polls don't change. Delete this section to undo it. */
-#pollwrap > .well:not(.poll-menu, #v4c-poll-history, .v4c-old-poll):has(> .btn.pull-right:not([style*="none"])) { padding-bottom: 67px; }
+/* Copy and End Poll, which only moderators have, are in the top right corner of a poll, and the title's
+   first two lines stop before them. They are outlines, and filled under the mouse. The v4c script's Copy reads
+   the poll from the box it is directly in, so the buttons stay where they are in the page and only show in
+   another place. Other viewers' polls don't change. Delete this section to undo it. */
+#pollwrap > .well:not(.poll-menu) > .btn.pull-right:not([style*="none"]) ~ h3::before { /* keeps the title off them */
+  content: "";
+  float: right;
+  width: 46px; /* only Copy, on closed polls */
+  height: 24px; /* and the second line, which would touch them */
+}
+#pollwrap > .well:not(.poll-menu) > .btn.btn-danger.pull-right ~ h3::before { width: 116px; }
 #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right {
   --v4c-line: #ee5f5b;
   position: absolute;
+  top: 6px;
   right: 6px;
-  bottom: 27px;
   width: 64px;
   height: 28px;
   margin: 0;
@@ -613,11 +618,9 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 }
 #pollwrap > .well:not(.poll-menu) > .btn.pull-right.copy { --v4c-line: #c873ff; width: 48px; }
 #pollwrap > .well:not(.poll-menu) > .btn-danger.pull-right + .copy.copy { right: 76px; } /* left of End Poll */
-/* The old polls under Poll History have only Copy, in the top right corner */
+/* The old polls under Poll History */
 #leftpane-inner #pollwrap > .v4c-old-poll.well > .btn.pull-right.copy {
   z-index: 1; /* faded titles would cover it */
-  top: 6px;
-  bottom: auto;
   opacity: 1;
 }
 /* v4c fades old polls to 40% as a whole. This fades everything but Copy by the same amount. */
@@ -627,7 +630,6 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   background-color: rgba(32, 33, 34, 0.4) !important;
 }
 .v4c-pregorian #pollwrap > .v4c-old-poll.well > :not(.copy) { opacity: 0.4; }
-#pollwrap > .v4c-old-poll.well > .copy ~ h3 { padding-right: 46px; }
 /* The colors they had before. On a touchscreen they fill only while pressed, or they would stay filled. */
 @media (hover: hover) {
   #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right:hover {
