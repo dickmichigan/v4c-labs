@@ -1,6 +1,6 @@
 /*
  * Gives long raw videos in roitest2 a stand-in link that stops working 6 hours after the video
- * starts playing, or after 7 days if it never plays.
+ * starts playing, or after 24 hours if it never plays.
  * It runs as a Supabase Edge Function. test/expire.js is the part that runs in the room.
  *
  *   POST /go               { "type": "fi" or "cm", "url": the real link } saves the link and
@@ -24,7 +24,7 @@
 
 const ROOM_ORIGIN = "https://cytu.be";
 const LIFETIME = 6 * 60 * 60; // seconds from when it starts playing
-const WAIT = 7 * 24 * 60 * 60; // seconds that an unplayed link lasts
+const WAIT = 24 * 60 * 60; // seconds that an unplayed link lasts
 const LONG = 60 * 60; // seconds, the same limit as in expire.js
 const MAX_LINKS = 1000; // working links at one time, in case someone floods it
 const MAX_INFO = 100 * 1024; // bytes, CyTube's own limit for an info file
