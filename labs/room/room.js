@@ -674,6 +674,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/info.js');
 /* Long titles fade out, and scroll while the mouse is over them. Delete this line to turn it off. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/titles.js');
 
+/* === CLAIM FLAIR === */
+/* The labs menu option that shows a claimed video's top emote and who claimed it beside its title, on
+   desktop. Delete this line, and the CLAIM FLAIR section of room.css, to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/claim-flair.js');
+
 /* === COMPACT CONTROL BAR === */
 /* The shorter row of buttons under the video, on desktop. It is an option in the labs menu, on until
    a viewer turns it off. Phones always have the same row. It needs the mute button. Delete this line,
