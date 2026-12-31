@@ -639,8 +639,8 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/poll-history.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/spread.js');
 
 /* === DRINKS === */
-/* The messages of a $drink round pulse together until it is over. Delete this line, and the DRINKS
-   section of room.css, to undo it. */
+/* The messages of a $drink round pulse together, and in a wave when it is over. Delete this line to
+   undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/drink.js');
 
 /* === CHAT NOTICES === */
