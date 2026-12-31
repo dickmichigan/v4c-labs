@@ -633,6 +633,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/poll-history.js')
    Delete this line, and the SPREADING A USER'S VIDEOS section of room.css, to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/spread.js');
 
+/* === DRINKS === */
+/* The messages of a $drink round pulse together until it is over. Delete this line, and the DRINKS
+   section of room.css, to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/drink.js');
+
 /* === CHAT NOTICES === */
 /* An x on the notices of polls and of people coming and going, a poll's notice that goes to the
    poll when clicked, and the Annoying Alerts option, which pulses the chat's outline for a new
