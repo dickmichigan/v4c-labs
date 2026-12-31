@@ -80,7 +80,7 @@
         // From the $drink that started it on
         var recent = waiting.filter(function (each) { return Date.now() - each.at < ANSWER; });
         var names = recent.map(function (each) { return key(each.name); });
-        var first = names.indexOf(key(opened[1]));
+        var first = names.lastIndexOf(key(opened[1])); // an earlier one was too early for a round
         var lines = first < 0 ? [] : recent.slice(first).map(function (each) { return each.line; });
         if (round) clearTimeout(round.timer);
         round = { lines: lines.concat(line) };
