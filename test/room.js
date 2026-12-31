@@ -624,7 +624,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/new-poll.js');
 
 /* === SPREADING A USER'S VIDEOS === */
 /* One purple line in chat for a whole $spreaduser, in place of one for every video that it moves.
-   Delete this line to undo it. */
+   Delete this line, and the SPREADING A USER'S VIDEOS section of room.css, to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/spread.js');
 
 /* === CHAT NOTICES === */
