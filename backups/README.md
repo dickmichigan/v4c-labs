@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-31-poll-layout` | Tidier polls, with the x beside the title, the label in the corner, and Copy and End Poll as outlines above it (`room.css`), plus everything before it. The one below is from before it, and has the Poll History bar's first look |
 | `2026-12-31-poll-history` | Poll History, the bar with the last 10 closed polls (`poll-history.js`, `room.css`), plus everything before it. The one below is from just before it |
 | `2026-12-31-spread-pulse` | The `$spreaduser` line softly pulsing twice when the spread is done (`spread.js`, `room.css`), plus everything before it. The one below is from just before it |
 | `2026-12-31-spread-any-owner` | The `$spreaduser` line counting every video that the bot moves, not only the person's own (`spread.js`), plus everything before it. Also in `labs/` under the same name, published without a number, and without the achievements |
