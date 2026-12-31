@@ -3,7 +3,8 @@
  *
  * For everyone: an x that closes the notice right away, on new polls, on people joining and
  * leaving, and on the connection being lost and restored. Clicking the rest of a poll's notice
- * goes to the poll. On phones, joining and leaving have no x, and a tap clears them. Apart from
+ * goes to the poll. If the poll has a picture, its notice has it as the background, once the
+ * picture has loaded. On phones, joining and leaving have no x, and a tap clears them. Apart from
  * that they are as CyTube and the v4c script make them.
  *
  * Annoying Alerts, an option in the labs menu (labs-menu.js) that starts turned on: a new
@@ -24,6 +25,8 @@
   var wrap = document.getElementById("chatwrap");
   var on = getOrDefault(KEY, START_ON) === true;
   var waitingPulse = false;
+  var pollNotice = null; // the newest poll's
+  var pictureFrom = null; // the picture in the poll that was last used
 
   /* --- The notices --- */
 
@@ -68,9 +71,37 @@
 
   // This runs before the browser draws the new line
   new MutationObserver(function (records) {
-    records.forEach(function (record) { record.addedNodes.forEach(addClose); });
+    records.forEach(function (record) { record.addedNodes.forEach(addLine); });
+    showPicture();
   }).observe(chat, { childList: true });
-  Array.prototype.forEach.call(chat.children, addClose);
+  Array.prototype.forEach.call(chat.children, addLine);
+
+  function addLine(line) {
+    addClose(line);
+    // The v4c script has a joke notice that looks like a poll's, so this checks the text too
+    if (line.nodeType === 1 && line.matches(".poll-notify") &&
+        /opened a poll:|^Old poll by /.test(line.textContent)) pollNotice = line;
+  }
+
+  // The v4c script takes the picture out of the notice, but shows it in the poll itself. For a poll
+  // that was already open when the page loaded, that can happen after its notice is made.
+  function showPicture() {
+    var img = pollNotice && !pollNotice.classList.contains("v4c-poll-picture") &&
+      document.querySelector("#pollwrap > .well.active > h3 .poll-img");
+    if (!img || img === pictureFrom) return;
+    pictureFrom = img;
+    var notice = pollNotice;
+    var picture = new Image();
+    picture.onload = function () { // a broken link leaves the notice as it was
+      notice.style.setProperty("--v4c-poll-picture", "url(" + JSON.stringify(picture.src) + ")");
+      notice.classList.add("v4c-poll-picture");
+    };
+    picture.src = img.src;
+  }
+
+  var polls = document.getElementById("pollwrap");
+  if (polls) new MutationObserver(showPicture).observe(polls, { childList: true, subtree: true });
+  showPicture();
 
   function goToPoll() {
     var tries = 0;
