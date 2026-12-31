@@ -1,7 +1,7 @@
 /*
  * Puts a stand-in link in the playlist for long raw videos, in place of the real one. It sends
  * viewers on to the real video, and stops working 6 hours after the video starts playing, or
- * after 7 days if it never plays. The service keeps the time, so it doesn't matter which viewers
+ * after 24 hours if it never plays. The service keeps the time, so it doesn't matter which viewers
  * have this script.
  *
  * It covers raw files and custom videos (.json info files) longer than 1 hour, and ones whose
@@ -22,8 +22,8 @@
  */
 (function () {
   if (window.RoomExpire) return;
-  // Only the test room, because the main room's viewers and library would get the dead links
-  if (CHANNEL.name.toLowerCase() !== "roitest2") return;
+  // In v4c, only people using ?labs load this, so only the videos that they add get stand-ins
+  if (["roitest2", "v4c"].indexOf(CHANNEL.name.toLowerCase()) < 0) return;
   window.RoomExpire = true;
 
   var SERVICE = "https://fpwzedjhwlpdnjwottwm.supabase.co/functions/v1/go";
