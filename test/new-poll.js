@@ -13,6 +13,9 @@
  *
  * The timeout is a list of times instead of a text box. 0:00 is no timeout, and is chosen at first.
  *
+ * The image and the timeouts are part of Betterer Polls (betterer-polls.js). With that off, the next box
+ * that opens has only the 5 options.
+ *
  * The look is in the NEW POLL BOX section of room.css. To remove it all, delete that section and the
  * line in room.js that loads this file.
  */
@@ -203,6 +206,7 @@
   function improve(menu) {
     var boxes = menu.children("input.form-control:not(.poll-menu-option)");
     if (boxes.length !== 2 || menu.children(".v4c-poll-timeout").length) return; // not as expected, or done
+    menu.addClass("v4c-poll-menu"); // for room.css
     addImage(menu, boxes.eq(0));
     addTimes(boxes.eq(1), boxes.eq(0));
   }
@@ -211,7 +215,7 @@
   var polls = document.getElementById("pollwrap");
   new MutationObserver(function () {
     var menu = $(polls).children(".poll-menu");
-    if (menu.length) improve(menu);
+    if (menu.length && !document.documentElement.classList.contains("v4c-old-polls")) improve(menu);
   }).observe(polls, { childList: true });
 
   // CyTube's own click handler was added first, so the box is already there when this runs
