@@ -509,6 +509,34 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   background: linear-gradient(transparent 25cqw, #14161a 33cqw);
 }
 
+/* === POLL HISTORY === */
+/* The bar under the main poll that opens and closes the old ones (poll-history.js). With no main poll,
+   the banner keeps its place above the bar. Delete this section, and the line in room.js that loads
+   that file, to undo it. */
+#pollwrap > #v4c-poll-history {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  background: rgb(28, 30, 34);
+  color: #ccc;
+  font-size: 12px;
+  line-height: 1;
+}
+#leftpane-inner #pollwrap > #v4c-poll-history:first-child { margin-top: var(--v4c-banner, 33.25cqw); }
+#pollwrap > #v4c-poll-history:is(:hover, :focus-visible) { background: rgb(44, 47, 53); color: #fff; }
+#leftpane-inner #pollwrap > .well:has(+ #v4c-poll-history) { margin-bottom: 0; }
+#v4c-poll-history[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.v4c-old-poll h3 { overflow-wrap: anywhere; }
+
 /* === POLL AND SCRATCH PAD WIDTH === */
 /* On desktop, polls and the scratch pad stop growing at 560px when their column is dragged wider, and
    stay under the left end of the buttons above them. The banner follows, because it goes by the width

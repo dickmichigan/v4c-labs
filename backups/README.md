@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-31-poll-history` | Poll History, the bar with the last 10 closed polls (`poll-history.js`, `room.css`), plus everything before it. The one below is from just before it |
 | `2026-12-31-spread-pulse` | The `$spreaduser` line softly pulsing twice when the spread is done (`spread.js`, `room.css`), plus everything before it. The one below is from just before it |
 | `2026-12-31-spread-any-owner` | The `$spreaduser` line counting every video that the bot moves, not only the person's own (`spread.js`), plus everything before it. Also in `labs/` under the same name, published without a number, and without the achievements |
 | `2026-12-31-spread-total` | The total in that line, such as 11/24, and how many moved once it is over (`spread.js`), plus everything before it. Also in `labs/` as `2026-12-31-cleaner-menus-spread`, published as 12/31.1 with Cleaner Menus, without the achievements |
@@ -95,10 +96,10 @@ Never edit a saved folder. Add a new dated one for each major version.
 | `2026-12-26-starter` | First test code: Theater button, pink player bars, larger subtitles |
 
 To restore a version, copy its files over the ones in `test/`. `labs/` is different: it holds the versions published to `?labs`, which `labs/publish.sh --restore NAME` puts back.
-`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js`, `achievements.js`, `update.js`, `patch-notes.js`, `playlist-buttons.js`, `playlist-drag.js`, `playlist-names.js`, `playlist-number.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
+`resize.js`, `mobile.js`, `autoplay.js`, `bells.js`, `titles.js`, `users.js`, `add.js`, `skip.js`, `emotes.js`, `links.js`, `expire.js`, `polls.js`, `alerts.js`, `roundslop.js`, `complete.js`, `christmas.js`, `themes.js`, `connection.js`, `reuse.js`, `avatars.js`, `text-size.js`, `freep.js`, `suggest.js`, `curtain.js`, `achievements.js`, `update.js`, `patch-notes.js`, `playlist-buttons.js`, `playlist-drag.js`, `playlist-names.js`, `playlist-number.js`, `poll-history.js` and `editor.js` are only used when the restored `room.js` has the lines that load them.
 
 Not included:
 
-- The service behind the stand-in links, in `supabase/functions/go/`, and the one behind the suggestion box, in `supabase/functions/suggest/`. Also who has earned which achievement, in Supabase.
+- The service behind the stand-in links, in `supabase/functions/go/`, and the one behind the suggestion box, in `supabase/functions/suggest/`. Also who has earned which achievement, and the polls in Poll History, in Supabase.
 - Settings kept in CyTube itself: emotes, chat filters, MOTD, permissions and playlist.
 - The shared scripts and styles that the room loads from v4c.xyz, and the images from anax.feralhosting.com. A restored version uses whatever those sites serve at the time.
