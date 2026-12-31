@@ -141,7 +141,7 @@
 
   /* --- The bar and the polls under it --- */
 
-  var bar = $('<button type="button" id="v4c-poll-history" aria-expanded="false">Poll History' +
+  var bar = $('<button type="button" id="v4c-poll-history" class="well" aria-expanded="false">Poll History' +
     '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M0 0h10L5 6z" fill="currentColor"/></svg></button>');
 
   // Links and the v4c script's pictures. Everything else stays plain text.
@@ -182,7 +182,7 @@
 
   function draw() {
     // The newest of CyTube's polls is first. The older ones are under the bar instead.
-    var own = $(wrap).children(".well:not(.poll-menu, .v4c-old-poll)");
+    var own = $(wrap).children(".well:not(.poll-menu, .v4c-old-poll, #v4c-poll-history)");
     own.slice(1).remove();
     if (bar[0].parentNode !== wrap) bar.appendTo(wrap); // CyTube puts everything of its own above it
 
