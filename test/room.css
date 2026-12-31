@@ -627,7 +627,7 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 #pollwrap > .poll-menu > .checkbox > label { min-height: 20px; padding-top: 0; padding-bottom: 0; }
 #pollwrap > .poll-menu > .btn-block { margin: 18px 0 0; }
 /* Dark Room Theme leaves no edge on these two, which makes them look indented */
-.lightsout #pollwrap > .poll-menu > :is(.v4c-poll-image-button, .poll-menu-option + .btn) { border: 1px solid rgba(128, 128, 128, 0.16) !important; }
+.lightsout #pollwrap > .poll-menu > :is(.v4c-poll-image-button, .poll-menu-option + .btn) { border: 1px solid #161616 !important; } /* the text boxes' background */
 #pollwrap > .well.poll-menu > .btn-danger.pull-right.pull-right {
   position: absolute;
   top: 14px; /* as far from the title's box as the heading */
