@@ -112,19 +112,91 @@
     });
   }
 
+  // The browser's own lists show as many times as fit on the screen, so this makes one. It shows 0:00
+  // to 5:00, and the rest by scrolling. The focus stays on the button, which also takes the keys.
   function addTimes(timeout, title) {
-    var list = $('<select class="form-control v4c-poll-timeout" aria-label="Timeout">');
+    var button = $('<button type="button" class="form-control" role="combobox" aria-label="Timeout" aria-haspopup="listbox" aria-expanded="false" aria-controls="v4c-poll-times">');
+    var list = $('<ul id="v4c-poll-times" role="listbox" aria-label="Timeout">').hide();
+    var chosen = 0; // these two are places in the list
+    var marked = 0; // where the mouse or the arrow keys are
+
     for (var time = 0; time <= LONGEST; time += STEP) {
-      var text = Math.floor(time / 60) + ":" + ("0" + time % 60).slice(-2);
-      $("<option>").val(time ? text : "").text(text) // empty is no timeout
+      $('<li role="option">').attr("id", "v4c-poll-time-" + time)
+        .text(Math.floor(time / 60) + ":" + ("0" + time % 60).slice(-2))
         .toggleClass("v4c-poll-recommended", time === RECOMMENDED).appendTo(list);
     }
-    // Some themes leave lists white, so it takes the colors of the title's box
+    var times = list.children();
+
+    function mark(i) {
+      marked = Math.max(0, Math.min(times.length - 1, i));
+      times.removeClass("v4c-poll-marked").eq(marked).addClass("v4c-poll-marked");
+      button.attr("aria-activedescendant", times[marked].id);
+    }
+
+    function showMarked() {
+      var row = times[marked];
+      if (row.offsetTop < list[0].scrollTop) list[0].scrollTop = row.offsetTop;
+      var below = row.offsetTop + row.offsetHeight - list[0].clientHeight;
+      if (below > list[0].scrollTop) list[0].scrollTop = below;
+    }
+
+    function isOpen() { return button.attr("aria-expanded") === "true"; }
+
+    function close() {
+      list.hide();
+      button.attr("aria-expanded", "false").removeAttr("aria-activedescendant");
+      document.removeEventListener("pointerdown", onOutside, true);
+    }
+
+    function onOutside(e) { if (!box[0].contains(e.target)) close(); }
+
+    function open() {
+      list.show();
+      button.attr("aria-expanded", "true");
+      mark(chosen);
+      showMarked();
+      list[0].scrollIntoView({ block: "nearest" });
+      document.addEventListener("pointerdown", onOutside, true);
+    }
+
+    function choose(i) {
+      chosen = i;
+      var text = times.eq(i).text();
+      times.attr("aria-selected", "false").eq(i).attr("aria-selected", "true");
+      button.text(text);
+      timeout.val(i ? text : ""); // empty is no timeout
+      close();
+    }
+
+    button.on("click", function () {
+      if (isOpen()) close();
+      else open();
+    }).on("blur", close).on("keydown", function (e) {
+      var to = { ArrowDown: marked + 1, ArrowUp: marked - 1, Home: 0, End: times.length - 1 }[e.key];
+      if (!isOpen()) {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return; // Enter and Space click the button
+        open();
+      } else if (to !== undefined) {
+        mark(to);
+        showMarked();
+      } else if (e.key === "Enter" || e.key === " ") choose(marked);
+      else if (e.key === "Escape") close();
+      else return;
+      e.preventDefault();
+    });
+    list.on("mousedown", function (e) { e.preventDefault(); }) // keeps the focus on the button
+      .on("mousemove", "li", function () { mark($(this).index()); })
+      .on("click", "li", function () { choose($(this).index()); });
+
+    // Some themes leave this white, so it takes the colors of the title's box
     var look = getComputedStyle(title[0]);
-    list.css({ backgroundColor: look.backgroundColor, color: look.color, borderColor: look.borderTopColor });
+    button.add(list).css({ backgroundColor: look.backgroundColor, color: look.color });
+    button.css("borderColor", look.borderTopColor);
+
+    var box = $('<div class="v4c-poll-timeout">').append(button, list);
+    choose(0);
     // CyTube's text box stays, hidden, because CyTube reads the time from it and Copy counts it
-    list.on("change", function () { timeout.val(list.val()); });
-    timeout.val("").hide().after(list);
+    timeout.hide().after(box);
     timeout.prev("p").text(TIMEOUT_TEXT);
   }
 
