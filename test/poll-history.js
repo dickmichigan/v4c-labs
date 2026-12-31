@@ -12,6 +12,8 @@
  * millisecond, so the same poll is never saved or shown twice. A poll that closes while nobody
  * with this file is in the room isn't saved.
  *
+ * Moderators have a Copy button on each of them, which opens the box for making a poll, filled in.
+ *
  * The styles are in the POLL HISTORY section of room.css. To remove it, delete that section and the
  * line in room.js that loads this file.
  */
@@ -25,8 +27,8 @@
   var KEEP = 10; // the same as in table.sql
   var MAX_TEXT = 500; // characters, the same as in table.sql
   var OPEN_KEY = CHANNEL.name + "_pollHistory";
-  // The v4c script only shows pictures from here
-  var PICTURE = /^https:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/attachments\/\d+\/\d+\/[^\s\0\\\/:*?"<>|]+\.(?:jpe?g|gif|png|webp)/i;
+  // The v4c script only shows pictures from these places
+  var PICTURE = /^https:\/\/(?:(?:cdn\.discordapp\.com|media\.discordapp\.net)\/attachments\/\d+\/\d+\/[^\s\0\\\/:*?"<>|]+|v4cup\.b-cdn\.net\/store\/.+|i\.ibb\.co\/[A-Za-z0-9]{1,12}\/[^\s\0\\\/:*?"<>|]+)\.(?:jpe?g|gif|png|webp)/i;
 
   // Polls look like the database's rows: { opened_at, opener, title, options: [{ text, votes }] }
   var saved = []; // from the database
@@ -41,10 +43,11 @@
   // CyTube sends titles and options as HTML. A document of its own doesn't load or run any of it.
   function toText(html) {
     var body = new DOMParser().parseFromString(String(html), "text/html").body;
-    // Pictures that the v4c script has already put in go back to how they were typed
+    // Pictures and emotes that the v4c script has already put in go back to how they were typed
     body.querySelectorAll("img.poll-img").forEach(function (img) {
       img.replaceWith("[img](" + img.getAttribute("src") + ")");
     });
+    body.querySelectorAll("img.channel-emote").forEach(function (img) { img.replaceWith(img.title); });
     return body.textContent.replace(/\0/g, "").trim().slice(0, MAX_TEXT);
   }
 
@@ -65,9 +68,11 @@
 
   // For the poll that was already on the page when this file loaded
   function fromPage(box) {
+    var label = $(box).find(".label").last();
     return {
       opened_at: timeOf(box),
-      opener: String($(box).find(".label").last().data("initiator")),
+      // Polls that the v4c script made have the name only in the label's text
+      opener: label.data("initiator") || (/^Polled by (\S+) at /.exec(label.text()) || ["", "?"])[1],
       title: toText($(box).children("h3").html()),
       options: $(box).children(".option").get().map(function (option) {
         var text = $(option).clone();
@@ -144,11 +149,32 @@
   var bar = $('<button type="button" id="v4c-poll-history" class="well" aria-expanded="false">Poll History' +
     '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M0 0h10L5 6z" fill="currentColor"/></svg></button>');
 
-  // Links and the v4c script's pictures. Everything else stays plain text.
+  // Copy, for moderators. It does what the v4c script's Copy does on newer polls: it opens the box for
+  // making a poll and fills it in. After that, new-poll.js moves a picture's link to the box's own field.
+  function copy(poll) {
+    showPollMenu();
+    var menu = $(wrap).children(".poll-menu").first();
+    var add = menu.find(".poll-menu-option").last().next("button"); // Add Option
+    while (menu.find(".poll-menu-option").length < poll.options.length) add.trigger("click");
+    menu.children("input.form-control").first().val(poll.title); // the title's box
+    menu.find(".poll-menu-option").each(function (i) {
+      $(this).val(i < poll.options.length ? poll.options[i].text : "");
+    });
+
+    // The new box is above the old polls, so it can be out of sight
+    wrap.scrollTop = 0;
+    if (wrap.getBoundingClientRect().top >= 70) return; // the top bar
+    wrap.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start"
+    });
+  }
+
+  // Links, emotes and the v4c script's pictures. Everything else stays plain text.
   function fill(element, text) {
     text.split(/(\[img\]\(https:\/\/[^\s)]+\)|https?:\/\/[^\s<>"]+)/).forEach(function (part, i) {
       var url = part.replace(/^\[img\]\(|\)$/g, "");
-      if (i % 2 === 0) element.append(document.createTextNode(part));
+      if (i % 2 === 0) element.append($("<span>").html(execEmotes($("<span>").text(part).html())).contents());
       else if (part[0] === "[" && PICTURE.test(url)) {
         $('<img class="poll-img" alt="">').on("error", function () { $(this).remove(); }).attr("src", url).appendTo(element);
       } else if (part[0] === "[") element.append(document.createTextNode(part));
@@ -164,9 +190,14 @@
     return today ? clock : (date.getMonth() + 1) + "/" + date.getDate() + " " + clock;
   }
 
-  // The same parts as CyTube's own closed polls, without the x
+  // The same parts as CyTube's own closed polls, without the x. Copy has the same classes as the v4c
+  // script's, which MODERATOR POLL BUTTONS in room.css goes by.
   function box(poll) {
     var well = $('<div class="well muted v4c-old-poll">');
+    if (hasPermission("pollctl")) {
+      $('<button type="button" class="btn btn-purple btn-sm pull-right copy">').text("Copy")
+        .on("click", function () { copy(poll); }).appendTo(well);
+    }
     fill($("<h3>"), poll.title).appendTo(well);
     poll.options.forEach(function (option) {
       var row = $('<div class="option">').appendTo(well);
@@ -192,7 +223,7 @@
       .sort(function (a, b) { return b.opened_at - a.opened_at; })
       .slice(0, KEEP);
 
-    var now = isOpen ? JSON.stringify(list) + status : "closed";
+    var now = isOpen ? JSON.stringify(list) + status + hasPermission("pollctl") : "closed";
     if (now !== drawn) {
       drawn = now;
       bar.attr("aria-expanded", String(isOpen));
@@ -231,6 +262,13 @@
     current = null;
     if (last) finish(last);
     else draw();
+  });
+  // Who has Copy, after CyTube has saved the change
+  socket.on("rank", draw);
+  socket.on("setPermissions", draw);
+  socket.on("emoteList", function () {
+    drawn = "";
+    draw();
   });
   socket.on("disconnect", function () { stale = true; });
   // Polls may have closed in the meantime
