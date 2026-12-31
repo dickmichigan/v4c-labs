@@ -622,6 +622,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
    this line to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/new-poll.js');
 
+/* === POLL HISTORY === */
+/* A bar under the main poll that shows and hides the last 10 closed polls, which are kept in the
+   database. Delete this line, and the POLL HISTORY section of room.css, to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/poll-history.js');
+
 /* === SPREADING A USER'S VIDEOS === */
 /* One purple line in chat for a whole $spreaduser, in place of one for every video that it moves.
    Delete this line, and the SPREADING A USER'S VIDEOS section of room.css, to undo it. */
