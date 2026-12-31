@@ -2529,10 +2529,10 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
     pointer-events: none;
   }
 }
-/* The poll's picture, as wide as the notice and cut off at the bottom. The black over it keeps the
-   text readable. A higher last number is darker. */
+/* The poll's picture, as wide as the notice and cut off at the bottom. The box's dark orange
+   goes over it, which also keeps the text readable. Higher last numbers show less of the picture. */
 #messagebuffer > .poll-notify.v4c-poll-picture {
-  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), var(--v4c-poll-picture) top center / cover no-repeat;
+  background: linear-gradient(rgba(74, 37, 0, 0.75), rgba(40, 20, 0, 0.72)), var(--v4c-poll-picture) top center / cover no-repeat;
   text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 6px #000;
 }
 
