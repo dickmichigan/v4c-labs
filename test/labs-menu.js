@@ -20,7 +20,8 @@
     "textSize",          // Chat Text Size Buttons, text-size.js
     "freep",             // Freep Mode, freep.js
     "compactBar",        // Compact Control Bar, compact-bar.js
-    "handsomePlaylist"    // Handsome Playlist, handsome-playlist.js
+    "handsomePlaylist",  // Handsome Playlist, handsome-playlist.js
+    "cleanerMenus"       // Cleaner Menus, cleaner-menus.js
   ];
 
   var options = {}; // by key: { value, onToggle, item }

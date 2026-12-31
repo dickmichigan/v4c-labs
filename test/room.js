@@ -639,6 +639,16 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/themes.js').done(funct
   // $.getScript('https://dickmichigan.github.io/v4c-labs/test/editor.js');
 });
 
+/* === CLEANER MENUS === */
+/* The option in the labs menu for the newer menus and settings, with the features below. It is on
+   until a viewer turns it off. Delete this line to remove the option and keep it always on. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/cleaner-menus.js');
+
+/* === SETTINGS TABS === */
+/* Audio & Misc Settings and Hide Options are tabs in Client Settings, without their shortcuts in the
+   Settings menu. Delete this line to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/settings-tabs.js');
+
 /* === INFO BUTTON === */
 /* A button in the top bar that opens and closes the bar of links under it. Delete this line to
    remove it. */
