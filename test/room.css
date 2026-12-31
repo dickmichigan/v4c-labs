@@ -2497,6 +2497,29 @@ background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url("https://stea
   max-height: 26px; /* one line of a poll's text */
 }
 .poll-notify.v4c-notice { cursor: pointer; }
+/* The v4c script draws a poll's outline as a border-image, which browsers piece together with visible
+   breaks near the corners when the page is zoomed or Windows scales the screen. This draws the same
+   fading outline as one piece. */
+@supports (mask-composite: exclude) {
+  #messagebuffer > .poll-notify.v4c-notice { padding: 1px 27px; border: 0; } /* the same size without a border */
+  .poll-notify > .v4c-notice-close { margin: 1px; }
+  .poll-notify.v4c-notice::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    background: linear-gradient(rgba(255, 128, 0, 0.8), rgba(255, 128, 0, 0.1)) border-box;
+    mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box;
+    mask-composite: exclude; /* leaves only the border */
+    pointer-events: none;
+  }
+}
+/* The poll's picture, as wide as the notice and cut off at the bottom. The black over it keeps the
+   text readable. A higher last number is darker. */
+#messagebuffer > .poll-notify.v4c-poll-picture {
+  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), var(--v4c-poll-picture) top center / cover no-repeat;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 6px #000;
+}
 
 /* The lines: people joining and leaving. The margins give a larger area to click without making
    the line taller. */
