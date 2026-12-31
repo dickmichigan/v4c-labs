@@ -566,14 +566,18 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 }
 #pollwrap#pollwrap > .well:not(.poll-menu) > .close.pull-right {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 16px;
-  height: 16px;
+  top: 1px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
   margin: 0;
-  font-size: 15px;
-  line-height: 16px;
+  font-size: 18px;
+  line-height: 18px;
   text-align: center;
+  transition: opacity 0.15s;
+}
+@media (hover: hover) { /* it shows only while the mouse is over the poll. Touchscreens always have it */
+  #pollwrap#pollwrap > .well:not(.poll-menu):not(:hover) > .close.pull-right:not(:focus-visible) { opacity: 0; }
 }
 #pollwrap > .well:not(.poll-menu) > h3 { margin: 0 0 12px; }
 #pollwrap > .well:not(.poll-menu) > .option { margin-top: 6px; padding-left: 44px; }
@@ -597,14 +601,14 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 
 /* === MODERATOR POLL BUTTONS === */
 /* Copy and End Poll, which only moderators have, are in the top right corner of a poll, and the title's
-   first two lines stop before them. They are outlines, and filled under the mouse. The v4c script's Copy reads
+   first line stops before them. They are outlines, and filled under the mouse. The v4c script's Copy reads
    the poll from the box it is directly in, so the buttons stay where they are in the page and only show in
    another place. Other viewers' polls don't change. Delete this section to undo it. */
 #pollwrap > .well:not(.poll-menu) > .btn.pull-right:not([style*="none"]) ~ h3::before { /* keeps the title off them */
   content: "";
   float: right;
   width: 46px; /* only Copy, on closed polls */
-  height: 24px; /* and the second line, which would touch them */
+  height: 18px; /* only the first line. The others run under them */
 }
 #pollwrap > .well:not(.poll-menu) > .btn.btn-danger.pull-right ~ h3::before { width: 116px; }
 #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right {
