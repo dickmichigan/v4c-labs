@@ -2,25 +2,25 @@
  * Completes names and emotes in the chat box with the Tab key, or the Tab button on phones.
  *
  * The first Tab opens a small list of the matches above the chat box, and the chat box shows the
- * chosen one in full. In the list, the letters that weren't typed are faded. The list keeps the
+ * chosen one in full, with a space after it. In the list, the letters that weren't typed are faded. The list keeps the
  * matches it opened with. While it is open:
  *
  *   Tab, Up        shows the next match, going up the list
  *   Shift+Tab,
  *   Down           goes back down
- *   Space          completes the word, with a space after it
+ *   Space          completes the word. It doesn't add a second space.
  *   Enter, Send    sends the message with the word completed
  *   Tapping a row
- *   of the list    completes that word instead, with a space after it. So does clicking it.
+ *   of the list    completes that word instead. So does clicking it.
  *   Swiping the
  *   list           scrolls through the matches, and so does the mouse wheel. The match shown in
  *                  the chat box stays the same.
  *   Typing or
- *   deleting       closes the list and keeps the word shown, with that letter added to it or with
- *                  its last letter deleted
+ *   deleting       closes the list and keeps the word shown, with that letter added after its
+ *                  space, or with the space deleted
  *   Escape         goes back to only the typed letters
  *
- * Anything else, such as the Left key or a click elsewhere, completes the word without a space.
+ * Anything else, such as the Left key or a click elsewhere, completes the word.
  * With the list closed, Up and Down go through sent messages as usual. A completed word
  * pulses brighter once.
  *
@@ -171,6 +171,13 @@
 
   function choice() { return word.matches[word.index].text; }
 
+  // With a space after it, unless there is one already or no room for it
+  function choiceAndSpace() {
+    var full = chat.maxLength > 0 &&
+      (word.before + choice() + word.after).length >= chat.maxLength;
+    return choice() + (full || /^\s/.test(word.after) ? "" : " ");
+  }
+
   function textIsOurs() { return chat.value === word.before + word.typed + word.after; }
 
   function start() {
@@ -211,20 +218,13 @@
     if (chat.selectionEnd === chat.value.length) chat.scrollLeft = chat.scrollWidth;
   }
 
-  function accept(space) {
+  function accept(sending) {
     if (!word) return;
     if (!textIsOurs()) return cancel();
     var before = word.before;
     var done = choice();
-    finish(done + space);
+    finish(sending ? done : choiceAndSpace());
     startPulse(before, done);
-  }
-
-  // With a space after it, unless there is one already or no room for it
-  function acceptWithSpace() {
-    var full = chat.maxLength > 0 &&
-      (word.before + choice() + word.after).length >= chat.maxLength;
-    accept(full || /^\s/.test(word.after) ? "" : " ");
   }
 
   /* --- Drawing --- */
@@ -248,7 +248,7 @@
     chat.classList.add("v4c-completing");
     list.hidden = copy.hidden = false;
     cover(copy, place);
-    leadText.data = word.before + choice();
+    leadText.data = word.before + choiceAndSpace();
     tailText.data = word.after;
     copy.classList.toggle("v4c-complete-focus", focused);
     placeList(box, messages);
@@ -450,11 +450,11 @@
       cancel();
     } else if (e.key === "ArrowRight") {
       e.preventDefault(); // the cursor is already past the word
-      accept("");
+      accept();
     } else if (/^(Enter|Delete|Arrow.*|Home|End|Page.*)$/.test(e.key) ||
       // AltGr types letters on some keyboards
       shortcut && e.key.length === 1 && !e.getModifierState("AltGraph")) {
-      accept("");
+      accept(e.key === "Enter");
     }
   }
 
@@ -486,15 +486,15 @@
     // A phone's keyboard can also correct the word when space is pressed. The choice wins.
     if (/^\S+\s$/.test(typed)) {
       word.typed = typed;
-      return accept(" ");
+      return accept();
     }
     var room = chat.maxLength > 0 ?
-      chat.maxLength - word.before.length - choice().length - word.after.length : Infinity;
+      chat.maxLength - (word.before + choiceAndSpace() + word.after).length : Infinity;
     if (startsWith(typed, word.typed)) {
-      finish(choice() + typed.slice(word.typed.length).slice(0, room));
+      finish(choiceAndSpace() + typed.slice(word.typed.length).slice(0, room));
     } else if (startsWith(word.typed, typed) && typed.length === word.typed.length - 1 &&
       !/Word|Line/.test(e.inputType)) {
-      finish(Array.from(choice()).slice(0, -1).join("")); // an emoji is one letter
+      finish(Array.from(choiceAndSpace()).slice(0, -1).join("")); // an emoji is one letter
     } else {
       cancel(); // such as after deleting the whole word
     }
@@ -532,7 +532,8 @@
 
   function onClick(e) {
     if (list.contains(e.target)) return onRow(e);
-    if (!e.target.closest || !e.target.closest("#v4c-tab")) accept("");
+    var button = e.target.closest && e.target.closest("#v4c-tab, #v4c-send");
+    if (!button || button.id !== "v4c-tab") accept(!!button);
   }
 
   // A tap or click on the list, which goes no further than that
@@ -542,13 +543,13 @@
     var row = e.target.closest("[data-index]");
     if (e.type !== "click" || !row || !word) return; // holding a row does nothing
     word.index = +row.dataset.index;
-    acceptWithSpace();
+    accept();
   }
 
   // Keeps the cursor in the chat box, and a phone's keyboard as it is
   function onListPress(e) { e.preventDefault(); }
 
-  function onBlur() { accept(""); }
+  function onBlur() { accept(); }
 
   // Sorts the emotes before they are needed
   function onFocus() { setTimeout(findSymbols, 300); }

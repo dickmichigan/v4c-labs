@@ -2,3 +2,5 @@ Patch notes for the next push to ?labs. README.md says how to use them, under te
 Never list the achievements while they are on hold. The last push was 12/31.2.
 
 Claim Flair: claimed videos show their top emote and who claimed them beside the title. Point at it for scores and ranks. It's in the labs menu.
+
+New Autocomplete: completing a word with Tab adds a space after it.
