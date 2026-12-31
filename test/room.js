@@ -622,6 +622,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
    this line to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/new-poll.js');
 
+/* === SPREADING A USER'S VIDEOS === */
+/* One purple line in chat for a whole $spreaduser, in place of one for every video that it moves.
+   Delete this line to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/spread.js');
+
 /* === CHAT NOTICES === */
 /* An x on the notices of polls and of people coming and going, a poll's notice that goes to the
    poll when clicked, and the Annoying Alerts option, which pulses the chat's outline for a new
