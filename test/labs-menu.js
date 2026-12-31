@@ -22,7 +22,8 @@
     "compactBar",        // Compact Control Bar, compact-bar.js
     "handsomePlaylist",  // Handsome Playlist, handsome-playlist.js
     "cleanerMenus",      // Cleaner Menus, cleaner-menus.js
-    "bettererPolls"      // Betterer Polls, betterer-polls.js
+    "bettererPolls",     // Betterer Polls, betterer-polls.js
+    "claimFlair"         // Claim Flair, claim-flair.js
   ];
 
   var options = {}; // by key: { value, onToggle, item }

@@ -1495,6 +1495,74 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queu
   mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
 }
 
+/* === CLAIM FLAIR === */
+/* The emote, title, claim and "via" of a claimed video in one line, on desktop. claim-flair.js adds
+   the class. The title gives way first, so that the claim always stays 20px or more from "via".
+   Delete this section, and the line in room.js that loads claim-flair.js, to undo it. */
+@media (min-width: 992px) {
+  body:not(.fw) #videowrap-header.v4c-claimed { display: flex; align-items: center; }
+  .v4c-claimed::before, .v4c-claimed::after { content: none !important; }
+  .v4c-claimed > * { flex: none; }
+  .v4c-claimed > #currenttitle {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+  }
+  .v4c-claim-cut > #currenttitle {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
+  }
+  .v4c-claimed > #currentblame { margin-left: auto; }
+  .v4c-claimed > :is(#v4c-claim, #currentblame) { /* only cut off when two long names can't fit */
+    max-width: 42%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+#v4c-claim-emote {
+  height: 20px; /* the title's letters, from the top of the tall ones to the bottom of a "y" */
+  width: auto;
+  max-width: 80px;
+  max-height: none;
+  margin: 0 0 0 5px;
+  object-fit: contain;
+}
+#v4c-claim {
+  position: relative;
+  top: 1px; /* on the same line as the title's letters */
+  margin: 0 17px 0 4px;
+  padding: 0 4px; /* room for the last letter's slant and the pulse */
+  color: #c8c8c8;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: default;
+}
+/* A claim while the video plays: one pulse, and a green shine that crosses the letters */
+#v4c-claim.v4c-claim-new {
+  background: linear-gradient(115deg, #c8c8c8 42%, #5dff7f 50%, #c8c8c8 58%) 100% 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transform-origin: left center;
+  animation: v4c-claim-pulse 0.7s ease-in-out, v4c-claim-shine 1.6s ease-in-out;
+}
+@keyframes v4c-claim-pulse {
+  from { opacity: 0; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes v4c-claim-shine {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #v4c-claim.v4c-claim-new { animation: none; background: none; -webkit-text-fill-color: currentcolor; }
+}
+
 /* === RESTRICTED VIDEOS === */
 /* Copies of restricted YouTube videos look like YouTube videos, with a purple icon. Copies from
    other sites have a purple icon of their site. restricted.js adds the classes. Delete this section, and the line
