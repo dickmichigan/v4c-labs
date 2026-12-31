@@ -3,9 +3,11 @@
  *
  * The bot moves the videos one at a time, and the v4c script writes a line for each move in every
  * viewer's own chat. After someone sends "$spreaduser NAME", this replaces the lines for NAME's
- * videos with "NAME is being spread, 12 videos moving now...". The number goes up as they move,
- * because the bot doesn't say how many there will be. The line goes away a minute after the last
- * move, like the ones it replaces.
+ * videos with "NAME is being spread, 11/24 videos moving now...". The bot doesn't say how many it
+ * will move, so the total is how many videos NAME has in the playlist when the command is sent,
+ * without the one that is playing. The bot can leave some where they are, so once the moves stop,
+ * the line changes to "NAME was spread, 22 videos moved". It goes away a minute after the last move,
+ * like the ones it replaces.
  *
  * All other moves keep their own line, also during a spread. So does the first video until a second
  * one follows, so a command that the bot refuses changes nothing. Nothing shows for viewers who
@@ -24,7 +26,7 @@
   var QUIET = 15000; // ms without a move after which the spread is over
   var KEEP = 60000; // ms that the line stays after the last move, as in the v4c script
 
-  var spreads = {}; // by name, see key: { until, count, first, line, timer }
+  var spreads = {}; // by name, see key: { until, total, moved: { uid: true }, first, line, timer }
   var newest = 0; // the time of the newest chat message
 
   // Chat turns some _ and * into italics and bold, so names are compared without them
@@ -40,7 +42,8 @@
     newest = data.time;
     var found = /^\s*\$spreaduser\s+@?([^\s:,]+)/i.exec(textOf(String(data.msg)));
     if (!found) return;
-    spreads[key(found[1])] = { until: Date.now() + START_WITHIN, count: 0 };
+    var name = key(found[1]);
+    spreads[name] = { until: Date.now() + START_WITHIN, total: countOf(name), moved: {} };
     // Goes last again, so that the v4c script has written its line when onMove runs
     socket.off("moveVideo", onMove);
     socket.on("moveVideo", onMove);
@@ -49,6 +52,21 @@
   function ownerOf(uid) {
     var name = document.querySelector("#queue .pluid-" + uid + " .qe_blame");
     return name ? name.textContent.split("|")[0].trim() : "";
+  }
+
+  function countOf(wanted) {
+    return Array.prototype.filter.call(document.querySelectorAll("#queue > .queue_entry"), function (row) {
+      var name = row.querySelector(".qe_blame");
+      return name && key(name.textContent.split("|")[0].trim()) === wanted &&
+        $(row).data("uid") !== PL_CURRENT;
+    }).length;
+  }
+
+  // The brighter purple is what the v4c script gives titles and numbers
+  function write(spread, name, before, number, after) {
+    spread.line.querySelector(".mv").innerHTML = '<span class="mv-title"></span>' + before +
+      '<span class="mv-to">' + number + "</span>" + after;
+    spread.line.querySelector(".mv-title").textContent = name;
   }
 
   function onMove(data) {
@@ -62,9 +80,10 @@
     if (!line || !line.matches(".chat-movevideo:not(.v4c-spread)") || line === spread.first) return;
 
     spread.until = Date.now() + QUIET;
-    spread.count++;
-    if (spread.count === 1) { spread.first = line; return; }
-    if (spread.count === 2) {
+    spread.moved[data.from] = true; // a video that moves twice counts once
+    var count = Object.keys(spread.moved).length;
+    if (!spread.first) { spread.first = line; return; }
+    if (!spread.line) {
       // A copy, because the v4c script removes its own line a minute after writing it
       spread.line = spread.first.cloneNode(true);
       spread.line.classList.add("v4c-spread");
@@ -72,12 +91,13 @@
       else line.before(spread.line);
     }
     line.remove();
-    // The brighter purple that the v4c script gives titles and numbers
-    spread.line.querySelector(".mv").innerHTML = '<span class="mv-title"></span> is being spread, ' +
-      '<span class="mv-to">' + spread.count + "</span> videos moving now...";
-    spread.line.querySelector(".mv-title").textContent = name;
+    write(spread, name, " is being spread, ", count + "/" + Math.max(count, spread.total),
+      " videos moving now...");
     clearTimeout(spread.timer);
-    spread.timer = setTimeout(function () { spread.line.remove(); }, KEEP);
+    spread.timer = setTimeout(function () {
+      write(spread, name, " was spread, ", count, count === 1 ? " video moved" : " videos moved");
+      spread.timer = setTimeout(function () { spread.line.remove(); }, KEEP - QUIET);
+    }, QUIET);
   }
 
   socket.on("chatMsg", onChat);

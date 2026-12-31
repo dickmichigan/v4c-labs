@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-31-spread-total` | The total in that line, such as 11/24, and how many moved once it is over (`spread.js`), plus everything before it |
 | `2026-12-31-spread-line` | One purple line in chat for a whole `$spreaduser` (`spread.js`), plus everything before it. The one below is from just before it |
 | `2026-12-30-settings-tabs` | Cleaner Menus, the labs option for menu changes (`cleaner-menus.js`), with Audio & Misc Settings and Hide Options as tabs in Client Settings (`settings-tabs.js`), plus everything before it. The one below is from just before it |
 | `2026-12-30-moderator-warnings` | Clearer red warnings for people who aren't moderators and add an age-restricted, TikTok, Twitter, Instagram or Bluesky video (`restricted.js`), plus everything before it. Also in `labs/` under the same name, published without a number, and without the achievements |
