@@ -532,6 +532,63 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 #v4c-poll-history[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .v4c-old-poll h3 { overflow-wrap: anywhere; }
 
+/* === MODERATOR POLL BUTTONS === */
+/* Copy and End Poll, which only moderators have, are at the bottom right of a poll, between its last
+   option and the "Polled by" label. They are outlines, and filled under the mouse. The v4c script's Copy
+   reads the poll from the box it is directly in, so the buttons stay where they are in the page and only
+   show in another place. Other viewers' polls don't change. Delete this section to undo it. */
+#pollwrap > .well:not(.poll-menu):has(> .btn.pull-right:not([style*="none"])) {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: flex-end;
+}
+#pollwrap > .well:not(.poll-menu):has(> .btn.pull-right:not([style*="none"]))::after { /* puts the label on its own line */
+  content: "";
+  display: block;
+  order: 3;
+  width: 100%;
+}
+#pollwrap > .well:not(.poll-menu) > .btn.pull-right ~ :is(h3, .option) { flex: 0 0 100%; min-width: 0; max-width: 100%; }
+#pollwrap > .well:has(> .btn.pull-right:not([style*="none"])) > h3 { margin-bottom: 5px; } /* the same gap as without flex */
+#pollwrap > .well:has(> .btn.pull-right:not([style*="none"])) > .label.pull-right { order: 4; margin-bottom: -16px; } /* in the corner, as before */
+#pollwrap > .well:has(> .btn.pull-right:not([style*="none"])) > .close.pull-right { /* where it is without the buttons */
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  margin: 0;
+}
+#pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right {
+  --v4c-line: #ee5f5b;
+  order: 2;
+  margin: 10px 0 10px 6px;
+  border: 1px solid var(--v4c-line) !important;
+  background: transparent none;
+  color: var(--v4c-line);
+  text-shadow: none;
+}
+#pollwrap > .well:not(.poll-menu) > .btn.pull-right.copy { --v4c-line: #c873ff; order: 1; }
+#pollwrap > .well:not(.poll-menu) > .close + .btn.pull-right.pull-right { margin-right: -16px; } /* the last one lines up with the label */
+/* The colors they had before. On a touchscreen they fill only while pressed, or they would stay filled. */
+@media (hover: hover) {
+  #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right:hover {
+    border-color: transparent !important;
+    background: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49) border-box;
+    color: #fff;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
+  }
+  #pollwrap > .well:not(.poll-menu) > .btn.pull-right.copy:hover { background-image: linear-gradient(#8849ff, #d157ff 60%, #ec30e9); }
+}
+@media (hover: none) {
+  #pollwrap > .well:not(.poll-menu) > .btn.pull-right.pull-right:active {
+    border-color: transparent !important;
+    background: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49) border-box;
+    color: #fff;
+  }
+  #pollwrap > .well:not(.poll-menu) > .btn.pull-right.copy:active { background-image: linear-gradient(#8849ff, #d157ff 60%, #ec30e9); }
+}
+
 /* === POLL AND SCRATCH PAD WIDTH === */
 /* On desktop, polls and the scratch pad stop growing at 560px when their column is dragged wider, and
    stay under the left end of the buttons above them. The banner follows, because it goes by the width
