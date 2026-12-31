@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-31-claim-flair-push` | Claim Flair in its final form, the longer `$drink` pulse (`drink.js`), the playlist collapse fix (`playlist-buttons.js`) and the space after a completed word (`complete.js`), plus everything before it. Also in `labs/` under the same name, published as 12/31.3, without the achievements |
 | `2026-12-31-drink-wave` | The messages of a `$drink` round pulsing once together for every `$drink`, and in a wave at the end (`drink.js`), plus everything before it. Only this is also in `labs/` under the same name, published without a note or a number, and without Claim Flair and the achievements. The one below has the looping pulse, which didn't show on people's `$drink` messages |
 | `2026-12-31-drink-pulse` | The messages of a `$drink` round pulsing together (`drink.js`, `room.css`), and more space around the claimer's name (`room.css`), plus everything before it. Only the pulse is also in `labs/` under the same name, published without a note or a number, and without Claim Flair and the achievements |
 | `2026-12-31-claim-shovels` | The shovel in the bot's messages too, as tall as the letters, and a yellower green for the shine (`claim-flair.js`, `room.css`), plus everything before it |

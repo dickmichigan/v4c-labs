@@ -15,6 +15,9 @@
  * the buttons, for THIN PLAYLIST ROWS in room.css. That section works without this file for buttons
  * that are hidden in the ways above.
  *
+ * And it cleans up after videos that move, which kept the layout they had, tall or thin, when the
+ * buttons were later hidden or shown. That garbled the playlist.
+ *
  * To remove it, delete the line in room.js that loads this file.
  */
 (function () {
@@ -28,6 +31,17 @@
   function markCollapsed() { queue.toggleClass("v4c-collapsed", queue.data("shrink") === true); }
   $("#plcontrol").on("click", "#shrinkplaylist", markCollapsed);
   markCollapsed();
+
+  /* --- Videos that move --- */
+
+  // CyTube's animation leaves the row's display written on the row itself, which wins over room.css
+  var siteMove = window.playlistMove;
+  window.playlistMove = function (from, after, done) {
+    return siteMove.call(this, from, after, function () {
+      $(".pluid-" + from).css("display", "");
+      return done.apply(this, arguments);
+    });
+  };
 
   /* --- The two options --- */
 

@@ -122,6 +122,10 @@
       ],
       [
         "Updated polls with the 'Betterer Polls' option. Making polls with images should be easier and everything should look a little tidier. Poll history now saves between refreshes."
+      ],
+      [
+        "Added the $drink command.",
+        "Added the 'Claim Flair' system. Claimed videos show their top emote and who claimed them next to the title, with scores and ranks on hover."
       ]
     ] }
   ];
