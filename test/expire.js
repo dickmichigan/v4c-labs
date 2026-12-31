@@ -1,7 +1,7 @@
 /*
  * Puts a stand-in link in the playlist for long raw videos, in place of the real one. It sends
  * viewers on to the real video, and stops working 6 hours after the video starts playing, or
- * after 7 days if it never plays. The service keeps the time, so it doesn't matter which viewers
+ * after 24 hours if it never plays. The service keeps the time, so it doesn't matter which viewers
  * have this script.
  *
  * It covers raw files and custom videos (.json info files) longer than 1 hour, and ones whose

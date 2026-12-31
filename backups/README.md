@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-31-expiring-links` | Temporary links for raw videos longer than 1 hour turned back on (`expire.js`), which last 24 hours if the video never plays, plus everything before it |
 | `2026-12-31-betterer-polls` | Betterer Polls, the labs option that switches all of the 12/31 poll changes on or off (`betterer-polls.js`): Poll History with Copy, the tidier polls and the box for making a poll with images and timeouts. Also the pictures behind poll notices (`alerts.js`) and the fading banner, plus everything before it. Also in `labs/` under the same name, published as 12/31.2, without the achievements |
 | `2026-12-31-poll-layout` | Tidier polls, with the x beside the title, the label in the corner, and Copy and End Poll as outlines above it (`room.css`), plus everything before it. The one below is from before it, and has the Poll History bar's first look |
 | `2026-12-31-poll-history` | Poll History, the bar with the last 10 closed polls (`poll-history.js`, `room.css`), plus everything before it. The one below is from just before it |
