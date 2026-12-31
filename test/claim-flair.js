@@ -12,6 +12,9 @@
  * - Everything else comes from the database, set up by supabase/claims/function.sql. The bot copies its
  *   scores there every 5 minutes. The bot isn't changed or sent anything.
  *
+ * The bot's messages in chat also get the shovel, before the word "claim" in all its forms, on phones too.
+ * That is only drawn on the page. The messages themselves stay the same.
+ *
  * The look is in the CLAIM FLAIR section of room.css. To remove it, delete that section and the line in
  * room.js that loads this file.
  */
@@ -67,13 +70,16 @@
 
   /* --- Showing it --- */
 
+  // Cropped to the shovel itself, so that room.css can make it as tall as the letters
+  var SHOVEL = '<svg class="v4c-shovel" viewBox="6 1 12 22.3" aria-hidden="true"><path d="M8 2.2h8M12 2.2v11" ' +
+    'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path fill="currentColor" ' +
+    'd="M7.8 12.5h8.4v4.4c0 2.9-1.9 4.9-4.2 6.4-2.3-1.5-4.2-3.5-4.2-6.4z"/></svg>';
+
   var emote = null;
   var claim = document.createElement("span");
   claim.id = "v4c-claim";
   claim.setAttribute("role", "note");
-  claim.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8M12 2v12" fill="none" ' +
-    'stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path fill="currentColor" ' +
-    'd="M7.8 12.5h8.4v4.4c0 2.9-1.9 4.9-4.2 6.4-2.3-1.5-4.2-3.5-4.2-6.4z"/></svg><span></span>';
+  claim.innerHTML = SHOVEL + "<span></span>";
   var claimer = claim.lastChild;
 
   function clear() {
@@ -246,9 +252,46 @@
   socket.on("connect", function () { connected = Date.now(); });
   socket.on("chatMsg", onChat);
 
+  /* --- The shovel in the bot's messages --- */
+
+  // The bot's own wordings, so that a video's title with "claim" in it is left alone. In a vote's
+  // message the word is alone in its bold tag.
+  var WORDS = /^claims?$|claim(?:s|ing)? the video|Claimed(?= by |:)|Claim(?=:)/;
+  var chat = document.getElementById("messagebuffer");
+
+  function dig(line) {
+    if (line.nodeType !== 1 || !/(?:^|\s)chat-msg-gregore(?:\s|$)/i.test(line.className) ||
+        line.querySelector(".v4c-shovel")) return;
+    var texts = [];
+    var walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    texts.forEach(function (text) {
+      if ($(text).closest(".username, .timestamp").length) return;
+      var found;
+      while ((found = WORDS.exec(text.data))) { // $userscore can have two
+        if (found.index) text = text.splitText(found.index);
+        $(SHOVEL).insertBefore(text);
+        if (found[0].length === text.length) return;
+        text = text.splitText(found[0].length);
+      }
+    });
+  }
+
+  if (chat) {
+    new MutationObserver(function (records) {
+      records.forEach(function (record) { record.addedNodes.forEach(dig); });
+    }).observe(chat, { childList: true });
+    Array.prototype.forEach.call(chat.children, dig);
+  }
+
   /* --- The option --- */
 
-  function update() { draw(); ask(); }
+  function update() {
+    if (chat) chat.classList.toggle("v4c-no-shovels", !on);
+    draw();
+    ask();
+  }
+  update();
 
   if (wide.addEventListener) wide.addEventListener("change", update);
 
