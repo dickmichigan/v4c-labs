@@ -610,6 +610,53 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
   #pollwrap > .well:not(.poll-menu) > .btn.pull-right.copy:active { background-image: linear-gradient(#8849ff, #d157ff 60%, #ec30e9); }
 }
 
+/* === NEW POLL BOX === */
+/* The box that makes a poll (new-poll.js). Cancel is in the top right corner, in the style of End Poll
+   above, as far from the box's edges, and a bit smaller. Under the title are the button and the box for
+   an image link, and 3:00 is green in the list of timeouts. Phones that show their own list instead of
+   the browser's may leave out the green. Delete this section to undo the look. */
+#pollwrap > .well.poll-menu { position: relative; }
+#pollwrap > .well.poll-menu > .btn-danger.pull-right.pull-right {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 54px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #ee5f5b !important;
+  background: transparent none;
+  color: #ee5f5b;
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: none;
+}
+@media (hover: hover) {
+  #pollwrap > .well.poll-menu > .btn-danger.pull-right.pull-right:hover {
+    border-color: transparent !important;
+    background: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49) border-box;
+    color: #fff;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
+  }
+}
+@media (hover: none) { /* only while pressed, as with End Poll */
+  #pollwrap > .well.poll-menu > .btn-danger.pull-right.pull-right:active {
+    border-color: transparent !important;
+    background: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49) border-box;
+    color: #fff;
+  }
+}
+.poll-menu > .v4c-poll-image-button { display: block; }
+.poll-menu > .v4c-poll-image {
+  height: 38px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  resize: none;
+}
+.poll-menu > .v4c-poll-timeout { margin-bottom: 10px; }
+.v4c-poll-timeout > .v4c-poll-recommended { background-color: #2f8f3a; color: #fff; }
+
 /* === POLL AND SCRATCH PAD WIDTH === */
 /* On desktop, polls and the scratch pad stop growing at 560px when their column is dragged wider, and
    stay under the left end of the buttons above them. The banner follows, because it goes by the width

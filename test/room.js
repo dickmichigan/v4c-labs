@@ -618,8 +618,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-count.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/polls.js');
 
 /* === NEW POLL BOX === */
-/* The box for making a poll opens with 5 options, and on phones the page moves down to it. Delete
-   this line to undo it. */
+/* The box for making a poll opens with 5 options, an image button and a list of timeouts, and on
+   phones the page moves down to it. Delete this line, and the NEW POLL BOX section of room.css, to
+   undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/new-poll.js');
 
 /* === POLL HISTORY === */
