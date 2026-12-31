@@ -21,12 +21,12 @@
   var DRINK = /^\s*\$drink(?!\S)/i;
   var OPENED = /^\s*(\S+) is having a sippy, type \$drink to join in\./;
   var CLOSED = /\d+ \S+ (?:got sloshed|became alcohol abusers?|got good n' tipsy|took a sippy|took a drink)/;
-  var PULSE = 900; // ms
-  var STEP = 130; // ms from one message to the next in the closing wave
-  var WAVE = 2000; // ms that all those steps can take together, so many messages go quicker
+  var PULSE = 1300; // ms
+  var STEP = 160; // ms from one message to the next in the closing wave
+  var WAVE = 2400; // ms that all those steps can take together, so many messages go quicker
   var GLOW = { color: "#ffc64d", textShadow: "0 0 7px rgba(255, 176, 32, 0.8)" }; // the color of beer
   var ANSWER = 5000; // ms within which the bot answers the $drink that starts a round
-  var QUIET = 15000; // ms without a new $drink after which a round is over, more than the bot's 10 s
+  var QUIET = 15000; // ms without a new $drink after which a round is over, more than the bot's 13 s
 
   var round = null; // the open one: { lines, timer }
   var waiting = []; // the $drinks from just before: { name, line, at }
