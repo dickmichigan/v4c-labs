@@ -1,5 +1,2 @@
 Patch notes for the next push to ?labs. README.md says how to use them, under test/patch-notes.js.
-Never list the achievements while they are on hold. The last push was 12/30.1.
-
-- Added Cleaner Menus, with Audio & Misc Settings and Hide Options as tabs in Client Settings
-- A $spreaduser now shows as one line in chat instead of one for every video.
+Never list the achievements while they are on hold. The last push was 12/31.1.
