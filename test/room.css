@@ -2417,12 +2417,18 @@ html body.fw #chatline,
 html body.fw #guestlogin { width: var(--v4c-cinema-width); height: var(--v4c-cinema-line); }
 html body.fw.fw-chat-open:not(.fw-chat-right) .fw-chat-controls { left: var(--v4c-cinema-width); }
 html body.fw.fw-chat-open.fw-chat-right .fw-chat-controls { right: var(--v4c-cinema-width); }
-body.fw.fw-chat-open:not(.fw-overlay):not(.fw-chat-right) :is(.embed-responsive-item, #ytapiplayer[src]) {
+body.fw.fw-chat-open:not(.fw-overlay):not(.fw-chat-right) :is(.embed-responsive-item:not(.video-js), #ytapiplayer[src]) {
   padding-left: var(--v4c-cinema-width) !important;
 }
-body.fw.fw-chat-open.fw-chat-right:not(.fw-overlay) :is(.embed-responsive-item, #ytapiplayer[src]) {
+body.fw.fw-chat-open.fw-chat-right:not(.fw-overlay) :is(.embed-responsive-item:not(.video-js), #ytapiplayer[src]) {
   padding-right: var(--v4c-cinema-width) !important;
 }
+/* On raw videos that space would only move the picture, and leave the subtitles and the player's
+   controls as wide as the window, behind the chat. This makes the whole player narrower instead.
+   Its own fullscreen still fills the screen. */
+body.fw.fw-chat-open:not(.fw-overlay) .video-js#ytapiplayer { padding: 0 !important; }
+body.fw.fw-chat-open:not(.fw-overlay) .video-js#ytapiplayer:not(.vjs-fullscreen) { width: calc(100% - var(--v4c-cinema-width)) !important; }
+body.fw.fw-chat-open:not(.fw-overlay):not(.fw-chat-right) .video-js#ytapiplayer:not(.vjs-fullscreen) { margin-left: var(--v4c-cinema-width); }
 
 /* The ticket, just inside the chat box's 2px outline */
 html body.fw #chatline,
