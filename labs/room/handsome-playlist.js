@@ -10,9 +10,10 @@
  *   - dragging has a green line where the video would land (playlist-drag.js)
  *   - a click on a video's number, or holding it on phones, lets you type where to move it
  *     (playlist-number.js)
+ *   - on desktop it is as tall as the page, with - 10, + 10 and Reset under it (playlist-height.js)
  * While it is off, the playlist is as it was before all of that, on desktop and phones.
  *
- * Turned off, the page has the class "v4c-old-playlist", which room.css and those three files go by.
+ * Turned off, the page has the class "v4c-old-playlist", which room.css and those files go by.
  * They hear about a change from the "v4c-playlist-option" event, so the files can load in any order.
  *
  * To remove the option and keep the playlist as it is while on, delete the line in room.js that loads

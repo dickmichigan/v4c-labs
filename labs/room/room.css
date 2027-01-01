@@ -757,12 +757,12 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 @media (hover: none) { #v4c-poll-times { --v4c-row: 32px; } } /* easier to tap */
 
 /* === POLL AND SCRATCH PAD WIDTH === */
-/* On desktop, polls and the scratch pad stop growing at 560px when their column is dragged wider, and
+/* On desktop, polls and the scratch pad stop growing at 825px when their column is dragged wider, and
    stay under the left end of the buttons above them. The banner follows, because it goes by the width
    of #leftpane-inner. Pregorian has 30px of space inside that box, beside the polls. To change the
-   limit, change 560px. Delete this section to undo it. */
+   limit, change 825px. Delete this section to undo it. */
 @media (min-width: 992px) {
-  #leftpane { --v4c-left-max: 560px; }
+  #leftpane { --v4c-left-max: 825px; }
   #leftpane > #leftpane-inner, #leftpane > #pad_notes_wrap { max-width: var(--v4c-left-max); }
   .v4c-pregorian #leftpane > #leftpane-inner { max-width: calc(var(--v4c-left-max) + 30px); }
 }
@@ -1322,21 +1322,24 @@ html.v4c-old-playlist {
    the left of who added it and the length. That is with Toggle playlist collapse, for which
    playlist-buttons.js adds v4c-collapsed, with "Hide playlist buttons by default", and for people who
    don't have the buttons. A right click that opens a video's buttons makes its row tall again.
-   Delete this section to undo it. */
+   The long selector is repeated because Chrome before 112, which Windows 7 and 8 are stuck on, skips
+   rules that are inside other rules. Delete this section to undo it. */
 :where(html:not(.v4c-old-playlist)) #queue.v4c-collapsed > li > .btn-group { display: none !important; }
 :where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) {
   display: flex;
   align-items: center;
   padding-top: 2px;
   padding-bottom: 2px;
-
-  &::after, > .qe_clear { display: none; }
-  > :not(.qe_title) { flex: none; }
-  > .qe_title { min-width: 0; margin-right: auto; }
-  > .v4c-bell { order: 1; margin: 0 8px; padding: 4px 0; }
-  > .qe_blame { order: 2; }
-  > .qe_time { order: 3; }
-  @media (pointer: coarse) { > .v4c-bell { margin: 0; padding: 4px 8px 4px 16px; } } /* easier to tap */
+}
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight)::after,
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_clear { display: none; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > :not(.qe_title) { flex: none; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_title { min-width: 0; margin-right: auto; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .v4c-bell { order: 1; margin: 0 8px; padding: 4px 0; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_blame { order: 2; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_time { order: 3; }
+@media (pointer: coarse) { /* easier to tap */
+  :where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .v4c-bell { margin: 0; padding: 4px 8px 4px 16px; }
 }
 
 /* === PLAYLIST NAMES === */
@@ -1685,6 +1688,48 @@ html.lightsout:not(.v4c-old-playlist) { --v4c-playlist-track: rgba(22, 22, 22, 0
 html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar { background-color: var(--v4c-playlist-track) !important; }
 html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar-thumb { background-color: var(--v4c-playlist-thumb); }
 html:not(.v4c-old-playlist) #rightpane #queue::-webkit-scrollbar-thumb:hover { background-color: rgba(190, 190, 190, 0.7); }
+
+/* === PLAYLIST HEIGHT === */
+/* The playlist's height on desktop, and the thin bar under it with - 10, + 10 and Reset, both from
+   playlist-height.js. The !important is for the 500px that CyTube can write on the list itself. Delete
+   this section, and the line in room.js that loads playlist-height.js, to undo it. */
+html.v4c-playlist-sized #rightpane #queue { max-height: var(--v4c-playlist-height) !important; }
+#v4c-playlist-size {
+  display: flex;
+  width: 20%;
+  min-width: 150px;
+  height: 24px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 0 0 3px 3px;
+  background-color: var(--v4c-playlist-bar);
+}
+#v4c-playlist-size[hidden] { display: none; }
+#v4c-playlist-size > button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ccc;
+  font-size: 12px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+#v4c-playlist-size > button + button::before { /* the line between two buttons, clear of the bar's edges */
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 1px;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+#v4c-playlist-size > button:last-child { font-size: 10px; } /* Reset */
+#v4c-playlist-size > button:not(:disabled):hover { background-color: rgba(255, 255, 255, 0.1); color: #fff; }
+#v4c-playlist-size > button:focus-visible { outline: 1px solid #ccc; outline-offset: -1px; }
+#v4c-playlist-size > button:disabled { color: rgba(204, 204, 204, 0.3); cursor: default; }
 
 /* === NO "ADD AS TEMPORARY" === */
 /* Hides the checkbox in every add panel and leaves a small gap in its place. It has to
@@ -2942,10 +2987,12 @@ html:is(.v4c-white-chat, #whiteChat) body #chatwrap#chatwrap #chatline { backgro
 html:is(.v4c-white-chat, #whiteChat) body #chatwrap#chatwrap #chatline.v4c-completing { caret-color: transparent; }
 
 /* === INFO BUTTON === */
-/* The Info button that info.js puts in the top bar, and the bar of links that it opens and closes.
-   Only Pregorian has it, on wide windows (v4c-pregorian) and narrow ones (v4c-no-profile).
+/* The Info button that info.js puts in the top bar. It is a menu with the links, in place of the
+   second bar. With Cleaner Menus off (v4c-old-menus), it opens and closes that bar instead, and only
+   Pregorian has it, on wide windows (v4c-pregorian) and narrow ones (v4c-no-profile).
    Delete this section, and the line in room.js that loads info.js, to undo it. */
-body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
+html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /* the v4c script shows it with a style on the bar */
+.v4c-old-menus body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
 :is(.v4c-pregorian, .v4c-no-profile) .v4c-info-moving > .navbar.lower {
   max-height: 60px;
   overflow: hidden;
@@ -2957,7 +3004,8 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
   overflow: hidden;
   visibility: hidden; /* so Tab skips the links */
 }
-#v4c-info .dropdown-menu .icon { height: 18px; }
+#v4c-info .dropdown-menu > li > a { display: flex; align-items: center; }
+#v4c-info .dropdown-menu :is(.icon, .glyphicon) { top: 0; flex: none; width: 18px; height: 18px; margin-right: 8px; line-height: 18px; text-align: center; }
 
 /* === LABS MENU === */
 /* The beaker beside the clocks in the top bar and the menu that it opens, from labs-menu.js. Delete

@@ -131,6 +131,16 @@
         "Autocomplete now suggests whoever chatted most recently first, and AFK people last.",
         "Added a refresh button under chat that lets you reconnect to the room without interrupting the video."
       ]
+    ] },
+    { date: "1/1", updates: [
+      [
+        "On desktop, the playlist now stretches to the height of the page, with - 10, + 10 and Reset buttons under it to change its size. Part of 'Handsome Playlist'.",
+        "The Info button is now a dropdown with the rules, Discord and Steam links, and the second bar is gone. Part of 'Cleaner Menus'.",
+        "Polls can now stretch wider on desktop.",
+        "Fixed names, times and bells bunching up beside the titles in the playlist on older browsers.",
+        "Added the $defuse command: get out of an emote trap by giving up 3 IQ points.",
+        "Added the $help command, short for $gregorehelp: Gregore PMs you a list of all his commands."
+      ]
     ] }
   ];
 
