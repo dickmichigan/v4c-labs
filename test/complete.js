@@ -31,6 +31,10 @@
  * shows a small picture beside each emote. Bot commands are in COMMANDS below, a fixed list
  * that has to be changed by hand when the bot's commands change.
  *
+ * Names start with whoever chatted last. People who haven't chatted since the messages on the page
+ * come after them, in alphabetical order, and people who are AFK come after everyone else. Your own
+ * messages don't count.
+ *
  * Until then the chat box really only holds what was typed, because changing its text while a phone's
  * keyboard is in the middle of a word confuses the keyboard. Its own text and cursor are made
  * invisible, and a copy with the full word, and a cursor after it, is drawn over them. The first
@@ -116,11 +120,36 @@
 
   /* --- Finding matches --- */
 
+  // When people last chatted, by name. CyTube marks messages in the same way, with \$ in place of
+  // accented letters. Messages from before this file loaded only count by their order.
+  var spoke = new Map();
+  function keyOf(name) { return name.replace(/[^\w-]/g, "\\$"); }
+  Array.from(document.querySelectorAll("#messagebuffer > [class*='chat-msg-']")).forEach(function (message, i) {
+    var found = /(?:^|\s)chat-msg-(\S+)/.exec(message.className);
+    if (found) spoke.set(found[1], i + 1);
+  });
+
+  // Reconnecting can repeat old messages
+  function onChat(data) {
+    if (!data || !data.username) return;
+    var key = keyOf(data.username);
+    spoke.set(key, Math.max(spoke.get(key) || 0, data.time || Date.now()));
+  }
+
   function names(colon) {
     return Array.from(document.querySelectorAll("#userlist > .userlist_item"), function (item) {
-      return { text: item.children[1].textContent + colon };
+      var name = item.children[1].textContent;
+      var meta = $(item).data("meta");
+      return {
+        text: name + colon,
+        afk: !!(meta && meta.afk),
+        spoke: name === CLIENT.name ? 0 : spoke.get(keyOf(name)) || 0
+      };
     });
   }
+
+  // Keeps the alphabetical order of the ones that are equal
+  function byLastChat(a, b) { return a.afk - b.afk || b.spoke - a.spoke; }
 
   function commands() {
     var found = [];
@@ -161,7 +190,7 @@
     var start = typed.toLowerCase();
     var room = chat.maxLength > 0 ? chat.maxLength - before.length - after.length : Infinity;
     var colon = before.trim() ? "" : ":";
-    var words = /^\w/.test(typed) || /^-[\w-]*$/.test(typed) ? sorted(names(colon)) : findSymbols();
+    var words = /^\w/.test(typed) || /^-[\w-]*$/.test(typed) ? sorted(names(colon)).sort(byLastChat) : findSymbols();
     return words.filter(function (match) {
       return match.text.length <= room && match.lower.startsWith(start);
     });
@@ -568,6 +597,7 @@
   chat.addEventListener("focus", onFocus);
   window.addEventListener("resize", onMove);
   window.addEventListener("scroll", onMove);
+  socket.on("chatMsg", onChat);
 
   var api = window.V4CComplete = {
     // For a click on the Tab button on phones. Returns whether it is turned on.
@@ -594,6 +624,7 @@
       chat.removeEventListener("focus", onFocus);
       window.removeEventListener("resize", onMove);
       window.removeEventListener("scroll", onMove);
+      socket.removeListener("chatMsg", onChat);
       delete window.V4CComplete;
     }
   };
