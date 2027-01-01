@@ -579,6 +579,7 @@
 
     // The menu can still be loading
     var tries = 0;
+    var menuWait = 0; // timer, stopped below so that a replaced copy of this file can't take the option over
     (function addOption() {
       if (window.RoomLabsMenu) {
         RoomLabsMenu.add("smartUserInfo", "Smart User Info", function (option) {
@@ -588,7 +589,7 @@
           setOpt(SMART_KEY, smart);
         }, smart);
       } else if (++tries < 240) {
-        setTimeout(addOption, 250);
+        menuWait = setTimeout(addOption, 250);
       }
     })();
 
@@ -625,6 +626,7 @@
 
     window.V4CUsers = {
       destroy: function () {
+        clearTimeout(menuWait);
         stopHold();
         closeAll();
         listChanges.disconnect();
