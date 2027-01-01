@@ -757,15 +757,14 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 @media (hover: none) { #v4c-poll-times { --v4c-row: 32px; } } /* easier to tap */
 
 /* === POLL AND SCRATCH PAD WIDTH === */
-/* On desktop, when their column is dragged wider, polls stop growing at 825px and the scratch pad at
-   560px. Both stay under the left end of the buttons above them. The banner follows the polls, because
-   it goes by the width of #leftpane-inner. Pregorian has 30px of space inside that box, beside the
-   polls. To change a limit, change its number here. Delete this section to undo it. */
+/* On desktop, polls and the scratch pad stop growing at 825px when their column is dragged wider, and
+   stay under the left end of the buttons above them. The banner follows, because it goes by the width
+   of #leftpane-inner. Pregorian has 30px of space inside that box, beside the polls. To change the
+   limit, change 825px. Delete this section to undo it. */
 @media (min-width: 992px) {
-  #leftpane { --v4c-poll-max: 825px; --v4c-pad-max: 560px; }
-  #leftpane > #leftpane-inner { max-width: var(--v4c-poll-max); }
-  .v4c-pregorian #leftpane > #leftpane-inner { max-width: calc(var(--v4c-poll-max) + 30px); }
-  #leftpane > #pad_notes_wrap { max-width: var(--v4c-pad-max); }
+  #leftpane { --v4c-left-max: 825px; }
+  #leftpane > #leftpane-inner, #leftpane > #pad_notes_wrap { max-width: var(--v4c-left-max); }
+  .v4c-pregorian #leftpane > #leftpane-inner { max-width: calc(var(--v4c-left-max) + 30px); }
 }
 
 /* === SCRIPT PERMISSION PROMPT === */
