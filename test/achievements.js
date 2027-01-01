@@ -48,6 +48,29 @@
     { code: "perfect-score", name: "Perfect Score", emote: "/100", color: "#c9233f", xp: 150, placeholder: true, about: "Earn every other achievement." }
   ];
 
+  // FILLER: more placeholders, only to fill up some pages. Delete this part once there are enough real ones.
+  ("/banjo #c66327, /bowser #c6742c, /cactuar #55c62f, /chao #6e6dc6, /chocobo #c67d27, " +
+    "/cirno #2aafc6, /clown #c62a27, /conker #c64227, /creeper #68c65c, /cloud #c68d41, " +
+    "/diddy #c65b3a, /ditto #a356c6, /dixie #c6823d, /dk #c67227, /ganon #c65d47, " +
+    "/garrett #c6865e, /gex #a8c627, /haunter #c642bc, /isabelle #c6a53a, /katamari #c66da3, " +
+    "/kazooie #c6aa2b, /kirbyjam #c66d7c, /knuckles #c6274d, /krool #c6a16d, /link #27c62d, " +
+    "/ludicolo #9bc66d, /mario #c67527, /mario64 #c62927, /megaman #2774c6, /meowth #6d79c6, " +
+    "/metroid #c66e27, /morshu #c6562c, /nyan #6d76c6, /pac #c6b227, /parappa #c65427, " +
+    "/pascal #473dc6, /pepsi #274dc6, /pikachu #c6a640, /quote #c63d27, /ralsei #6b7cc6, " +
+    "/reshiram #c6826d, /robo #c6a148, /ryu #c62a27, /sanic #4e61c6, /shantae #c62827, " +
+    "/simon #c65346, /slime #2751c6, /snake #6dc696, /sonic #5251c6, /spinda #c66c68, " +
+    "/starmie #736dc6, /toad #c62927, /triforce #c6a227, /tingle #c67b63, /veemo #c6795f, " +
+    "/vergil #c69a6d, /wario #54b4c6, /weegee #6dc69e, /yoshi #c62789, /yoshi2 #27c627, " +
+    "/zelda #c6b562, /bomberman #c64285, /bluepikmin #274fc6, /redpikmin #c63627, " +
+    "/yellowpikmin #c6a327, /penguin2 #279dc6, /dog #c6996d, /cat #c6ad6d, /duckhunt #c67127, " +
+    "/banana #c6ab39, /beaver #c6815b, /c3po #c69c27"
+  ).split(", ").forEach(function (pair) {
+    var number = LIST.length + 1;
+    LIST.push({ code: "filler-" + number, name: "Filler " + number, emote: pair.split(" ")[0], color: pair.split(" ")[1],
+      xp: 10, placeholder: true, about: "Only here to fill the pages." });
+  });
+  // END OF FILLER
+
   // The codes are the ones in scores.sql. The icons are Phosphor Icons (MIT license)
   var STATS = [
     { code: "video", name: "Good Video", color: "#6fcf6f", about: "Votes on the videos you added: +1 for each $goodvideo, and -1 for each $badvideo.", icon: "M234,80.12A24,24,0,0,0,216,72H160V56a40,40,0,0,0-40-40,8,8,0,0,0-7.16,4.42L75.06,96H32a16,16,0," +
@@ -70,11 +93,15 @@
       ".4-53.86-26.6Z" }
   ];
 
+  var PAGE = 12; // achievements on a page
+  var NUMBERS = 5; // page numbers to show at a time
+
   var TIP = "Level and achievements";
 
   var earned = {}; // when each was earned, by code
   var scores = null; // { score, rank } by code, or null until they have loaded
   var whose = null; // the name that `earned` is for, or null until it has loaded
+  var page = 1;
   var asked = 0; // counts requests, so that a slow one can't replace a newer one
 
   /* --- The button and the box --- */
@@ -96,7 +123,8 @@
     '<div class="v4c-achieve-card v4c-achieve-stats"></div>' +
     '<p class="v4c-achieve-note" role="status"></p>' +
     '<div class="v4c-achieve-head"><strong>Achievements</strong><span></span></div>' +
-    '<div class="v4c-achieve-grid"></div></div>').appendTo("body");
+    '<div class="v4c-achieve-grid"></div>' +
+    '<div class="v4c-achieve-pages" role="group" aria-label="Pages of achievements"></div></div>').appendTo("body");
 
   var tip = $('<div id="v4c-achieve-tip" role="tooltip" hidden>').appendTo("body");
   var scroller = box.find(".v4c-achieve-scroll");
@@ -190,7 +218,7 @@
   function drawEmotes() {
     var images = {};
     (CHANNEL.emotes || []).forEach(function (emote) { images[emote.name] = emote.image.trim(); });
-    LIST.forEach(function (each) {
+    onPage().forEach(function (each) { // the others load once someone goes to their page
       var img = each.item.find("img");
       var image = images[each.emote];
       img.prop("hidden", !image);
@@ -242,6 +270,59 @@
       place();
     });
   }
+
+  /* --- Pages --- */
+
+  var pages = Math.ceil(LIST.length / PAGE);
+  var grid = box.find(".v4c-achieve-grid");
+  var pager = box.find(".v4c-achieve-pages").prop("hidden", pages < 2);
+
+  function onPage() { return LIST.slice((page - 1) * PAGE, page * PAGE); }
+
+  // path is the arrow, or nothing for a page number. to() is the page that it goes to
+  function addPageButton(label, path, to) {
+    return $('<button type="button">').attr({ title: label, "aria-label": label })
+      .html(path ? '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="' + path +
+        '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : "")
+      .on("click", function () { goTo(to()); })
+      .appendTo(pager);
+  }
+  var first = addPageButton("First page", "M8 3.5 3.5 8 8 12.5M13 3.5 8.5 8 13 12.5", function () { return 1; });
+  var previous = addPageButton("Previous page", "M10.5 3.5 6 8l4.5 4.5", function () { return page - 1; });
+  var numbers = [];
+  for (var i = 0; i < Math.min(NUMBERS, pages); i++) numbers.push(addNumber());
+  var next = addPageButton("Next page", "M5.5 3.5 10 8l-4.5 4.5", function () { return page + 1; });
+  var last = addPageButton("Last page", "M8 3.5 12.5 8 8 12.5M3 3.5 7.5 8 3 12.5", function () { return pages; });
+
+  function addNumber() {
+    var number = addPageButton("", "", function () { return Number(number.text()); });
+    return number;
+  }
+
+  function goTo(number) {
+    page = Math.max(1, Math.min(number, pages));
+    hideTip();
+    // Keeps the tallest page's height, so that the buttons stay under the mouse
+    grid.css("min-height", Math.max(parseFloat(grid.css("min-height")) || 0, grid.height()));
+    drawPage();
+    drawEmotes();
+    // An arrow that was just turned off can't keep the focus, and Escape wouldn't work without it
+    if ($(document.activeElement).is(":disabled")) box[0].focus({ preventScroll: true });
+  }
+
+  function drawPage() {
+    var shown = onPage();
+    LIST.forEach(function (each) { each.item.prop("hidden", shown.indexOf(each) < 0); });
+    // The current page is in the middle, except near either end
+    var start = Math.max(1, Math.min(page - Math.floor(NUMBERS / 2), pages - numbers.length + 1));
+    numbers.forEach(function (number, i) {
+      var label = "Page " + (start + i);
+      number.text(start + i).attr({ title: label, "aria-label": label, "aria-current": start + i === page ? "page" : null });
+    });
+    first.add(previous).prop("disabled", page === 1);
+    next.add(last).prop("disabled", page === pages);
+  }
+  drawPage();
 
   /* --- Tooltips --- */
 

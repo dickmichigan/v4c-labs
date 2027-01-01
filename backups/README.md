@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-achievement-pages` | Page numbers and arrows under the achievements, with 72 filler ones to try them with (`achievements.js`, `room.css`), plus everything before it. Not in `labs/` |
 | `2027-01-01-achievement-stats` | The card with the viewer's Good Video score, IQ and noon score in the achievements box (`achievements.js`, `room.css`), plus everything before it. It needs `supabase/achievements/scores.sql`, which isn't in this folder. Not in `labs/` |
 | `2027-01-01-achievement-colors` | Achievement boxes in the color of their emote, with greyer backgrounds, 3px of inner space and 2px corners (`achievements.js`, `room.css`), plus everything before it. Not in `labs/`, which leaves the achievements out |
 | `2027-01-01-achievement-outlines` | Achievements with square corners, a 2px colored outline, darker backgrounds and larger emotes on the bottom edge (`achievements.js`, `room.css`), plus everything before it. Not in `labs/`, which leaves the achievements out |
