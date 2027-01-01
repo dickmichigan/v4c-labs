@@ -10,6 +10,10 @@
  * as the list, up to its normal width. While the list is narrower than DOCK_MIN, the box shows
  * over the chat, without the arrow, whatever the choice is.
  *
+ * All of that is Smart User Info, an option in the labs menu (labs-menu.js) that starts turned on.
+ * While it is off, the box always shows over the chat, without the arrow, as it did before. The
+ * choice between the list and the chat is kept for when it is turned back on.
+ *
  * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
  * opens that user's box over the messages. So does holding a name in the chat, while a tap on
  * one types it in the chat box, which reuse.js does. While a box
@@ -54,6 +58,7 @@
     var COLUMN = 110; // desktop width of one column of options
     var MIN_COLUMN = 96;
     var MAX_COLUMNS = 4;
+    var SMART_KEY = CHANNEL.name + "_smartUserInfo";
     var DOCK_KEY = CHANNEL.name + "_userBoxInList"; // saved as "1" while the choice is the list
     var DOCK_MIN = 90; // px, the narrowest list that the box goes in
     var SLIM = 110; // px, a box in the list narrower than this has less space inside its edges
@@ -72,6 +77,7 @@
     var keepKeyboard = false; // the current tap shouldn't close the phone's keyboard
     var hold = null; // while a name in the chat is held: { name, x, y, timer }
     var held = false; // the box was just opened by holding, so letting go shouldn't press anything
+    var smart = getOrDefault(SMART_KEY, true) !== false; // Smart User Info
     var inList = loadChoice(); // the viewer's choice, even while the list is too narrow for it
     var moved = null; // where the mouse was when the arrow was clicked: { x, y }
     var user = null; // { entry, name, menu, options, expanded, locked, top } for the open box
@@ -189,7 +195,7 @@
       } catch (e) {}
     }
 
-    function canDock() { return !phone.matches && list.offsetWidth >= DOCK_MIN; }
+    function canDock() { return smart && !phone.matches && list.offsetWidth >= DOCK_MIN; }
 
     function buildArrow() {
       var arrow = make("button", "v4c-user-arrow");
@@ -449,7 +455,7 @@
 
     function onDesktopClick(e) {
       if (box && box.contains(e.target)) return;
-      if (box && e.target.closest("#v4c-rz")) return; // dragging the edge of the list
+      if (box && smart && e.target.closest("#v4c-rz")) return; // dragging the edge of the list
       var item = list.contains(e.target) && e.target.closest(".userlist_item");
       // Holding Shift gets the browser's own menu, as it does in CyTube
       if (!item || e.shiftKey) {
@@ -570,6 +576,21 @@
     function onArrow() {
       if (document.body.classList.contains("v4c-pregorian")) toggleUserlist();
     }
+
+    // The menu can still be loading
+    var tries = 0;
+    (function addOption() {
+      if (window.RoomLabsMenu) {
+        RoomLabsMenu.add("smartUserInfo", "Smart User Info", function (option) {
+          stopReturn();
+          closeBox(); // before the change, so that an open box never switches halfway
+          smart = option.value;
+          setOpt(SMART_KEY, smart);
+        }, smart);
+      } else if (++tries < 240) {
+        setTimeout(addOption, 250);
+      }
+    })();
 
     var listChanges = new MutationObserver(refresh);
     listChanges.observe(list, { childList: true, subtree: true });
