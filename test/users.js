@@ -11,8 +11,8 @@
  * over the chat, without the arrow, whatever the choice is.
  *
  * All of that is Smart User Info, an option in the labs menu (labs-menu.js) that starts turned on.
- * While it is off, the box always shows over the chat, without the arrow, as it did before. The
- * choice between the list and the chat is kept for when it is turned back on.
+ * While it is off, desktop has CyTube's own two popups instead: the card that shows while pointing at
+ * a name, and the menu that opens with a click. Phones always have this box.
  *
  * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
  * opens that user's box over the messages. So does holding a name in the chat, while a tap on
@@ -54,6 +54,7 @@
 
     var WIDE = "v4c-users-open"; // on the body while the list is widened
     var READY = "v4c-users"; // on the body so that room.css hides the two old popups
+    var OLD_POPUPS = "v4c-old-popups"; // with that one, while desktop keeps them
     var phone = window.matchMedia("(max-width: 767px)");
     var COLUMN = 110; // desktop width of one column of options
     var MIN_COLUMN = 96;
@@ -195,7 +196,7 @@
       } catch (e) {}
     }
 
-    function canDock() { return smart && !phone.matches && list.offsetWidth >= DOCK_MIN; }
+    function canDock() { return !phone.matches && list.offsetWidth >= DOCK_MIN; }
 
     function buildArrow() {
       var arrow = make("button", "v4c-user-arrow");
@@ -454,8 +455,9 @@
     }
 
     function onDesktopClick(e) {
+      if (!smart) return; // CyTube's own menu opens
       if (box && box.contains(e.target)) return;
-      if (box && smart && e.target.closest("#v4c-rz")) return; // dragging the edge of the list
+      if (box && e.target.closest("#v4c-rz")) return; // dragging the edge of the list
       var item = list.contains(e.target) && e.target.closest(".userlist_item");
       // Holding Shift gets the browser's own menu, as it does in CyTube
       if (!item || e.shiftKey) {
@@ -473,7 +475,7 @@
     // Desktop: shows the box for the name under the mouse, unless one is locked. It switches
     // names at once, except for a moment after the mouse comes back from the box.
     function onHover(e) {
-      if (phone.matches || e.pointerType !== "mouse" || e.buttons || (box && user.locked)) return;
+      if (!smart || phone.matches || e.pointerType !== "mouse" || e.buttons || (box && user.locked)) return;
       // Moving the box with its arrow can leave the mouse on someone else's name
       if (moved && Math.hypot(e.clientX - moved.x, e.clientY - moved.y) < HOLD_SLOP) return;
       moved = null;
@@ -583,10 +585,14 @@
     (function addOption() {
       if (window.RoomLabsMenu) {
         RoomLabsMenu.add("smartUserInfo", "Smart User Info", function (option) {
+          // Whatever is open closes before the change
           stopReturn();
-          closeBox(); // before the change, so that an open box never switches halfway
+          closeBox();
+          $(list).find(".user-dropdown").hide();
+          $(list).find(".profile-box").remove();
           smart = option.value;
           setOpt(SMART_KEY, smart);
+          document.body.classList.toggle(OLD_POPUPS, !smart);
         }, smart);
       } else if (++tries < 240) {
         menuWait = setTimeout(addOption, 250);
@@ -616,6 +622,7 @@
     window.addEventListener("blur", onLeave);
     phone.addEventListener("change", closeAll);
     document.body.classList.add(READY);
+    document.body.classList.toggle(OLD_POPUPS, !smart);
 
     // Only Pregorian has the arrow above the list, so nothing may hide the list in other themes.
     // Clicking the user count did, and so does the v4c script's "Userlist Autohider" setting, by
@@ -648,7 +655,7 @@
         document.documentElement.removeEventListener("pointerleave", endHover);
         window.removeEventListener("blur", onLeave);
         phone.removeEventListener("change", closeAll);
-        document.body.classList.remove(READY);
+        document.body.classList.remove(READY, OLD_POPUPS);
         if (window.toggleUserlist) toggles.off("click", onArrow).on("click", toggleUserlist);
         delete window.V4CUsers;
       }

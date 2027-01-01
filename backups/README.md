@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-original-user-popups` | CyTube's own hover card and click menu on desktop while Smart User Info is off (`users.js`, `room.css`), plus everything before it. Not in `labs/` yet |
 | `2027-01-01-smart-user-info` | Smart User Info, the labs option for docking the user info box in the user list (`users.js`, `labs-menu.js`), plus everything before it. Not in `labs/` yet |
 | `2027-01-01-achievement-pages` | Page numbers and arrows under the achievements, with 72 filler ones to try them with (`achievements.js`, `room.css`), plus everything before it. Not in `labs/` |
 | `2027-01-01-achievement-stats` | The card with the viewer's Good Video score, IQ and noon score in the achievements box (`achievements.js`, `room.css`), plus everything before it. It needs `supabase/achievements/scores.sql`, which isn't in this folder. Not in `labs/` |
