@@ -6,5 +6,5 @@ Playlist: fixed names, times and bells bunching up beside the titles in older br
 Cleaner Menus: the Info button is now a dropdown with the rules, Discord and Steam links, and the second bar is gone.
 Polls: on desktop, they can stretch wider with the chat before they stop growing.
 
-(Roy is updating Gregore along with this push. $defuse needs its three bot files deployed there, not just a restart. Leave this line out of the notes.)
+(Gregore, the bot, gets updated along with this push, with $defuse and ignoring v4cbot in games. Steps: bot-host/PENDING-GREGORE.md in the project files. Leave this line out of the notes.)
 Added the $defuse command: get out of an emote trap by giving up 3 IQ points.
