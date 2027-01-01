@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-achievement-colors` | Achievement boxes in the color of their emote, with greyer backgrounds, 3px of inner space and 2px corners (`achievements.js`, `room.css`), plus everything before it. Not in `labs/`, which leaves the achievements out |
 | `2027-01-01-achievement-outlines` | Achievements with square corners, a 2px colored outline, darker backgrounds and larger emotes on the bottom edge (`achievements.js`, `room.css`), plus everything before it. Not in `labs/`, which leaves the achievements out |
 | `2027-01-01-playlist-height` | The playlist as tall as the page, with + 10, - 10 and Reset under it (`playlist-height.js`, `room.css`), the Info dropdown (`info.js`) and the wider limit for polls and the scratch pad (`room.css`), plus everything before it |
 | `2026-12-31-tab-order` | Name autocomplete that starts with whoever chatted last, with AFK people last (`complete.js`), plus everything before it |

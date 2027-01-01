@@ -3195,14 +3195,14 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 .v4c-achieve-head span { color: #aaa; }
 .v4c-achieve-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
 .v4c-achieve-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 13px; cursor: default; }
-.v4c-achieve-portrait { /* the outline has the full color, and the background is darker. The padding is the gap between them */
+.v4c-achieve-portrait { /* the outline has the full color, and the background is mostly grey, which keeps the same hue. The padding is the gap between them */
   display: block;
   width: 60px;
   height: 60px;
   padding: 3px;
   border: 2px solid var(--v4c-achieve-color);
   border-radius: 2px !important; /* over the square corners above */
-  background: linear-gradient(rgba(28, 30, 34, 0.6), rgba(28, 30, 34, 0.6)) var(--v4c-achieve-color);
+  background: linear-gradient(rgba(38, 38, 38, 0.82), rgba(38, 38, 38, 0.82)) var(--v4c-achieve-color);
 }
 .v4c-achieve-portrait img { /* on the bottom of the portrait */
   display: block;

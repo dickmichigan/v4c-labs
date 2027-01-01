@@ -24,24 +24,24 @@
   var FIRST = 100;
   var MORE = 50;
 
-  // The emote has to be one of the room's. The color is the outline of the portrait, and a darker
-  // version is its background. photo: true crops a picture with a background of its own, so that it
-  // fills the portrait. zoom and drop are for an emote with empty space
-  // around it: drop moves it down to the bottom of the portrait, by a part of the portrait's height.
+  // The emote has to be one of the room's. The color matches the emote: it is the outline of the
+  // portrait, and a dark, greyer version is its background. photo: true crops a picture with a
+  // background of its own, so that it fills the portrait. zoom and drop are for an emote with empty
+  // space around it: drop moves it down to the bottom, by a part of the portrait's height.
   // Placeholders can't be earned yet, because nothing gives them out.
   var LIST = [
-    { code: "bug-chaser", name: "Bug Chaser", emote: "/roach", zoom: 1.15, drop: "9%", color: "#3f8f4f", xp: 50, about: "Report your first bug with the suggestion box." },
-    { code: "first-words", name: "First Words", emote: "/cheers", color: "#3b78b5", xp: 10, placeholder: true, about: "Send your first message in chat." },
-    { code: "now-showing", name: "Now Showing", emote: "/cinema", photo: true, color: "#a83a3a", xp: 25, placeholder: true, about: "Add your first video to the playlist." },
-    { code: "snack-bar", name: "Snack Bar", emote: "/popcorn", photo: true, color: "#c98a2b", xp: 25, placeholder: true, about: "Watch a whole movie with the room." },
-    { code: "night-owl", name: "Night Owl", emote: "/sleepycat", color: "#4b4a9c", xp: 50, placeholder: true, about: "Still be here at 4 in the morning." },
-    { code: "side-quest", name: "Side Quest", emote: "/quest", drop: "3.5%", color: "#8a6a3a", xp: 50, placeholder: true, about: "Win a round of trivia." },
-    { code: "ballot-box", name: "Ballot Box", emote: "/thinking", color: "#2f8f8f", xp: 25, placeholder: true, about: "Vote in 10 polls." },
-    { code: "life-of-the-party", name: "Life of the Party", emote: "/disco", color: "#a8449a", xp: 75, placeholder: true, about: "Use 100 different emotes." },
-    { code: "regular", name: "Regular", emote: "/coollad", color: "#5a7d3a", xp: 100, placeholder: true, about: "Visit on 30 different days." },
-    { code: "critic", name: "Critic", emote: "/kino", color: "#6b5bb0", xp: 75, placeholder: true, about: "Have 10 of your videos played to the end." },
-    { code: "holiday-spirit", name: "Holiday Spirit", emote: "/xmasdance", color: "#b5483b", xp: 50, placeholder: true, about: "Visit on Christmas Day." },
-    { code: "perfect-score", name: "Perfect Score", emote: "/100", color: "#b59a2b", xp: 150, placeholder: true, about: "Earn every other achievement." }
+    { code: "bug-chaser", name: "Bug Chaser", emote: "/roach", zoom: 1.15, drop: "9%", color: "#c0703f", xp: 50, about: "Report your first bug with the suggestion box." },
+    { code: "first-words", name: "First Words", emote: "/cheers", color: "#5a9a12", xp: 10, placeholder: true, about: "Send your first message in chat." },
+    { code: "now-showing", name: "Now Showing", emote: "/cinema", photo: true, color: "#9a9a9a", xp: 25, placeholder: true, about: "Add your first video to the playlist." },
+    { code: "snack-bar", name: "Snack Bar", emote: "/popcorn", photo: true, color: "#b0482f", xp: 25, placeholder: true, about: "Watch a whole movie with the room." },
+    { code: "night-owl", name: "Night Owl", emote: "/sleepycat", color: "#d66766", xp: 50, placeholder: true, about: "Still be here at 4 in the morning." },
+    { code: "side-quest", name: "Side Quest", emote: "/quest", drop: "3.5%", color: "#6f8fdc", xp: 50, placeholder: true, about: "Win a round of trivia." },
+    { code: "ballot-box", name: "Ballot Box", emote: "/thinking", color: "#d9a62e", xp: 25, placeholder: true, about: "Vote in 10 polls." },
+    { code: "life-of-the-party", name: "Life of the Party", emote: "/disco", color: "#d99a84", xp: 75, placeholder: true, about: "Use 100 different emotes." },
+    { code: "regular", name: "Regular", emote: "/coollad", color: "#5f9a3f", xp: 100, placeholder: true, about: "Visit on 30 different days." },
+    { code: "critic", name: "Critic", emote: "/kino", color: "#b08a5c", xp: 75, placeholder: true, about: "Have 10 of your videos played to the end." },
+    { code: "holiday-spirit", name: "Holiday Spirit", emote: "/xmasdance", color: "#4f9a2f", xp: 50, placeholder: true, about: "Visit on Christmas Day." },
+    { code: "perfect-score", name: "Perfect Score", emote: "/100", color: "#c9233f", xp: 150, placeholder: true, about: "Earn every other achievement." }
   ];
 
   var TIP = "Level and achievements";
