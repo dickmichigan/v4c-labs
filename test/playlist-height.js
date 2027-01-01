@@ -1,5 +1,5 @@
 /*
- * Lets the playlist on desktop be as tall as the page, and adds a thin bar under it with + 10, - 10
+ * Lets the playlist on desktop be as tall as the page, and adds a thin bar under it with - 10, + 10
  * and Reset.
  *
  * - At first the playlist ends where the page does: level with the polls and scratch pad beside it, or
@@ -66,8 +66,8 @@
     return el;
   }
 
-  var more = button("+ " + STEP, "Show " + STEP + " more videos", function () { size = shown + STEP; });
   var fewer = button("- " + STEP, "Show " + STEP + " fewer videos", function () { size = Math.max(LEAST, shown - STEP); });
+  var more = button("+ " + STEP, "Show " + STEP + " more videos", function () { size = shown + STEP; });
   var reset = button("Reset", "Fit the playlist to the page", function () { size = 0; });
   meta.after(bar);
 

@@ -1,7 +1,7 @@
 Patch notes for the next push to ?labs. README.md says how to use them, under test/patch-notes.js.
 Never list the achievements while they are on hold. The last push was 12/31.4.
 
-Handsome Playlist: on desktop, the playlist now stretches to the height of the page, with + 10, - 10 and Reset buttons under it to change its size.
+Handsome Playlist: on desktop, the playlist now stretches to the height of the page, with - 10, + 10 and Reset buttons under it to change its size.
 Playlist: fixed names, times and bells bunching up beside the titles in older browsers.
 Cleaner Menus: the Info button is now a dropdown with the rules, Discord and Steam links, and the second bar is gone.
 Polls: on desktop, they can stretch wider with the chat before they stop growing.
