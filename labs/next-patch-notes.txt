@@ -2,3 +2,5 @@ Patch notes for the next push to ?labs. README.md says how to use them, under te
 Never list the achievements while they are on hold. The last push was 12/31.3.
 
 Chat Refresh: a button to the right of Self Clear refreshes the connection to chat, polls, skips and the playlist while the video plays on.
+
+Autocomplete: Tab suggests whoever chatted most recently first, and AFK people last.
