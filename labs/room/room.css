@@ -1510,7 +1510,7 @@ html.lightsout:where(:not(.v4c-old-playlist)) #rightpane #queue#queue > .my_queu
     white-space: nowrap;
     text-overflow: clip;
   }
-  .v4c-claim-cut > #currenttitle {
+  .v4c-claimed.v4c-claim-cut > #currenttitle {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 3em), transparent);
   }
