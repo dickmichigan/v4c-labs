@@ -31,7 +31,11 @@
  * Being kicked, first opening the room, longer drops and tabs that left the room on purpose
  * (share.js) look as they always did.
  *
- * To remove it, delete the line in room.js that loads this file.
+ * RoomConnection.refresh drops the connection and makes a new one on purpose, for the button in
+ * chat-refresh.js. What follows is skipped and sent again as after a short drop, whether the option
+ * is on or off.
+ *
+ * To remove it, delete the line in room.js that loads this file, and the one for chat-refresh.js.
  */
 (function () {
   if (window.RoomConnection || !window.socket) return;
@@ -47,6 +51,7 @@
   var dropped = false; // whether the connection is down
   var told = false; // whether chat has said that the connection is lost
   var quietTimer = 0;
+  var refreshing = false; // from the viewer's own refresh until they are back in the room
 
   function gone() { return window.KICKED || window.RoomLeft === true; }
 
@@ -77,7 +82,7 @@
     clearTimeout(quietTimer);
     quietTimer = setTimeout(tellLost, QUIET_FOR);
     // After this one the page doesn't reconnect by itself, so there is nothing to wait for
-    if (!hide || reason === "io server disconnect") tellLost();
+    if ((!hide && !refreshing) || reason === "io server disconnect") tellLost();
   };
 
   Callbacks.connect = function () {
@@ -88,7 +93,7 @@
     var line = chat && chat.lastElementChild;
     if (dropped && !told && line !== last && line.matches(".server-msg-reconnect")) line.remove();
 
-    if (dropped && hide) startResync();
+    if (dropped && (hide || refreshing)) startResync();
     dropped = false;
     told = false;
     if (held.length) sendWhenBack();
@@ -106,7 +111,7 @@
 
   // Rejoining clears AFK, so a late /afk would switch it on instead of off
   function canWait(name, message) {
-    return hide && (name === "chatMsg" || name === "pm") && !(message && /^\/afk\b/i.test(message.msg));
+    return (hide || refreshing) && (name === "chatMsg" || name === "pm") && !(message && /^\/afk\b/i.test(message.msg));
   }
 
   var send = socket.emit;
@@ -143,6 +148,35 @@
     })();
   }
 
+  /* --- Refreshing on purpose --- */
+
+  // Calls done with whether the viewer got back into the room
+  function refresh(done) {
+    if (refreshing || window.RoomLeft === true) return;
+    refreshing = true;
+    if (window.KICKED) { // the same as coming back by refreshing the page
+      window.KICKED = false;
+      dropped = true;
+      told = true; // chat already says they were kicked, so let it say that they are back
+      lastChat = Math.max(lastChat, LASTCHAT.time);
+    }
+    rejoined = false;
+    socket.disconnect(); // runs Callbacks.disconnect if the connection was up
+    socket.connect();
+
+    var started = Date.now();
+    (function check() {
+      if (!rejoined && !gone() && Date.now() - started < REJOIN_WAIT) {
+        setTimeout(check, 100);
+        return;
+      }
+      refreshing = false;
+      // Without a connection, chat already says so, and CyTube keeps trying
+      if (!rejoined && !gone() && socket.connected) say("The room didn't answer. Try again, or refresh the page.");
+      done(rejoined);
+    })();
+  }
+
   /* --- What the server sends again after a drop --- */
 
   var RESYNC = 15000; // ms after reconnecting in which repeats are skipped
@@ -150,6 +184,7 @@
   var lastChat = 0; // the time of the newest chat message before the drop
   var skipVote = null; // the playlist item that the viewer had voted to skip
   var pollSent = false; // whether the server has sent a poll since reconnecting
+  var skipsSent = false; // whether the server has sent the number of skip votes since reconnecting
   var playlistNew = false; // the playlist was redrawn, so the current item needs marking again
   var playlistWanted = false; // the viewer asked for it ("Retrieve playlist links")
   // Kept apart from the page, because a viewer can close the poll's box
@@ -158,6 +193,7 @@
   function startResync() {
     resyncUntil = Date.now() + RESYNC;
     pollSent = false;
+    skipsSent = false;
     playlistNew = false;
     playlistWanted = false;
   }
@@ -178,6 +214,11 @@
       return emote.name === mine[i].name && emote.image === mine[i].image;
     });
   }
+
+  function mediaKey(data) { return data.type + ":" + data.id; }
+  // What the room is playing, also while there is no player. It may have started before this loaded.
+  var playing = $("#queue .queue_active").data("media");
+  var lastMedia = playing ? mediaKey(playing) : "";
 
   function sameVideo(data) {
     var player = window.PLAYER;
@@ -203,12 +244,18 @@
       return true;
     },
     changeMedia: function (data) {
-      if (!sameVideo(data)) return false;
+      if (mediaKey(data) !== lastMedia) {
+        skipVote = null;
+        // The votes on the button are for a video that ended during the drop
+        if (!skipsSent) Callbacks.voteskip({ count: 0, need: 0 });
+      }
       if (CHANNEL.opts.allow_voteskip) $("#voteskip").attr("disabled", false); // the server has forgotten the vote
       if (skipVote !== null && skipVote === PL_CURRENT) setTimeout(voteSkipAgain, 1000);
       skipVote = null;
+      if (!sameVideo(data)) return false; // it changed, or the player was still loading
       return ["mediaUpdate", { currentTime: data.currentTime, paused: data.paused }];
     },
+    voteskip: function () { skipsSent = true; return false; },
     chatMsg: function (data) { return data.time <= lastChat; },
     setMotd: function (motd) { return motd === CHANNEL.motd; },
     channelOpts: function (opts) { return same(opts, CHANNEL.opts); },
@@ -332,6 +379,7 @@
           if (instead === true) return;
           if (instead) packet = Object.assign({}, packet, { data: instead });
         }
+        if (event === "changeMedia") lastMedia = mediaKey(data);
         if (event === "newPoll") pollOpen = data.timestamp;
         if (event === "playlist") playlistWanted = false;
         if (hide && isShortTrip(event, data)) return;
@@ -361,5 +409,5 @@
     } else if (++tries < 240) setTimeout(addOption, 250); // the menu is still loading
   })();
 
-  window.RoomConnection = true;
+  window.RoomConnection = { refresh: refresh };
 })();
