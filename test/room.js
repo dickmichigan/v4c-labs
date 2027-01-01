@@ -379,6 +379,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/background.js');
    the labs menu, Hide Connection Interruptions, on at first. Delete this line to remove it all. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/connection.js');
 
+/* === CHAT REFRESH BUTTON === */
+/* The button to the right of Self Clear, which refreshes the connection to the room while the video
+   plays on. It needs connection.js, above. Delete this line to remove it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/chat-refresh.js');
+
 /* === SEND KEY IN CHAT === */
 /* Makes Enter on a phone's keyboard send the chat message. Without this, Firefox for Android
    sees the add video box after the chat box and makes the key mean "next box": it presses Tab,
