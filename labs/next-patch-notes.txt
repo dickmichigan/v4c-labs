@@ -2,3 +2,6 @@ Patch notes for the next push to ?labs. README.md says how to use them, under te
 Never list the achievements while they are on hold. The last push was 12/31.4.
 
 Playlist: fixed names, times and bells bunching up beside the titles in older browsers.
+
+(Only once Gregore has $defuse. It isn't on v4c's bot yet. Leave this line out of the notes.)
+Added the $defuse command: get out of an emote trap by giving up 3 IQ points.
