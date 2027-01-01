@@ -2,7 +2,7 @@ Patch notes for the next push to ?labs. README.md says how to use them, under te
 Never list the achievements while they are on hold. The last push was 12/31.4.
 
 Playlist: fixed names, times and bells bunching up beside the titles in older browsers.
-Polls: on desktop, they can stretch wider with the chat before they stop growing.
+Polls and the scratch pad: on desktop, they can stretch wider with the chat before they stop growing.
 
 (Roy is updating Gregore along with this push. $defuse needs its three bot files deployed there, not just a restart. Leave this line out of the notes.)
 Added the $defuse command: get out of an emote trap by giving up 3 IQ points.
