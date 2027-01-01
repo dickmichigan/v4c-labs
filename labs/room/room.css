@@ -1135,6 +1135,19 @@ body:where(:not(.v4c-pregorian)):not(.fw):not(.hd):not(.chatOnly) #main > #chatw
   body:not(.fw) #leftcontrols > #fw-leftcontrols-toggle { display: none !important; } /* Cinema */
 }
 
+/* === CHAT REFRESH BUTTON === */
+/* The button to the right of Self Clear (chat-refresh.js). Its icon turns while it reconnects. On phones
+   it shares Self Clear's column. Delete this section, and the line in room.js that loads
+   chat-refresh.js, to undo it. */
+#v4c-chat-refresh:focus:not(:focus-visible) { outline: none !important; }
+#v4c-chat-refresh.v4c-refreshing > .glyphicon { animation: v4c-refresh-turn 0.8s linear infinite; }
+@keyframes v4c-refresh-turn { to { transform: rotate(360deg); } }
+@media (max-width: 767px) {
+  #controlsrow { --v4c-refresh: 36px; }
+  body:not(.hd) #mainpage #leftcontrols > #selfClearbtn:has(+ #v4c-chat-refresh) { flex-basis: calc(var(--v4c-last) - var(--v4c-refresh)); }
+  body:not(.hd) #mainpage #leftcontrols > #v4c-chat-refresh { flex: 0 0 var(--v4c-refresh); }
+}
+
 /* === HIDE AND REMOVE VIDEO === */
 /* The eye and the crossed out box (curtain.js) are orange while the video is covered or removed.
    They replace the v4c script's Hide Vid, except on desktop while Compact Control Bar
