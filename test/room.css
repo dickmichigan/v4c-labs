@@ -3189,6 +3189,14 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 .v4c-achieve-bar i { display: block; height: 100%; border-radius: 5px !important; background: #ffd23f; transition: width 0.4s; }
 .v4c-achieve-xp { display: flex; justify-content: space-between; min-height: 16px; font-size: 12px; line-height: 16px; }
 .v4c-achieve-xp span + span { color: #aaa; }
+.v4c-achieve-stats { gap: 0; height: 79px; margin-top: 8px; padding: 0; } /* as tall as the card above it */
+.v4c-achieve-stat { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 14px; text-align: center; cursor: default; }
+.v4c-achieve-stat + .v4c-achieve-stat { border-left: 1px solid #4b4f55; }
+.v4c-achieve-stat > * { display: block; }
+.v4c-achieve-stat > :first-child { display: flex; align-items: center; justify-content: center; gap: 6px; height: 26px; }
+.v4c-achieve-stat b { color: #fff; font-size: 20px; }
+.v4c-achieve-stat small { min-height: 14px; color: #aaa; font-size: 11px; }
+.v4c-achieve-stat:focus-visible { outline: 2px solid #8ab4f8; outline-offset: -2px; }
 .v4c-achieve-note { margin: 8px 0 0; color: #ffd23f; }
 .v4c-achieve-note:empty { display: none; }
 .v4c-achieve-head { display: flex; justify-content: space-between; margin: 12px 0 8px; }
