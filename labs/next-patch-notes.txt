@@ -1,4 +1,2 @@
 Patch notes for the next push to ?labs. README.md says how to use them, under test/patch-notes.js.
 Never list the achievements while they are on hold. The last push was 12/31.4.
-
-Chat Refresh: a button to the right of Self Clear refreshes the connection to chat, polls, skips and the playlist while the video plays on.

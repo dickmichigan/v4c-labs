@@ -128,7 +128,8 @@
         "Added the 'Claim Flair' system. Claimed videos show their top emote and who claimed them next to the title, with scores and ranks on hover."
       ],
       [
-        "Autocomplete now suggests whoever chatted most recently first, and AFK people last."
+        "Autocomplete now suggests whoever chatted most recently first, and AFK people last.",
+        "Added a refresh button under chat that lets you reconnect to the room without interrupting the video."
       ]
     ] }
   ];
