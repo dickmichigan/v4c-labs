@@ -588,7 +588,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/bells.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-buttons.js');
 
 /* === HANDSOME PLAYLIST === */
-/* The option in the labs menu for the playlist's newer look and the three features below. It is on
+/* The option in the labs menu for the playlist's newer look and the features below. It is on
    until a viewer turns it off. Delete this line to remove the option and keep it always on. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/handsome-playlist.js');
 
@@ -607,6 +607,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-drag.js'
 /* A click on a video's number in the playlist, or holding it on phones, lets you type the number to
    move it to. Delete this line, and the PLAYLIST NUMBERS section of room.css, to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-number.js');
+
+/* === PLAYLIST HEIGHT === */
+/* On desktop the playlist is as tall as the page, and a thin bar under it has - 10, + 10 and Reset.
+   Delete this line, and the PLAYLIST HEIGHT section of room.css, to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/playlist-height.js');
 
 /* === PLAYLIST COUNT === */
 /* Counts the videos that are really in the playlist, because CyTube's own count can be too high.
@@ -671,8 +676,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/cleaner-menus.js'
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/settings-tabs.js');
 
 /* === INFO BUTTON === */
-/* A button in the top bar that opens and closes the bar of links under it. Delete this line to
-   remove it. */
+/* A button in the top bar with a menu of the links to the rules, Discord and Steam, in place of the bar
+   under it. With Cleaner Menus off, it opens and closes that bar. Delete this line, and the INFO
+   BUTTON section of room.css, to remove it and bring the bar back. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/labs/room/info.js');
 
 /* === SCROLLING TITLES === */
