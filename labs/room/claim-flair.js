@@ -87,7 +87,7 @@
     emote = null;
     claim.remove();
     claim.classList.remove("v4c-claim-new");
-    header.classList.remove("v4c-claimed");
+    header.classList.remove("v4c-claimed", "v4c-claim-cut");
     title.removeAttribute("title");
   }
 
@@ -129,9 +129,11 @@
     claim.classList.remove("v4c-claim-new");
   });
 
-  // Only a title that is cut off gets the fade
+  // Only a title that is cut off gets the fade. Without a claim the title is plain text in the line,
+  // which has no width of its own to measure, and it is never cut off on desktop.
   function measure() {
-    header.classList.toggle("v4c-claim-cut", title.scrollWidth > title.clientWidth + 1);
+    header.classList.toggle("v4c-claim-cut", header.classList.contains("v4c-claimed") &&
+      title.scrollWidth > title.clientWidth + 1);
   }
   if (window.ResizeObserver) new ResizeObserver(measure).observe(title);
   new MutationObserver(measure).observe(title, { childList: true, characterData: true, subtree: true });
