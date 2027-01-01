@@ -2946,10 +2946,12 @@ html:is(.v4c-white-chat, #whiteChat) body #chatwrap#chatwrap #chatline { backgro
 html:is(.v4c-white-chat, #whiteChat) body #chatwrap#chatwrap #chatline.v4c-completing { caret-color: transparent; }
 
 /* === INFO BUTTON === */
-/* The Info button that info.js puts in the top bar, and the bar of links that it opens and closes.
-   Only Pregorian has it, on wide windows (v4c-pregorian) and narrow ones (v4c-no-profile).
+/* The Info button that info.js puts in the top bar. It is a menu with the links, in place of the
+   second bar. With Cleaner Menus off (v4c-old-menus), it opens and closes that bar instead, and only
+   Pregorian has it, on wide windows (v4c-pregorian) and narrow ones (v4c-no-profile).
    Delete this section, and the line in room.js that loads info.js, to undo it. */
-body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
+html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /* the v4c script shows it with a style on the bar */
+.v4c-old-menus body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
 :is(.v4c-pregorian, .v4c-no-profile) .v4c-info-moving > .navbar.lower {
   max-height: 60px;
   overflow: hidden;
@@ -2961,7 +2963,8 @@ body:not(.v4c-pregorian, .v4c-no-profile) #v4c-info { display: none; }
   overflow: hidden;
   visibility: hidden; /* so Tab skips the links */
 }
-#v4c-info .dropdown-menu .icon { height: 18px; }
+#v4c-info .dropdown-menu > li > a { display: flex; align-items: center; }
+#v4c-info .dropdown-menu :is(.icon, .glyphicon) { top: 0; flex: none; width: 18px; height: 18px; margin-right: 8px; line-height: 18px; text-align: center; }
 
 /* === LABS MENU === */
 /* The beaker beside the clocks in the top bar and the menu that it opens, from labs-menu.js. Delete

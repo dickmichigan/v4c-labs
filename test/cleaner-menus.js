@@ -4,6 +4,7 @@
  *
  * While it is on:
  *   - Audio & Misc Settings and Hide Options are tabs in Client Settings (settings-tabs.js)
+ *   - The Info button is a menu with the links from the second bar, which is gone (info.js)
  * While it is off, the menus are as they were before all of that.
  *
  * Turned off, the page has the class "v4c-old-menus", which the files above go by. They hear about a

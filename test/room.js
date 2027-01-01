@@ -676,8 +676,9 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/cleaner-menus.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/settings-tabs.js');
 
 /* === INFO BUTTON === */
-/* A button in the top bar that opens and closes the bar of links under it. Delete this line to
-   remove it. */
+/* A button in the top bar with a menu of the links to the rules, Discord and Steam, in place of the bar
+   under it. With Cleaner Menus off, it opens and closes that bar. Delete this line, and the INFO
+   BUTTON section of room.css, to remove it and bring the bar back. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/info.js');
 
 /* === SCROLLING TITLES === */
