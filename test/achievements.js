@@ -3,6 +3,10 @@
  * opens a box with the viewer's level, their XP, and every achievement. The ones they haven't earned
  * are faded. Pointing at one, or tapping it, shows what it is for.
  *
+ * Under the level are the viewer's scores from the bot: $goodvideo, IQ and noon. The bot copies them to
+ * the database every 5 minutes, and supabase/achievements/scores.sql lets this read them. The bot isn't
+ * changed or sent anything.
+ *
  * Only people who are signed in to a CyTube account have the button.
  *
  * LIST below has every achievement. Who has earned them is in the database, under the same codes, and
@@ -17,7 +21,7 @@
   if (window.RoomAchievements) return;
   window.RoomAchievements = true;
 
-  var SERVICE = "https://fpwzedjhwlpdnjwottwm.supabase.co/rest/v1/rpc/achievements_of";
+  var SERVICE = "https://fpwzedjhwlpdnjwottwm.supabase.co/rest/v1/rpc/";
   var KEY = "sb_publishable_SOI2ih6qGkN3uUiEPX7ncw_JB2Nv0lQ"; // meant to be public
 
   // XP from level 1 to 2, and how much more each level after that takes: 100, 150, 200...
@@ -44,9 +48,32 @@
     { code: "perfect-score", name: "Perfect Score", emote: "/100", color: "#c9233f", xp: 150, placeholder: true, about: "Earn every other achievement." }
   ];
 
+  // The codes are the ones in scores.sql. The icons are Phosphor Icons (MIT license)
+  var STATS = [
+    { code: "video", name: "Good Video", color: "#6fcf6f", about: "Votes on the videos you added: +1 for each $goodvideo, and -1 for each $badvideo.", icon: "M234,80.12A24,24,0,0,0,216,72H160V56a40,40,0,0,0-40-40,8,8,0,0,0-7.16,4.42L75.06,96H32a16,16,0," +
+      "0,0-16,16v88a16,16,0,0,0,16,16H204a24,24,0,0,0,23.82-21l12-96A24,24,0,0,0,234,80.12ZM32,112H72v" +
+      "88H32Z" },
+    { code: "iq", name: "IQ", color: "#f59ac0", about: "Right answers in $trivia minus wrong ones, plus bonuses and losses from other games.", icon: "M212,76V72a44,44,0,0,0-74.86-31.31,3.93,3.93,0,0,0-1.14,2.8v88.72a4,4,0,0,0,6.2,3.33A47.67,47.6" +
+      "7,0,0,1,167.68,128a8.18,8.18,0,0,1,8.31,7.58,8,8,0,0,1-8,8.42,32,32,0,0,0-32,32v33.88a4,4,0,0,0" +
+      ",1.49,3.12,47.92,47.92,0,0,0,74.21-17.16,4,4,0,0,0-4.49-5.56A68.06,68.06,0,0,1,192,192h-7.73a8." +
+      "18,8.18,0,0,1-8.25-7.47,8,8,0,0,1,8-8.53h8a51.6,51.6,0,0,0,24-5.88v0A52,52,0,0,0,212,76Zm-12,36" +
+      "h-4a36,36,0,0,1-36-36V72a8,8,0,0,1,16,0v4a20,20,0,0,0,20,20h4a8,8,0,0,1,0,16ZM88,28A44.05,44.05" +
+      ",0,0,0,44,72v4a52,52,0,0,0-4,94.12h0A51.6,51.6,0,0,0,64,176h7.73A8.18,8.18,0,0,1,80,183.47,8,8," +
+      "0,0,1,72,192H64a67.48,67.48,0,0,1-15.21-1.73,4,4,0,0,0-4.5,5.55A47.93,47.93,0,0,0,118.51,213a4," +
+      "4,0,0,0,1.49-3.12V176a32,32,0,0,0-32-32,8,8,0,0,1-8-8.42A8.18,8.18,0,0,1,88.32,128a47.67,47.67," +
+      "0,0,1,25.48,7.54,4,4,0,0,0,6.2-3.33V43.49a4,4,0,0,0-1.14-2.81A43.85,43.85,0,0,0,88,28Zm8,48a36," +
+      "36,0,0,1-36,36H56a8,8,0,0,1,0-16h4A20,20,0,0,0,80,76V72a8,8,0,0,1,16,0Z" },
+    { code: "noon", name: "Noon Score", color: "#e0a458", about: "Duels you won with $highnoon minus the ones you lost.", icon: "M216,120a8,8,0,0,0-6.78,3.76A179.9,179.9,0,0,1,195.41,143l-1.63-8.57v0L178.32,53.07a16,16,0,0,0" +
+      "-25.72-9.55l-.13.1L128,64,103.53,43.62l-.13-.1a16,16,0,0,0-25.72,9.53L62.23,134.38v0L60.59,143a" +
+      "179.27,179.27,0,0,1-13.81-19.25A8,8,0,0,0,40,120a40,40,0,0,0,0,80H216a40,40,0,0,0,0-80ZM76.68,1" +
+      "44H179.31l2.54,13.35a113.28,113.28,0,0,1-27.35,19C139.1,183.77,128.06,184,128,184c-.33,0-25.49-" +
+      ".4-53.86-26.6Z" }
+  ];
+
   var TIP = "Level and achievements";
 
   var earned = {}; // when each was earned, by code
+  var scores = null; // { score, rank } by code, or null until they have loaded
   var whose = null; // the name that `earned` is for, or null until it has loaded
   var asked = 0; // counts requests, so that a slow one can't replace a newer one
 
@@ -66,6 +93,7 @@
     '<div class="v4c-achieve-progress"><strong></strong>' +
     '<div class="v4c-achieve-bar" role="progressbar" aria-label="XP to the next level" aria-valuemin="0"><i></i></div>' +
     '<div class="v4c-achieve-xp"><span></span><span></span></div></div></div>' +
+    '<div class="v4c-achieve-card v4c-achieve-stats"></div>' +
     '<p class="v4c-achieve-note" role="status"></p>' +
     '<div class="v4c-achieve-head"><strong>Achievements</strong><span></span></div>' +
     '<div class="v4c-achieve-grid"></div></div>').appendTo("body");
@@ -74,6 +102,16 @@
   var scroller = box.find(".v4c-achieve-scroll");
   var note = box.find(".v4c-achieve-note");
 
+  STATS.forEach(function (each) {
+    each.item = $('<button type="button" class="v4c-achieve-stat">').html(
+      '<span><svg viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="' + each.color + '" d="' + each.icon + '"/></svg>' +
+      "<b></b></span><span></span><small></small>"
+    ).on("mouseenter focus click", function () { showTip(each.item, each.name, "", each.about, rankOf(each)); })
+      .on("mouseleave blur", hideTip)
+      .appendTo(box.find(".v4c-achieve-stats"));
+    each.item.children("span").last().text(each.name);
+  });
+
   LIST.forEach(function (each) {
     each.item = $('<button type="button" class="v4c-achieve-item">').append(
       $('<span class="v4c-achieve-portrait">')
@@ -81,7 +119,7 @@
         .append($('<img alt="" hidden>').toggleClass("v4c-achieve-photo", !!each.photo)
           .on("error", function () { this.hidden = true; })),
       $("<span>").text(each.name)
-    ).on("mouseenter focus click", function () { showTip(each); })
+    ).on("mouseenter focus click", function () { showTip(each.item, each.name, each.xp + " XP", each.about, state(each)); })
       .on("mouseleave blur", hideTip)
       .appendTo(box.find(".v4c-achieve-grid"));
     each.item[0].style.setProperty("--v4c-achieve-color", each.color);
@@ -128,6 +166,21 @@
     });
   }
 
+  function drawScores() {
+    STATS.forEach(function (each) {
+      var has = scores && scores[each.code];
+      var score = scores ? String(has ? has.score : 0) : "-";
+      each.item.find("b").text(score);
+      each.item.find("small").text(has ? "#" + has.rank : scores ? "Unranked" : "");
+      each.item.attr("aria-label", each.name + ": " + score + ". " + rankOf(each) + ". " + each.about);
+    });
+  }
+
+  function rankOf(each) {
+    if (!scores) return "Not loaded";
+    return scores[each.code] ? "Rank #" + scores[each.code].rank + " in the room" : "Unranked";
+  }
+
   function state(each) {
     if (earned[each.code]) return "earned " + new Date(earned[each.code]).toLocaleDateString();
     return each.placeholder ? "placeholder, can't be earned yet" : "not earned yet";
@@ -145,21 +198,35 @@
     });
   }
 
+  function ask(what, about) {
+    return fetch(SERVICE + what, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: KEY },
+      body: JSON.stringify(about)
+    }).then(function (response) {
+      if (!response.ok) throw new Error(what + ": " + response.status);
+      return response.json();
+    });
+  }
+
   function load() {
     var name = CLIENT.name;
     var turn = ++asked;
     if (whose !== name) {
       whose = null;
       earned = {};
+      scores = null;
     }
-    fetch(SERVICE, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: KEY },
-      body: JSON.stringify({ name: name })
-    }).then(function (response) {
-      if (!response.ok) throw new Error("achievements: " + response.status);
-      return response.json();
-    }).then(function (rows) {
+    ask("scores_of", { in_room: CHANNEL.name, name: name }).then(function (rows) {
+      if (turn !== asked) return;
+      scores = {};
+      rows.forEach(function (row) { scores[row.stat] = row; });
+    }).catch(function (e) {
+      console.warn("Could not load the scores", e); // they show as - until the next try
+    }).then(function () {
+      if (turn === asked) drawScores();
+    });
+    ask("achievements_of", { name: name }).then(function (rows) {
       if (turn !== asked) return;
       earned = {};
       rows.forEach(function (row) { earned[row.code] = row.earned_at; });
@@ -178,12 +245,12 @@
 
   /* --- Tooltips --- */
 
-  function showTip(each) {
+  function showTip(item, name, worth, about, state) {
     tip.empty().append(
-      $("<strong>").text(each.name), $("<b>").text(each.xp + " XP"),
-      $("<p>").text(each.about), $("<small>").text(state(each).replace(/^./, function (c) { return c.toUpperCase(); }))
+      $("<strong>").text(name), $("<b>").text(worth),
+      $("<p>").text(about), $("<small>").text(state.replace(/^./, function (c) { return c.toUpperCase(); }))
     ).prop("hidden", false);
-    var at = each.item[0].getBoundingClientRect();
+    var at = item[0].getBoundingClientRect();
     var width = tip.outerWidth();
     var height = tip.outerHeight();
     var most = document.documentElement.clientWidth - width - 8;
@@ -222,6 +289,7 @@
     drawEmotes();
     load();
     draw();
+    drawScores();
     box.prop("hidden", false);
     button.attr("aria-expanded", "true");
     place();
