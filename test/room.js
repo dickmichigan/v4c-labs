@@ -614,7 +614,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-drag.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-number.js');
 
 /* === PLAYLIST HEIGHT === */
-/* On desktop the playlist is as tall as the page, and a thin bar under it has + 10, - 10 and Reset.
+/* On desktop the playlist is as tall as the page, and a thin bar under it has - 10, + 10 and Reset.
    Delete this line, and the PLAYLIST HEIGHT section of room.css, to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-height.js');
 
