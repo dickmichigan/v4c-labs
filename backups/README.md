@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2026-12-31-cinema-raw-video` | Raw videos' subtitles and controls staying beside the chat in cinema mode instead of behind it (`room.css`), and the button that refreshes the chat connection (`chat-refresh.js`), plus everything before it. Only the cinema fix is also in `labs/` under the same name, published without a note or a number, and without the chat refresh button and the achievements |
 | `2026-12-31-title-fade-fix` | Titles of unclaimed videos no longer fading out in Firefox (`claim-flair.js`, `room.css`), plus everything before it. Also in `labs/` under the same name, published without a note or a number, and without the achievements |
 | `2026-12-31-claim-flair-push` | Claim Flair in its final form, the longer `$drink` pulse (`drink.js`), the playlist collapse fix (`playlist-buttons.js`) and the space after a completed word (`complete.js`), plus everything before it. Also in `labs/` under the same name, published as 12/31.3, without the achievements |
 | `2026-12-31-drink-wave` | The messages of a `$drink` round pulsing once together for every `$drink`, and in a wave at the end (`drink.js`), plus everything before it. Only this is also in `labs/` under the same name, published without a note or a number, and without Claim Flair and the achievements. The one below has the looping pulse, which didn't show on people's `$drink` messages |
