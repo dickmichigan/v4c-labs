@@ -140,6 +140,9 @@
         "Fixed names, times and bells bunching up beside the titles in the playlist on older browsers.",
         "Added the $defuse command: get out of an emote trap by giving up 3 IQ points.",
         "Added the $help command, short for $gregorehelp: Gregore PMs you a list of all his commands."
+      ],
+      [
+        "Redubbed the new user info box as a toggleable 'Smart User Info' option, so people who don't want to be smart can go back to the old floating user boxes."
       ]
     ] }
   ];

@@ -10,6 +10,10 @@
  * as the list, up to its normal width. While the list is narrower than DOCK_MIN, the box shows
  * over the chat, without the arrow, whatever the choice is.
  *
+ * All of that is Smart User Info, an option in the labs menu (labs-menu.js) that starts turned on.
+ * While it is off, desktop has CyTube's own two popups instead: the card that shows while pointing at
+ * a name, and the menu that opens with a click. Phones always have this box.
+ *
  * On phones the list is a narrow strip. The first tap widens it, and tapping a name then
  * opens that user's box over the messages. So does holding a name in the chat, while a tap on
  * one types it in the chat box, which reuse.js does. While a box
@@ -50,10 +54,12 @@
 
     var WIDE = "v4c-users-open"; // on the body while the list is widened
     var READY = "v4c-users"; // on the body so that room.css hides the two old popups
+    var OLD_POPUPS = "v4c-old-popups"; // with that one, while desktop keeps them
     var phone = window.matchMedia("(max-width: 767px)");
     var COLUMN = 110; // desktop width of one column of options
     var MIN_COLUMN = 96;
     var MAX_COLUMNS = 4;
+    var SMART_KEY = CHANNEL.name + "_smartUserInfo";
     var DOCK_KEY = CHANNEL.name + "_userBoxInList"; // saved as "1" while the choice is the list
     var DOCK_MIN = 90; // px, the narrowest list that the box goes in
     var SLIM = 110; // px, a box in the list narrower than this has less space inside its edges
@@ -72,6 +78,7 @@
     var keepKeyboard = false; // the current tap shouldn't close the phone's keyboard
     var hold = null; // while a name in the chat is held: { name, x, y, timer }
     var held = false; // the box was just opened by holding, so letting go shouldn't press anything
+    var smart = getOrDefault(SMART_KEY, true) !== false; // Smart User Info
     var inList = loadChoice(); // the viewer's choice, even while the list is too narrow for it
     var moved = null; // where the mouse was when the arrow was clicked: { x, y }
     var user = null; // { entry, name, menu, options, expanded, locked, top } for the open box
@@ -448,6 +455,7 @@
     }
 
     function onDesktopClick(e) {
+      if (!smart) return; // CyTube's own menu opens
       if (box && box.contains(e.target)) return;
       if (box && e.target.closest("#v4c-rz")) return; // dragging the edge of the list
       var item = list.contains(e.target) && e.target.closest(".userlist_item");
@@ -467,7 +475,7 @@
     // Desktop: shows the box for the name under the mouse, unless one is locked. It switches
     // names at once, except for a moment after the mouse comes back from the box.
     function onHover(e) {
-      if (phone.matches || e.pointerType !== "mouse" || e.buttons || (box && user.locked)) return;
+      if (!smart || phone.matches || e.pointerType !== "mouse" || e.buttons || (box && user.locked)) return;
       // Moving the box with its arrow can leave the mouse on someone else's name
       if (moved && Math.hypot(e.clientX - moved.x, e.clientY - moved.y) < HOLD_SLOP) return;
       moved = null;
@@ -571,6 +579,26 @@
       if (document.body.classList.contains("v4c-pregorian")) toggleUserlist();
     }
 
+    // The menu can still be loading
+    var tries = 0;
+    var menuWait = 0; // timer, stopped below so that a replaced copy of this file can't take the option over
+    (function addOption() {
+      if (window.RoomLabsMenu) {
+        RoomLabsMenu.add("smartUserInfo", "Smart User Info", function (option) {
+          // Whatever is open closes before the change
+          stopReturn();
+          closeBox();
+          $(list).find(".user-dropdown").hide();
+          $(list).find(".profile-box").remove();
+          smart = option.value;
+          setOpt(SMART_KEY, smart);
+          document.body.classList.toggle(OLD_POPUPS, !smart);
+        }, smart);
+      } else if (++tries < 240) {
+        menuWait = setTimeout(addOption, 250);
+      }
+    })();
+
     var listChanges = new MutationObserver(refresh);
     listChanges.observe(list, { childList: true, subtree: true });
     var sizes = new ResizeObserver(place);
@@ -594,6 +622,7 @@
     window.addEventListener("blur", onLeave);
     phone.addEventListener("change", closeAll);
     document.body.classList.add(READY);
+    document.body.classList.toggle(OLD_POPUPS, !smart);
 
     // Only Pregorian has the arrow above the list, so nothing may hide the list in other themes.
     // Clicking the user count did, and so does the v4c script's "Userlist Autohider" setting, by
@@ -604,6 +633,7 @@
 
     window.V4CUsers = {
       destroy: function () {
+        clearTimeout(menuWait);
         stopHold();
         closeAll();
         listChanges.disconnect();
@@ -625,7 +655,7 @@
         document.documentElement.removeEventListener("pointerleave", endHover);
         window.removeEventListener("blur", onLeave);
         phone.removeEventListener("change", closeAll);
-        document.body.classList.remove(READY);
+        document.body.classList.remove(READY, OLD_POPUPS);
         if (window.toggleUserlist) toggles.off("click", onArrow).on("click", toggleUserlist);
         delete window.V4CUsers;
       }

@@ -860,10 +860,12 @@ body:where(:not(.v4c-pregorian)) #leftpane-inner #pollwrap.col-lg-12.col-md-12 {
 
 /* === USER BOX === */
 /* The box with a user's picture, bio and options, made by users.js. It replaces CyTube's own
-   menu and profile card, which are only hidden once users.js is running. Delete this section,
+   menu and profile card, which are only hidden once users.js is running. On desktop they stay while
+   Smart User Info is off, and the page then has the class v4c-old-popups. Delete this section,
    and the line in room.js that loads users.js, to undo it. */
 :root { --v4c-user-box: 1; } /* tells users.js that these styles are here */
-.v4c-users #userlist .user-dropdown, .v4c-users #userlist .profile-box { display: none !important; }
+.v4c-users:not(.v4c-old-popups) #userlist :is(.user-dropdown, .profile-box) { display: none !important; }
+@media (max-width: 767px) { .v4c-users #userlist :is(.user-dropdown, .profile-box) { display: none !important; } }
 #v4c-user {
   position: absolute;
   z-index: 5;
