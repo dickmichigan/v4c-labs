@@ -1707,7 +1707,7 @@ html.v4c-playlist-sized #rightpane #queue { max-height: var(--v4c-playlist-heigh
 #v4c-playlist-size[hidden] { display: none; }
 #v4c-playlist-size > button {
   position: relative;
-  flex: 3 1 0;
+  flex: 1 1 0;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -1726,7 +1726,7 @@ html.v4c-playlist-sized #rightpane #queue { max-height: var(--v4c-playlist-heigh
   width: 1px;
   background-color: rgba(255, 255, 255, 0.2);
 }
-#v4c-playlist-size > button:last-child { flex-grow: 2; font-size: 10px; } /* Reset */
+#v4c-playlist-size > button:last-child { font-size: 10px; } /* Reset */
 #v4c-playlist-size > button:not(:disabled):hover { background-color: rgba(255, 255, 255, 0.1); color: #fff; }
 #v4c-playlist-size > button:focus-visible { outline: 1px solid #ccc; outline-offset: -1px; }
 #v4c-playlist-size > button:disabled { color: rgba(204, 204, 204, 0.3); cursor: default; }
