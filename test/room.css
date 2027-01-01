@@ -1322,21 +1322,24 @@ html.v4c-old-playlist {
    the left of who added it and the length. That is with Toggle playlist collapse, for which
    playlist-buttons.js adds v4c-collapsed, with "Hide playlist buttons by default", and for people who
    don't have the buttons. A right click that opens a video's buttons makes its row tall again.
-   Delete this section to undo it. */
+   The long selector is repeated because Chrome before 112, which Windows 7 and 8 are stuck on, skips
+   rules that are inside other rules. Delete this section to undo it. */
 :where(html:not(.v4c-old-playlist)) #queue.v4c-collapsed > li > .btn-group { display: none !important; }
 :where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) {
   display: flex;
   align-items: center;
   padding-top: 2px;
   padding-bottom: 2px;
-
-  &::after, > .qe_clear { display: none; }
-  > :not(.qe_title) { flex: none; }
-  > .qe_title { min-width: 0; margin-right: auto; }
-  > .v4c-bell { order: 1; margin: 0 8px; padding: 4px 0; }
-  > .qe_blame { order: 2; }
-  > .qe_time { order: 3; }
-  @media (pointer: coarse) { > .v4c-bell { margin: 0; padding: 4px 8px 4px 16px; } } /* easier to tap */
+}
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight)::after,
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_clear { display: none; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > :not(.qe_title) { flex: none; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_title { min-width: 0; margin-right: auto; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .v4c-bell { order: 1; margin: 0 8px; padding: 4px 0; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_blame { order: 2; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_time { order: 3; }
+@media (pointer: coarse) { /* easier to tap */
+  :where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .v4c-bell { margin: 0; padding: 4px 8px 4px 16px; }
 }
 
 /* === PLAYLIST NAMES === */
