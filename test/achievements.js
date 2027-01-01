@@ -24,15 +24,18 @@
   var FIRST = 100;
   var MORE = 50;
 
-  // The emote has to be one of the room's. The color is the background of the portrait.
+  // The emote has to be one of the room's. The color is the outline of the portrait, and a darker
+  // version is its background. photo: true crops a picture with a background of its own, so that it
+  // fills the portrait. zoom and drop are for an emote with empty space
+  // around it: drop moves it down to the bottom of the portrait, by a part of the portrait's height.
   // Placeholders can't be earned yet, because nothing gives them out.
   var LIST = [
-    { code: "bug-chaser", name: "Bug Chaser", emote: "/roach", color: "#3f8f4f", xp: 50, about: "Report your first bug with the suggestion box." },
+    { code: "bug-chaser", name: "Bug Chaser", emote: "/roach", zoom: 1.15, drop: "9%", color: "#3f8f4f", xp: 50, about: "Report your first bug with the suggestion box." },
     { code: "first-words", name: "First Words", emote: "/cheers", color: "#3b78b5", xp: 10, placeholder: true, about: "Send your first message in chat." },
-    { code: "now-showing", name: "Now Showing", emote: "/cinema", color: "#a83a3a", xp: 25, placeholder: true, about: "Add your first video to the playlist." },
-    { code: "snack-bar", name: "Snack Bar", emote: "/popcorn", color: "#c98a2b", xp: 25, placeholder: true, about: "Watch a whole movie with the room." },
+    { code: "now-showing", name: "Now Showing", emote: "/cinema", photo: true, color: "#a83a3a", xp: 25, placeholder: true, about: "Add your first video to the playlist." },
+    { code: "snack-bar", name: "Snack Bar", emote: "/popcorn", photo: true, color: "#c98a2b", xp: 25, placeholder: true, about: "Watch a whole movie with the room." },
     { code: "night-owl", name: "Night Owl", emote: "/sleepycat", color: "#4b4a9c", xp: 50, placeholder: true, about: "Still be here at 4 in the morning." },
-    { code: "side-quest", name: "Side Quest", emote: "/quest", color: "#8a6a3a", xp: 50, placeholder: true, about: "Win a round of trivia." },
+    { code: "side-quest", name: "Side Quest", emote: "/quest", drop: "3.5%", color: "#8a6a3a", xp: 50, placeholder: true, about: "Win a round of trivia." },
     { code: "ballot-box", name: "Ballot Box", emote: "/thinking", color: "#2f8f8f", xp: 25, placeholder: true, about: "Vote in 10 polls." },
     { code: "life-of-the-party", name: "Life of the Party", emote: "/disco", color: "#a8449a", xp: 75, placeholder: true, about: "Use 100 different emotes." },
     { code: "regular", name: "Regular", emote: "/coollad", color: "#5a7d3a", xp: 100, placeholder: true, about: "Visit on 30 different days." },
@@ -73,13 +76,17 @@
 
   LIST.forEach(function (each) {
     each.item = $('<button type="button" class="v4c-achieve-item">').append(
-      $('<span class="v4c-achieve-portrait">').css("background-color", each.color)
+      $('<span class="v4c-achieve-portrait">')
         // An empty portrait looks better than the browser's icon for a broken picture
-        .append($('<img alt="" hidden>').on("error", function () { this.hidden = true; })),
+        .append($('<img alt="" hidden>').toggleClass("v4c-achieve-photo", !!each.photo)
+          .on("error", function () { this.hidden = true; })),
       $("<span>").text(each.name)
     ).on("mouseenter focus click", function () { showTip(each); })
       .on("mouseleave blur", hideTip)
       .appendTo(box.find(".v4c-achieve-grid"));
+    each.item[0].style.setProperty("--v4c-achieve-color", each.color);
+    if (each.zoom) each.item[0].style.setProperty("--v4c-achieve-zoom", each.zoom);
+    if (each.drop) each.item[0].style.setProperty("--v4c-achieve-drop", each.drop);
   });
 
   // Only for people signed in to a CyTube account, which is known once the room has connected
