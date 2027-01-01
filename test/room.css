@@ -3195,11 +3195,26 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 .v4c-achieve-head span { color: #aaa; }
 .v4c-achieve-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
 .v4c-achieve-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 13px; cursor: default; }
-.v4c-achieve-portrait { display: block; width: 60px; height: 60px; padding: 5px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 5px !important; }
-.v4c-achieve-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.v4c-achieve-portrait { /* the outline has the full color, and the background is darker. The padding is the gap between them */
+  display: block;
+  width: 60px;
+  height: 60px;
+  padding: 2px;
+  border: 2px solid var(--v4c-achieve-color);
+  background: linear-gradient(rgba(28, 30, 34, 0.6), rgba(28, 30, 34, 0.6)) var(--v4c-achieve-color);
+}
+.v4c-achieve-portrait img { /* on the bottom of the portrait */
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  transform: translateY(var(--v4c-achieve-drop, 0)) scale(var(--v4c-achieve-zoom, 1));
+  transform-origin: bottom;
+}
+.v4c-achieve-portrait img.v4c-achieve-photo { object-fit: cover; }
 .v4c-achieve-item:not(.v4c-earned) .v4c-achieve-portrait { filter: grayscale(0.75); opacity: 0.45; }
 .v4c-achieve-item:not(.v4c-earned) { color: #999; }
-.v4c-achieve-item:is(:hover, :focus-visible) .v4c-achieve-portrait { border-color: #fff; }
 .v4c-achieve-item:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
 #v4c-achieve-tip {
   position: fixed;
