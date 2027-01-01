@@ -593,7 +593,7 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/bells.js');
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-buttons.js');
 
 /* === HANDSOME PLAYLIST === */
-/* The option in the labs menu for the playlist's newer look and the three features below. It is on
+/* The option in the labs menu for the playlist's newer look and the features below. It is on
    until a viewer turns it off. Delete this line to remove the option and keep it always on. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/handsome-playlist.js');
 
@@ -612,6 +612,11 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-drag.js');
 /* A click on a video's number in the playlist, or holding it on phones, lets you type the number to
    move it to. Delete this line, and the PLAYLIST NUMBERS section of room.css, to undo it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-number.js');
+
+/* === PLAYLIST HEIGHT === */
+/* On desktop the playlist is as tall as the page, and a thin bar under it has + 10, - 10 and Reset.
+   Delete this line, and the PLAYLIST HEIGHT section of room.css, to undo it. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/playlist-height.js');
 
 /* === PLAYLIST COUNT === */
 /* Counts the videos that are really in the playlist, because CyTube's own count can be too high.

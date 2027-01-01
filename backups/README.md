@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-playlist-height` | The playlist as tall as the page, with + 10, - 10 and Reset under it (`playlist-height.js`, `room.css`), the Info dropdown (`info.js`) and the wider limit for polls and the scratch pad (`room.css`), plus everything before it |
 | `2026-12-31-tab-order` | Name autocomplete that starts with whoever chatted last, with AFK people last (`complete.js`), plus everything before it |
 | `2026-12-31-cinema-raw-video` | Raw videos' subtitles and controls staying beside the chat in cinema mode instead of behind it (`room.css`), and the button that refreshes the chat connection (`chat-refresh.js`), plus everything before it. Only the cinema fix is also in `labs/` under the same name, published without a note or a number, and without the chat refresh button and the achievements |
 | `2026-12-31-title-fade-fix` | Titles of unclaimed videos no longer fading out in Firefox (`claim-flair.js`, `room.css`), plus everything before it. Also in `labs/` under the same name, published without a note or a number, and without the achievements |
