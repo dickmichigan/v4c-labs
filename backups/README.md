@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-noon-quickdraw` | The emote that the bot calls in `$highnoon` no longer being typed by a double-click (`reuse.js`), plus everything before it. Also in `labs/` under the same name, published as 1/1.4, without the achievements |
 | `2027-01-01-pm-windows` | Closed PM windows staying closed, and only unread ones lighting up when you join (`room.js`), plus everything before it. The published `$smoke` version is just before it. Also in `labs/` under the same name, published as part of 1/1.3, without the achievements |
 | `2027-01-01-smoke` | The messages of a `$smoke` round pulsing green, like those of `$drink` in gold (`drink.js`), plus everything before it. The one below is from just before it. Also in `labs/` under the same name, published as 1/1.3 with a yellower green, without the achievements |
 | `2027-01-01-original-user-popups` | CyTube's own hover card and click menu on desktop while Smart User Info is off (`users.js`, `room.css`), plus everything before it. Also in `labs/` as `2027-01-01-smart-user-info`, published as 1/1.2, without the achievements |
