@@ -3194,7 +3194,10 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 .v4c-achieve-stats { gap: 0; height: 79px; margin-top: 8px; padding: 0; } /* as tall as the card above it */
 .v4c-achieve-stat { position: relative; isolation: isolate; flex: 1; align-self: stretch; min-width: 0; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 14px; text-align: center; }
 .v4c-achieve-stat + .v4c-achieve-stat::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 0; border-left: 1px solid #4b4f55; transition: opacity 0.2s; }
-.v4c-achieve-stat::before { /* the gold of the box below, which fades in while it is open. It covers the outline of the card */
+.v4c-achieve-me { position: relative; isolation: isolate; cursor: pointer; }
+.v4c-achieve-me:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+.v4c-achieve-me:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.v4c-achieve-stat::before, .v4c-achieve-me::before { /* the gold of the box below, which fades in while it is open. It covers the outline of the card */
   content: "";
   position: absolute;
   z-index: -1;
@@ -3202,9 +3205,9 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   opacity: 0;
   transition: opacity 0.2s;
 }
-.v4c-achieve-stat[aria-expanded="true"]::before { opacity: 1; }
+.v4c-achieve-stat[aria-expanded="true"]::before, .v4c-achieve-me[aria-expanded="true"]::before { opacity: 1; }
 .v4c-achieve-stat[aria-expanded="true"]::after, .v4c-achieve-stat[aria-expanded="true"] + .v4c-achieve-stat::after { opacity: 0; }
-.v4c-achieve-stat::before, .v4c-achieve-more .v4c-achieve-card {
+.v4c-achieve-stat::before, .v4c-achieve-me::before, .v4c-achieve-more .v4c-achieve-card {
   border: 1px solid transparent;
   border-radius: 5px !important; /* over the square corners above */
   background: linear-gradient(#383027, #2b2723) padding-box, linear-gradient(#e3bd66, #8a6a34 55%, #55432a) border-box; /* the second one is the outline */
@@ -3232,6 +3235,16 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   background: #383027;
   transform: rotate(45deg);
 }
+#v4c-achieve-profile { --v4c-at: 0.5; }
+#v4c-achieve-profile .v4c-achieve-card { flex-direction: column; align-items: stretch; gap: 8px; height: auto; min-height: 66px; padding: 9px 8px 8px; }
+.v4c-achieve-times, .v4c-achieve-emotes { display: flex; text-align: center; }
+.v4c-achieve-times > div { flex: auto; }
+.v4c-achieve-emotes > div { flex: 1; min-width: 0; }
+.v4c-achieve-times b { display: block; color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; }
+.v4c-achieve-times small, .v4c-achieve-emotes small { display: block; color: #aaa; font-size: 11px; line-height: 14px; }
+.v4c-achieve-emotes { justify-content: center; padding-top: 8px; border-top: 1px solid #55432a; }
+.v4c-achieve-emotes > div { max-width: 20%; }
+.v4c-achieve-emotes img { display: block; width: 40px; height: 36px; margin: 0 auto 2px; object-fit: contain; }
 .v4c-achieve-facts { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 11px; line-height: 14px; }
 .v4c-achieve-facts > img { flex: none; width: 40px; height: 40px; object-fit: contain; }
 .v4c-achieve-facts > div { min-width: 0; }
@@ -3245,7 +3258,7 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 .v4c-achieve-reel > :nth-child(2) { color: #fff; font-size: 12px; font-weight: bold; }
 .v4c-achieve-reel span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v4c-achieve-reel small { color: inherit; font-size: inherit; }
-@media (prefers-reduced-motion: reduce) { .v4c-achieve-more, .v4c-achieve-stat::before, .v4c-achieve-stat::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .v4c-achieve-more, .v4c-achieve-stat::before, .v4c-achieve-me::before, .v4c-achieve-stat::after { transition: none; } }
 .v4c-achieve-note { margin: 8px 0 0; color: #ffd23f; }
 .v4c-achieve-note:empty { display: none; }
 .v4c-achieve-head { display: flex; justify-content: space-between; margin: 12px 0 8px; }
