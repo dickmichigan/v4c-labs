@@ -145,7 +145,8 @@
         "Redubbed the new user info box as a toggleable 'Smart User Info' option, so people who don't want to be smart can go back to the old floating user boxes."
       ],
       [
-        "Added $smoke command to Gregore, so you can smoke digital weed with your homies."
+        "Added $smoke command to Gregore, so you can smoke digital weed with your homies.",
+        "Fixed old private message windows coming back when you join, lit up as if they had new messages."
       ]
     ] }
   ];
