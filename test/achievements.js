@@ -6,14 +6,19 @@
  * Under the level are the viewer's scores from the bot: $goodvideo, IQ and noon. Clicking one opens a
  * thin box under them with more about it, and who is right above and below the viewer in the ranking.
  * The bot copies the scores to the database every 5 minutes, and supabase/achievements/details.sql lets
- * this read them. The bot isn't sent anything.
+ * this read them.
  *
  * Only people who are signed in to a CyTube account have the button.
  *
- * LIST below has every achievement. Who has earned them is in the database, under the same codes, and
- * supabase/achievements/table.sql says how that works and how to give someone one by hand. XP isn't
+ * LIST below has every achievement. The room's bot works out who has earned them (commands/achievements.js
+ * in the bot, which says how each one is earned) and the database has the result, under the same codes.
+ * supabase/achievements/room.sql reads it, and table.sql says how to give someone one by hand. XP isn't
  * saved: it is the total of what someone has earned, so changing an amount below changes it for
  * everyone who has that achievement.
+ *
+ * The bot can't see who votes, or what time it is for someone. So this tells it, in private messages
+ * that don't show anywhere, when the viewer votes in a poll or to skip, when they are still here at 4 AM,
+ * and on Christmas Day. See TELLING THE BOT below.
  *
  * The styles are in the ACHIEVEMENTS section of room.css. To remove the button, delete that section
  * and the line in room.js that loads this file.
@@ -33,44 +38,38 @@
   // portrait, and a dark, greyer version is its background. photo: true crops a picture with a
   // background of its own, so that it fills the portrait. zoom and drop are for an emote with empty
   // space around it: drop moves it down to the bottom, by a part of the portrait's height.
-  // Placeholders can't be earned yet, because nothing gives them out.
   var LIST = [
     { code: "bug-chaser", name: "Bug Chaser", emote: "/roach", zoom: 1.15, drop: "9%", color: "#c0703f", xp: 50, about: "Report your first bug with the suggestion box." },
-    { code: "first-words", name: "First Words", emote: "/cheers", color: "#5a9a12", xp: 10, placeholder: true, about: "Send your first message in chat." },
-    { code: "now-showing", name: "Now Showing", emote: "/cinema", photo: true, color: "#9a9a9a", xp: 25, placeholder: true, about: "Add your first video to the playlist." },
-    { code: "snack-bar", name: "Snack Bar", emote: "/popcorn", photo: true, color: "#b0482f", xp: 25, placeholder: true, about: "Watch a whole movie with the room." },
-    { code: "night-owl", name: "Night Owl", emote: "/sleepycat", color: "#d66766", xp: 50, placeholder: true, about: "Still be here at 4 in the morning." },
-    { code: "side-quest", name: "Side Quest", emote: "/quest", drop: "3.5%", color: "#6f8fdc", xp: 50, placeholder: true, about: "Win a round of trivia." },
-    { code: "ballot-box", name: "Ballot Box", emote: "/thinking", color: "#d9a62e", xp: 25, placeholder: true, about: "Vote in 10 polls." },
-    { code: "life-of-the-party", name: "Life of the Party", emote: "/disco", color: "#d99a84", xp: 75, placeholder: true, about: "Use 100 different emotes." },
-    { code: "regular", name: "Regular", emote: "/coollad", color: "#5f9a3f", xp: 100, placeholder: true, about: "Visit on 30 different days." },
-    { code: "critic", name: "Critic", emote: "/kino", color: "#b08a5c", xp: 75, placeholder: true, about: "Have 10 of your videos played to the end." },
-    { code: "holiday-spirit", name: "Holiday Spirit", emote: "/xmasdance", color: "#4f9a2f", xp: 50, placeholder: true, about: "Visit on Christmas Day." },
-    { code: "perfect-score", name: "Perfect Score", emote: "/100", color: "#c9233f", xp: 150, placeholder: true, about: "Earn every other achievement." }
+    { code: "first-words", name: "First Words", emote: "/feelsyay", color: "#6aae32", xp: 10, about: "Send your first message in chat." },
+    { code: "add-videos", name: "ADD VIDEOS", emote: "/pointer", color: "#4fb84c", xp: 50, about: "Add your first video to the playlist." },
+    { code: "film-enjoyer", name: "Film Enjoyer in Training", emote: "/popcorn", photo: true, color: "#b0482f", xp: 40, about: "Watch a whole movie with the room." },
+    { code: "night-owl", name: "Night Owl", emote: "/sleepycat", color: "#d66766", xp: 15, about: "Still be here at 4 in the morning." },
+    { code: "poindexter", name: "Poindexter", emote: "/dobermanny", color: "#c9624f", xp: 20, about: "Win a round of $trivia." },
+    { code: "i-voted", name: "I Voted", emote: "/realsmugsoy", color: "#a7b87a", xp: 25, about: "Vote in 10 polls." },
+    { code: "emotional", name: "Emotional", emote: "/emote", color: "#d9a62e", xp: 75, about: "Use 100 different emotes." },
+    { code: "regular", name: "Regular", emote: "/drink3", color: "#7f92b8", xp: 100, about: "Visit on 30 different days." },
+    { code: "watchable", name: "Watchable", emote: "/notbad", color: "#c9776f", xp: 75, about: "Have 10 of your videos played to the end." },
+    { code: "holiday-spirit", name: "Holiday Spirit", emote: "/xmasdance", color: "#4f9a2f", xp: 50, about: "Visit on Christmas Day." },
+    { code: "quickdraw", name: "Quickdraw", emote: "/feelsnoon", color: "#c68a45", xp: 30, about: "Win a game of $highnoon." },
+    { code: "bump-pls", name: "Bump pls", emote: "/bumppls", color: "#cc2f28", xp: 25, about: "Get your first video bumped." },
+    { code: "contributor", name: "Contributor", emote: "/nicer", color: "#2a86cc", xp: 50, about: "Add 30 videos to the playlist on the same day." },
+    { code: "certified-video-adder", name: "Certified Video Adder", emote: "/feelsbased", color: "#84b428", xp: 100, about: "Add 50 videos to the playlist on the same day." },
+    { code: "playlist-savior", name: "Playlist Savior", emote: "/kneel", color: "#2874c6", xp: 150, about: "Add 1 hour of videos while the playlist is under 1 hour." },
+    { code: "lil-skipper", name: "Lil' Skipper", emote: "/mysides", color: "#c67b45", xp: 15, about: "Skip your first video." },
+    { code: "lil-stinker", name: "Lil' Stinker", emote: "/devil", color: "#d62c2c", xp: 15, about: "Be the last one to skip on a video." },
+    { code: "hotstreak", name: "Hotstreak", emote: "/fire", color: "#e08a2a", xp: 30, about: "Have 5 videos play in a row with zero skips." },
+    { code: "quality-poster", name: "Quality Poster", emote: "/impressive", color: "#c6744d", xp: 50, about: "Have 10 videos play in a row with zero skips." },
+    { code: "join-the-spam", name: "Join the Spam!", emote: "/dancer", color: "#3fa35c", xp: 30, about: "Have 30+ emotes spammed during your video (not from you)." },
+    { code: "quotable", name: "Quotable", emote: "/imjap", color: "#b9bcc6", xp: 10, about: "$quote another user." },
+    { code: "claim-jumper", name: "Claim Jumper", emote: "/yeehaw", zoom: 1.15, drop: "10%", color: "#c6633f", xp: 20, about: "Claim your first video." },
+    { code: "gold-digger", name: "Gold Digger", emote: "/ameer", color: "#b4b4b4", xp: 40, about: "Claim 25 videos." },
+    { code: "monopolist", name: "Monopolist", emote: "/richfag", color: "#c6866d", xp: 100, about: "Claim 100 videos." },
+    { code: "fool", name: "Fool", emote: "/brainlet2", color: "#8fb4c8", xp: 25, about: "Reach an IQ of -5." },
+    { code: "genius", name: "Genius", emote: "/tosmart", color: "#7f9fcc", xp: 25, about: "Reach an IQ of 10." },
+    { code: "galaxy-brain", name: "Galaxy Brain", emote: "/tosmart2", color: "#a9a9ba", xp: 100, about: "Reach an IQ of 50." },
+    { code: "bell-curve", name: "Bell Curve", emote: "/tosmart4", color: "#b45fd6", xp: 300, about: "Reach an IQ of 100." },
+    { code: "hello-there", name: "Hello There", emote: "/spede", color: "#5aa53a", xp: 10, about: "Reply to another user." }
   ];
-
-  // FILLER: more placeholders, only to fill up some pages. Delete this part once there are enough real ones.
-  ("/banjo #c66327, /bowser #c6742c, /cactuar #55c62f, /chao #6e6dc6, /chocobo #c67d27, " +
-    "/cirno #2aafc6, /clown #c62a27, /conker #c64227, /creeper #68c65c, /cloud #c68d41, " +
-    "/diddy #c65b3a, /ditto #a356c6, /dixie #c6823d, /dk #c67227, /ganon #c65d47, " +
-    "/garrett #c6865e, /gex #a8c627, /haunter #c642bc, /isabelle #c6a53a, /katamari #c66da3, " +
-    "/kazooie #c6aa2b, /kirbyjam #c66d7c, /knuckles #c6274d, /krool #c6a16d, /link #27c62d, " +
-    "/ludicolo #9bc66d, /mario #c67527, /mario64 #c62927, /megaman #2774c6, /meowth #6d79c6, " +
-    "/metroid #c66e27, /morshu #c6562c, /nyan #6d76c6, /pac #c6b227, /parappa #c65427, " +
-    "/pascal #473dc6, /pepsi #274dc6, /pikachu #c6a640, /quote #c63d27, /ralsei #6b7cc6, " +
-    "/reshiram #c6826d, /robo #c6a148, /ryu #c62a27, /sanic #4e61c6, /shantae #c62827, " +
-    "/simon #c65346, /slime #2751c6, /snake #6dc696, /sonic #5251c6, /spinda #c66c68, " +
-    "/starmie #736dc6, /toad #c62927, /triforce #c6a227, /tingle #c67b63, /veemo #c6795f, " +
-    "/vergil #c69a6d, /wario #54b4c6, /weegee #6dc69e, /yoshi #c62789, /yoshi2 #27c627, " +
-    "/zelda #c6b562, /bomberman #c64285, /bluepikmin #274fc6, /redpikmin #c63627, " +
-    "/yellowpikmin #c6a327, /penguin2 #279dc6, /dog #c6996d, /cat #c6ad6d, /duckhunt #c67127, " +
-    "/banana #c6ab39, /beaver #c6815b, /c3po #c69c27"
-  ).split(", ").forEach(function (pair) {
-    var number = LIST.length + 1;
-    LIST.push({ code: "filler-" + number, name: "Filler " + number, emote: pair.split(" ")[0], color: pair.split(" ")[1],
-      xp: 10, placeholder: true, about: "Only here to fill the pages." });
-  });
-  // END OF FILLER
 
   // The codes are the ones in details.sql. The icons are Phosphor Icons (MIT license)
   var STATS = [
@@ -291,7 +290,7 @@
 
   function state(each) {
     if (earned[each.code]) return "earned " + new Date(earned[each.code]).toLocaleDateString();
-    return each.placeholder ? "placeholder, can't be earned yet" : "not earned yet";
+    return "not earned yet";
   }
 
   // The room's own emotes, once they have loaded
@@ -334,7 +333,7 @@
     }).then(function () {
       if (turn === asked) drawScores();
     });
-    ask("achievements_of", { name: name }).then(function (rows) {
+    ask("achievements_for", { in_room: CHANNEL.name, name: name }).then(function (rows) {
       if (turn !== asked) return;
       earned = {};
       rows.forEach(function (row) { earned[row.code] = row.earned_at; });
@@ -350,6 +349,66 @@
       place();
     });
   }
+
+  /* --- Telling the bot --- */
+
+  var BOT = "Gregore";
+  var COMMAND = "$achievements ";
+  var LOOK = 30000; // ms between looks at the clock
+  var SLEPT = 10 * 60 * 1000; // ms without a look after which the device was asleep, so nobody was here
+
+  var video = window.PLAYER ? PLAYER.mediaId : ""; // the one that is playing
+  var votedIn = 0; // the time of the last poll that the bot was told about
+  var due = {}; // what the clock says to tell it, once it is in the room
+  var lastLook = new Date();
+  var festive = false; // whether it knows that the viewer is here for Christmas
+
+  function tell(what) {
+    if (!mayUse() || !findUserlistItem(BOT)) return false;
+    socket.emit("pm", { to: BOT, msg: COMMAND + what, meta: {} });
+    return true;
+  }
+
+  // The same as videoCode in the bot, because a link can be too long for a message
+  function videoCode(id) {
+    var n = 5381;
+    for (var i = 0; i < String(id).length; i++) n = (n * 33 + String(id).charCodeAt(i)) >>> 0;
+    return n.toString(36);
+  }
+
+  // The vote itself goes first. So if it is the last one that a skip needs, the bot hears about it just
+  // after the video changed, which is how it knows.
+  var send = socket.emit;
+  socket.emit = function (event) {
+    var skipping = event === "voteskip" && hasPermission("voteskip") && video;
+    var result = send.apply(this, arguments);
+    if (skipping) tell("skip " + videoCode(skipping));
+    if (event === "vote" && hasPermission("pollvote")) {
+      var poll = $("#pollwrap .well.active .label").data("timestamp");
+      if (poll !== votedIn && tell("vote")) votedIn = poll;
+    }
+    return result;
+  };
+
+  // CyTube sends people their own private messages back, which opens a window for them
+  var receive = socket.onevent;
+  socket.onevent = function (packet) {
+    var event = packet.data && packet.data[0];
+    var data = packet.data && packet.data[1];
+    if (event === "changeMedia" && data) video = data.id;
+    if (event === "pm" && data && data.username === CLIENT.name && data.to === BOT && String(data.msg).indexOf(COMMAND) === 0) return;
+    return receive.call(this, packet);
+  };
+
+  function lookAtClock() {
+    var now = new Date();
+    if (now.getHours() === 4 && lastLook.getHours() === 3 && now - lastLook < SLEPT) due.night = true;
+    if (now.getMonth() === 11 && now.getDate() === 25 && !festive) festive = due.xmas = true;
+    lastLook = now;
+    Object.keys(due).forEach(function (what) { if (tell(what)) delete due[what]; });
+  }
+  lookAtClock();
+  setInterval(lookAtClock, LOOK);
 
   /* --- Pages --- */
 
