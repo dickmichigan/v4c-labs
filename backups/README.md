@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-02-emote-spam` | Chat messages and emote spam no longer restyling the whole page (`room.css`, `playlist-buttons.js`) and scrolling the chat once per frame (`room.js`), plus everything before it. Needs the same things as the ones below. Not in `labs/` |
 | `2027-01-01-popup-delay` | The half second before an achievement or Market popup (`achievements.js`), plus everything before it. Needs the same things as the ones below. Not in `labs/` |
 | `2027-01-01-instant-achievements` | Achievements showing as soon as the bot gives them (`achievements.js`), and old mentions no longer setting off the username sound after a refresh (`room.js`), plus everything before it. The first needs the test room's bot from the same evening, and works as before without it. Needs the same things as the ones below. Not in `labs/` |
 | `2027-01-01-achievement-pms` | The messages that the page sends the bot about achievements never showing as PMs (`achievements.js`), plus everything before it. Needs the same things as the ones below. Not in `labs/` |
