@@ -9,6 +9,9 @@
  * database saves that, with market_for in supabase/market/table.sql, which works the level out itself.
  * If it can't be reached, the level in achievements.js counts.
  *
+ * When a tier unlocks, the button pulses gold and stays gold until the box is opened, like the medal for
+ * a new level. That code is goldFor in achievements.js. What moderators get early doesn't count.
+ *
  * What the tiers do:
  *   videos   lets people who aren't moderators add age-restricted YouTube videos, and videos from TikTok,
  *            Instagram, Twitter and Bluesky, through V4CCopyAccess in restricted.js. Moderators always
@@ -170,6 +173,15 @@
     });
   }
 
+  var gold = null; // from achievements.js, which can load after this
+
+  // Waits for the database, because someone can have tiers that are above their level
+  function drawGold() {
+    if (!window.V4CLevel || whose !== CLIENT.name || total() === null) return;
+    gold = gold || V4CLevel.goldFor(button, "marketSeen", "Market", "you unlocked something new!", isOpen);
+    gold.show(TIERS.reduce(function (most, tier) { return isSaved(tier) || hasLevel(tier) ? tier.level : most; }, 0));
+  }
+
   // For restricted.js
   window.V4CCopyAccess = {
     allows: function () { return isUnlocked(TIERS[0]); },
@@ -185,6 +197,7 @@
   function draw() {
     var xp = total();
     var next = null; // the one with progress
+    drawGold();
     note.text(xp === null ? "Your level hasn't loaded yet." : "");
     TIERS.forEach(function (tier) {
       var unlocked = isUnlocked(tier);
@@ -223,6 +236,7 @@
 
   function open() {
     if (!mayUse() || !window.V4CLevel) return;
+    if (gold) gold.seen();
     load();
     draw();
     box.prop("hidden", false);

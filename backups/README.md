@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-gold-icons` | The medal and the Market's icon turning gold for a new level or tier until they are opened (`achievements.js`, `market.js`, `room.css`), and Advanced Video Adding showing as unlocked for moderators (`market.js`), plus everything before it. Also needs `supabase/market/table.sql`. Not in `labs/` |
 | `2027-01-01-market-tent` | The bazaar tent as the Market's icon, and white construction pictures (`market.js`, `room.css`), plus everything before it. Also needs `supabase/market/table.sql`. Not in `labs/` |
 | `2027-01-01-market` | The Market and its first tier, Advanced Video Adding for people who aren't moderators (`market.js`, `restricted.js`, `achievements.js`, `room.css`), plus everything before it. The one below is from before it. Also needs `supabase/market/table.sql`. Not in `labs/` |
 | `2027-01-01-achievement-popup` | The speech bubble for a new achievement, and videos added instead of the active/AFK ratio (`achievements.js`, `room.css`), plus everything before it. Also needs `supabase/achievements/profile.sql`. Not in `labs/` |

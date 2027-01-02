@@ -3375,6 +3375,14 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 }
 @keyframes v4c-achieve-glow { 50% { box-shadow: 0 0 0 4px var(--v4c-achieve-color); } }
 @media (max-width: 767px) { #v4c-achieve-open { height: 44px; } }
+/* Something new: the medal for a level, the Market's button for a tier, and the phone menu's button for both */
+#nav-collapsible > .v4c-gold { opacity: 1; }
+#nav-collapsible > .v4c-gold > svg { fill: #ffd23f; }
+.navbar-toggle.v4c-gold .icon-bar { background-color: #ffd23f !important; }
+.v4c-gold-pulse { animation: v4c-gold-pulse 0.9s ease-in-out 4; }
+@keyframes v4c-gold-pulse { 50% { filter: drop-shadow(0 0 5px #ffd23f); transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .v4c-gold-pulse { animation-name: v4c-gold-glow; } }
+@keyframes v4c-gold-glow { 50% { filter: drop-shadow(0 0 5px #ffd23f); } }
 
 /* === MARKET === */
 /* The button to the right of the medal and the box that it opens, from market.js. Delete this section,

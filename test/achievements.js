@@ -16,6 +16,9 @@
  * When the viewer earns something, a speech bubble with it comes out of the medal for a few seconds.
  * Clicking it opens the box at that achievement. See THE SPEECH BUBBLE below.
  *
+ * When the viewer reaches a new level, the medal pulses gold and stays gold until they open the box.
+ * The Market's button does the same for a new tier. See THE GOLD ICONS below.
+ *
  * Only people who are signed in to a CyTube account have the button.
  *
  * LIST below has every achievement. The room's bot works out who has earned them (commands/achievements.js
@@ -219,7 +222,8 @@
       if (whose === null || whose !== CLIENT.name) return null;
       return LIST.reduce(function (sum, each) { return sum + (earned[each.code] ? each.xp : 0); }, 0);
     },
-    putBy: putBy
+    putBy: putBy,
+    goldFor: goldFor
   };
 
   /* --- Drawing --- */
@@ -441,8 +445,62 @@
     rows.forEach(function (row) { earned[row.code] = row.earned_at; });
     whose = name;
     window.dispatchEvent(new Event("v4c-level")); // for market.js
+    gold.show(levelFor(V4CLevel.total()).level);
     findNew();
   }
+
+  /* --- The gold icons --- */
+
+  // Makes a button pulse gold when a number goes up, such as the viewer's level, and stay gold until its
+  // box is opened. This browser remembers the number that they have seen, so that a refresh keeps the
+  // gold and doesn't pulse again. The first time, the number that they have counts as seen. On a phone,
+  // the button of the menu that they are in turns gold too.
+  //   tip, news   the button's tooltip, and what is added to it while it is gold
+  //   isOpen()    whether its box is open, so that there is nothing to tell
+  // Call show(number) whenever the number is known, and seen() when the box opens.
+  function goldFor(button, key, tip, news, isOpen) {
+    var latest = null;
+    var memory = {}; // by name, for a browser that doesn't allow saving
+    function at() { return CHANNEL.name + "_" + key + "_" + CLIENT.name; }
+    function read() {
+      try { return JSON.parse(localStorage.getItem(at())) || memory[at()]; } catch (e) { return memory[at()]; }
+    }
+    function save(seen, pulsed) {
+      memory[at()] = { seen: seen, pulsed: pulsed };
+      try { localStorage.setItem(at(), JSON.stringify(memory[at()])); } catch (e) {}
+    }
+
+    function paint(on, pulse) {
+      var label = on ? tip + " - " + news : tip;
+      button.toggleClass("v4c-gold", on).attr({ title: label, "aria-label": label });
+      var menu = $(MENU).first().toggleClass("v4c-gold", $("#nav-collapsible > .v4c-gold").length > 0);
+      if (!on) button.add(menu).removeClass("v4c-gold-pulse");
+      if (pulse) {
+        button.add(menu).addClass("v4c-gold-pulse").off("animationend.v4cGold").on("animationend.v4cGold", function (e) {
+          if (e.target === this) $(this).removeClass("v4c-gold-pulse");
+        });
+      }
+    }
+
+    return {
+      show: function (number) {
+        latest = number;
+        var was = read();
+        if (!was || isOpen()) return this.seen();
+        var on = number > was.seen;
+        var pulse = on && number > was.pulsed;
+        if (pulse) save(was.seen, number);
+        paint(on, pulse);
+      },
+      seen: function () {
+        var was = read();
+        if (latest !== null) save(Math.max(latest, was ? was.seen : 0), latest);
+        paint(false);
+      }
+    };
+  }
+
+  var gold = goldFor(button, "levelSeen", TIP, "you reached a new level!", isOpen);
 
   /* --- The speech bubble --- */
 
@@ -731,6 +789,7 @@
   function open() {
     if (!mayUse()) return;
     stopSaying();
+    gold.seen();
     drawEmotes();
     load();
     draw();
