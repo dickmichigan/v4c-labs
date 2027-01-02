@@ -38,7 +38,7 @@
  * The bot can't see who votes, or what time it is for someone. So this tells it, in private messages
  * that don't show anywhere, when the viewer votes in a poll or to skip, when a poll ends and their option
  * lost or won, when they are still here at 4 AM, and on Christmas Day. The bot says
- * what the viewer earned in the same way, so that it shows right away. See TELLING THE BOT below.
+ * what the viewer earned in the same way, so that it shows half a second later. See TELLING THE BOT below.
  *
  * The styles are in the ACHIEVEMENTS section of room.css. To remove the button, delete that section
  * and the line in room.js that loads this file.
@@ -585,6 +585,7 @@
   /* --- The speech bubble --- */
 
   var CHECK = 30000; // ms between looks for something new, while the page is showing
+  var DELAY = 500; // ms before the viewer sees something new
   var STAY = 10000; // ms that the bubble stays, unless the mouse is on it
   var STAY_MORE = 2000; // ms longer for each row after the first, up to ROWS
   var ROWS = 4; // how many rows fit before the bubble scrolls. Also in room.css
@@ -596,6 +597,7 @@
   var said = null; // the first one in the bubble
   var rows = $(); // where the bubble has them
   var leaving = 0;
+  var coming = 0; // the timer for DELAY
   var bubble = $('<div id="v4c-achieve-new" role="status">').appendTo("body");
 
   // This browser remembers which ones the viewer knows about, so that one earned while they were away
@@ -643,7 +645,7 @@
   function say(news) {
     if (!notify || !shown) return news.show(); // so that it counts as shown
     others.push(news);
-    setTimeout(sayNext, 0); // so that a new achievement that it came from can go first
+    sayNext();
   }
 
   // What the bubble comes out of: its button, or the button of the phone menu that it is in. Nothing
@@ -659,6 +661,10 @@
   // What came at the same time, or while the bubble is up, is in one bubble, with a row for each. What
   // comes out of another button waits for its turn
   function sayNext() {
+    if (!coming && (fresh.length || others.length)) coming = setTimeout(sayNow, DELAY);
+  }
+  function sayNow() {
+    coming = 0;
     if (isOpen() || document.hidden) return;
     while (fresh.length || others.length) {
       var from = mouth(fresh[0] || others[0]);
