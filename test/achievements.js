@@ -38,6 +38,7 @@
   // portrait, and a dark, greyer version is its background. photo: true crops a picture with a
   // background of its own, so that it fills the portrait. zoom and drop are for an emote with empty
   // space around it: drop moves it down to the bottom, by a part of the portrait's height.
+  // center: true puts one in the middle instead of at the bottom.
   var LIST = [
     { code: "bug-chaser", name: "Bug Chaser", emote: "/roach", zoom: 1.15, drop: "9%", color: "#c0703f", xp: 50, about: "Report your first bug with the suggestion box." },
     { code: "first-words", name: "First Words", emote: "/feelsyay", color: "#6aae32", xp: 10, about: "Send your first message in chat." },
@@ -51,7 +52,7 @@
     { code: "watchable", name: "Watchable", emote: "/notbad", color: "#c9776f", xp: 75, about: "Have 10 of your videos played to the end." },
     { code: "holiday-spirit", name: "Holiday Spirit", emote: "/xmasdance", color: "#4f9a2f", xp: 50, about: "Visit on Christmas Day." },
     { code: "quickdraw", name: "Quickdraw", emote: "/feelsnoon", color: "#c68a45", xp: 30, about: "Win a game of $highnoon." },
-    { code: "bump-pls", name: "Bump pls", emote: "/bumppls", color: "#cc2f28", xp: 25, about: "Get your first video bumped." },
+    { code: "bump-pls", name: "Bump pls", emote: "/bumppls", center: true, color: "#cc2f28", xp: 25, about: "Get your first video bumped." },
     { code: "contributor", name: "Contributor", emote: "/nicer", color: "#2a86cc", xp: 50, about: "Add 30 videos to the playlist on the same day." },
     { code: "certified-video-adder", name: "Certified Video Adder", emote: "/feelsbased", color: "#84b428", xp: 100, about: "Add 50 videos to the playlist on the same day." },
     { code: "playlist-savior", name: "Playlist Savior", emote: "/kneel", color: "#2874c6", xp: 150, about: "Add 1 hour of videos while the playlist is under 1 hour." },
@@ -60,7 +61,7 @@
     { code: "hotstreak", name: "Hotstreak", emote: "/fire", color: "#e08a2a", xp: 30, about: "Have 5 videos play in a row with zero skips." },
     { code: "quality-poster", name: "Quality Poster", emote: "/impressive", color: "#c6744d", xp: 50, about: "Have 10 videos play in a row with zero skips." },
     { code: "join-the-spam", name: "Join the Spam!", emote: "/dancer", color: "#3fa35c", xp: 30, about: "Have 30+ emotes spammed during your video (not from you)." },
-    { code: "quotable", name: "Quotable", emote: "/imjap", color: "#b9bcc6", xp: 10, about: "$quote another user." },
+    { code: "quotable", name: "Quotable", emote: "/imjap", center: true, color: "#b9bcc6", xp: 10, about: "$quote another user." },
     { code: "claim-jumper", name: "Claim Jumper", emote: "/yeehaw", zoom: 1.15, drop: "10%", color: "#c6633f", xp: 20, about: "Claim your first video." },
     { code: "gold-digger", name: "Gold Digger", emote: "/ameer", color: "#b4b4b4", xp: 40, about: "Claim 25 videos." },
     { code: "monopolist", name: "Monopolist", emote: "/richfag", color: "#c6866d", xp: 100, about: "Claim 100 videos." },
@@ -150,7 +151,7 @@
     each.item = $('<button type="button" class="v4c-achieve-item">').append(
       $('<span class="v4c-achieve-portrait">')
         // An empty portrait looks better than the browser's icon for a broken picture
-        .append($('<img alt="" hidden>').toggleClass("v4c-achieve-photo", !!each.photo)
+        .append($('<img alt="" hidden>').toggleClass("v4c-achieve-photo", !!each.photo).toggleClass("v4c-achieve-center", !!each.center)
           .on("error", function () { this.hidden = true; })),
       $("<span>").text(each.name)
     ).on("mouseenter focus click", function () { showTip(each.item, each.name, each.xp + " XP", each.about, state(each)); })
@@ -193,7 +194,7 @@
     var texts = box.find(".v4c-achieve-xp span");
     texts.eq(0).text(ready ? at.xp + " / " + at.needed + " XP" : "");
     texts.eq(1).text(ready ? at.needed - at.xp + " XP to level " + (at.level + 1) : "");
-    box.find(".v4c-achieve-head span").text(ready ? has.length + " / " + LIST.length : "");
+    box.find(".v4c-achieve-head span").text(ready ? "Unlocked " + has.length + "/" + LIST.length : "");
     LIST.forEach(function (each) {
       each.item.toggleClass("v4c-earned", !!earned[each.code])
         .attr("aria-label", each.name + ", " + each.xp + " XP, " + state(each) + ". " + each.about);
