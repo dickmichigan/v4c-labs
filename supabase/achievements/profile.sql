@@ -16,7 +16,9 @@
 --
 -- In roitest2, v4c's emotes and videos count too. Linked names are one person.
 --
--- To remove it: drop function public.profile_of; drop table public.first_visits; drop table public.recovered_adds;
+-- It takes over from profile_of, which older versions of achievements.js use, and which has no videos.
+--
+-- To remove it: drop function public.profile_for; drop table public.first_visits; drop table public.recovered_adds;
 
 -- From v4c's log of December 10 to 25, 2026. Filled by hand, and not in this repository
 create table if not exists public.first_visits (
@@ -38,15 +40,14 @@ create table if not exists public.recovered_adds (
 alter table public.recovered_adds enable row level security;
 revoke all on public.recovered_adds from public, anon, authenticated;
 
-drop function if exists public.profile_of(text, text); -- because what it returns has changed
-create or replace function public.profile_of(in_room text, name text)
+create or replace function public.profile_for(in_room text, name text)
 returns table (joined date, room_seconds integer, active_seconds integer, videos integer, emotes jsonb)
 language sql stable security definer set search_path = '' as $$
   with rooms as (
     select unnest(case in_room when 'roitest2' then array['roitest2', 'v4c'] when 'v4c' then array['v4c'] end) as room
   ), me as materialized ( -- their main name in each room
     select r.room, coalesce((select l.value ->> 'to' from bot_data.entries l
-      where l.room = r.room and l.collection = 'userlinks' and l.key = lower(profile_of.name)), lower(profile_of.name)) as key
+      where l.room = r.room and l.collection = 'userlinks' and l.key = lower(profile_for.name)), lower(profile_for.name)) as key
     from rooms r
   ), names as ( -- and every name of theirs
     select m.room, m.key from me m
@@ -75,6 +76,6 @@ language sql stable security definer set search_path = '' as $$
         on e.room = n.room and e.collection = 'videos_added' and e.key = n.key), 0))::integer,
     coalesce((select jsonb_agg(jsonb_build_object('name', u.emote, 'uses', u.uses) order by u.uses desc, u.emote) from used u), '[]');
 $$;
-revoke all on function public.profile_of from public;
-grant execute on function public.profile_of to anon, authenticated;
+revoke all on function public.profile_for from public;
+grant execute on function public.profile_for to anon, authenticated;
 notify pgrst, 'reload schema';

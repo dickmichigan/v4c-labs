@@ -393,7 +393,7 @@
       scores = null;
       profile = null;
     }
-    ask("profile_of", { in_room: CHANNEL.name, name: name }).then(function (rows) {
+    ask("profile_for", { in_room: CHANNEL.name, name: name }).then(function (rows) {
       if (turn !== asked) return;
       profile = rows[0];
       if (opened === ME) drawProfile();
