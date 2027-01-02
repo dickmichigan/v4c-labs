@@ -147,6 +147,9 @@
       [
         "Added $smoke command to Gregore, so you can smoke digital weed with your homies.",
         "Fixed old private message windows coming back when you join, lit up as if they had new messages."
+      ],
+      [
+        "Fixed movement tech exploit in $highnoon that allowed you to double click the emote to quickdraw."
       ]
     ] }
   ];
