@@ -905,6 +905,71 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/quick-options.js');
 })();
 
 
+/* === CHAT SCROLLING === */
+/* CyTube scrolls the chat down for every message, and again for every emote that loads. Each time the
+   browser has to work out the whole chat's layout on the spot, so emote spam could hold up everything
+   else, including the next video. This scrolls once per frame instead, right before the browser draws
+   it, however many messages and emotes came in. Delete this section to undo it. */
+(function () {
+  var chat = document.getElementById("messagebuffer");
+  var scrollNow = window.scrollChat;
+  if (!chat || !scrollNow || window.RoomChatScroll) return;
+  window.RoomChatScroll = true;
+
+  var waiting = 0; // the frame that will scroll
+  var mark = null; // where things were when the chat was last scrolled down, null if the viewer left it
+  var touched = 0; // when the viewer last used the mouse, screen or keyboard
+  var NEAR = 96; // px. The v4c script's own idea of still being at the bottom, on top of the last line
+  var RECENT = 4000; // ms. Long enough for a swipe to roll out
+
+  ["wheel", "mousedown", "mousemove", "touchstart", "touchmove", "keydown"].forEach(function (name) {
+    document.addEventListener(name, function () { touched = Date.now(); }, { capture: true, passive: true });
+  });
+
+  function scroll() {
+    waiting = 0;
+    scrollNow();
+    var newest = chat.lastElementChild;
+    var top = chat.getBoundingClientRect().top;
+    var first = newest; // the first line that is showing
+    while (first && first.previousElementSibling && first.getBoundingClientRect().top > top) first = first.previousElementSibling;
+    mark = newest && { newest: newest, first: first, at: first.getBoundingClientRect().top - top };
+  }
+
+  window.scrollChat = function () {
+    // Coming back from older messages, such as with New Messages Below
+    if (!mark) {
+      cancelAnimationFrame(waiting);
+      scroll();
+      return;
+    }
+    $("#newmessages-indicator").remove();
+    if (!waiting) waiting = requestAnimationFrame(scroll);
+  };
+
+  // Whether the viewer scrolled up. Emotes that load make lines taller, which also pushes the newest
+  // ones out of sight, but then the first line stays where it was
+  function left() {
+    if (Date.now() - touched > RECENT || !mark.newest.isConnected || !mark.first.isConnected) return false;
+    var box = chat.getBoundingClientRect();
+    return mark.first.getBoundingClientRect().top - box.top > mark.at + 1 &&
+      mark.newest.getBoundingClientRect().bottom - box.bottom > mark.newest.offsetHeight + NEAR;
+  }
+
+  // CyTube and the v4c script use this event to notice someone scrolling up. Lines that came in since
+  // the last frame aren't scrolled to yet, which would look the same to them. This comes before them.
+  document.addEventListener("scroll", function (e) {
+    if (e.target !== chat || !mark) return;
+    if (left()) {
+      mark = null;
+      IGNORE_SCROLL_EVENT = false; // this one is the viewer's, not a script's
+      cancelAnimationFrame(waiting);
+      waiting = 0;
+    } else if (waiting || Date.now() - touched > RECENT) e.stopImmediatePropagation();
+  }, true);
+})();
+
+
 /* === WHITE CHAT === */
 /* Puts a class on the page while the v4c script's White Chat option is on, for the WHITE CHAT section
    of room.css. The script adds and removes #whiteChat in the chat's box when the option changes.
