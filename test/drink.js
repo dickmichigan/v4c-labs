@@ -31,7 +31,7 @@
       command: /^\s*\$smoke(?!\S)/i,
       opened: /^\s*(\S+) is soaking up a fat blunt, type \$smoke to join in\./,
       closed: /\d+ \S+ (?:took a pull for|passed the blunt|soaked some|engaged in the|can't remember where|toked up)/,
-      glow: { color: "#6fe36a", textShadow: "0 0 7px rgba(64, 210, 72, 0.8)" } // green
+      glow: { color: "#98e35a", textShadow: "0 0 7px rgba(130, 205, 45, 0.8)" } // a slightly yellow green
     }
   ];
   var PULSE = 1300; // ms

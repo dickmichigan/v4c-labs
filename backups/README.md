@@ -5,7 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
-| `2027-01-01-smoke` | The messages of a `$smoke` round pulsing green, like those of `$drink` in gold (`drink.js`), plus everything before it. The one below is from just before it. Not in `labs/` yet |
+| `2027-01-01-smoke` | The messages of a `$smoke` round pulsing green, like those of `$drink` in gold (`drink.js`), plus everything before it. The one below is from just before it. Also in `labs/` under the same name, published as 1/1.3 with a yellower green, without the achievements |
 | `2027-01-01-original-user-popups` | CyTube's own hover card and click menu on desktop while Smart User Info is off (`users.js`, `room.css`), plus everything before it. Also in `labs/` as `2027-01-01-smart-user-info`, published as 1/1.2, without the achievements |
 | `2027-01-01-smart-user-info` | Smart User Info, the labs option for docking the user info box in the user list (`users.js`, `labs-menu.js`), plus everything before it. Not in `labs/` yet |
 | `2027-01-01-achievement-pages` | Page numbers and arrows under the achievements, with 72 filler ones to try them with (`achievements.js`, `room.css`), plus everything before it. Not in `labs/` |
