@@ -1,8 +1,8 @@
 /*
  * The Market: the button to the right of the medal (achievements.js). It opens a box with what people
  * unlock by levelling up, one card for each of TIERS. The outline of a card is its progress bar, which
- * fills up from the left. Only the first tier that isn't unlocked yet has progress, from the level of
- * the tier before it to its own. Clicking an unlocked card opens what is in it, inside the card.
+ * fills up from the left. Only the first tier that isn't unlocked yet has progress: the viewer's XP out
+ * of what its level takes. Clicking an unlocked card opens what is in it, inside the card.
  * The ones without an open() are under construction. People can unlock them already, but not open them.
  *
  * A tier stays unlocked once someone has reached its level, whatever happens to levels and XP later. The
@@ -12,7 +12,8 @@
  * What the tiers do:
  *   videos   lets people who aren't moderators add age-restricted YouTube videos, and videos from TikTok,
  *            Instagram, Twitter and Bluesky, through V4CCopyAccess in restricted.js. Moderators always
- *            could, so they can also open its card before they reach the level.
+ *            could, so for them it shows as unlocked at any level (moderators: true). That isn't
+ *            saved, so it ends with their rank unless they have reached the level.
  * Like the rest of restricted.js, this is only checked on the viewer's page.
  *
  * Only people who are signed in to a CyTube account have the button. The styles are in the MARKET
@@ -29,7 +30,7 @@
 
   // The codes and levels are also in supabase/market/table.sql
   var TIERS = [
-    { code: "videos", level: 5, name: "Advanced Video Adding", open: fillVideos,
+    { code: "videos", level: 5, name: "Advanced Video Adding", open: fillVideos, moderators: true,
       about: "Add age-restricted YouTube videos and videos from TikTok/Instagram/Twitter/Bluesky" },
     { code: "masks", level: 10, name: "Happy Mask Shop", about: SOON },
     { code: "cards", level: 15, name: "Custom Profile Cards", about: SOON },
@@ -142,8 +143,10 @@
 
   function hasLevel(tier) { return total() !== null && total() >= xpFor(tier.level); }
   function isSaved(tier) { return whose === CLIENT.name && !!saved[tier.code]; }
-  function isUnlocked(tier) { return mayUse() && (isSaved(tier) || hasLevel(tier)); }
-  function canOpen(tier) { return !!tier.open && (isUnlocked(tier) || CLIENT.rank >= MODERATOR); }
+  function isUnlocked(tier) {
+    return mayUse() && (isSaved(tier) || hasLevel(tier) || !!tier.moderators && CLIENT.rank >= MODERATOR);
+  }
+  function canOpen(tier) { return !!tier.open && isUnlocked(tier); }
 
   function load() {
     var name = CLIENT.name;
@@ -182,7 +185,6 @@
   function draw() {
     var xp = total();
     var next = null; // the one with progress
-    var before = 0; // the XP of the tier before it
     note.text(xp === null ? "Your level hasn't loaded yet." : "");
     TIERS.forEach(function (tier) {
       var unlocked = isUnlocked(tier);
@@ -191,10 +193,9 @@
       if (!unlocked && !next && xp !== null) {
         next = tier;
         var needed = xpFor(tier.level);
-        done = Math.max(0, Math.min(1, (xp - before) / (needed - before))) * 100;
+        done = Math.min(1, xp / needed) * 100;
         state = xp.toLocaleString() + " / " + needed.toLocaleString() + " XP";
       }
-      if (window.V4CLevel) before = xpFor(tier.level);
       tier.card.toggleClass("v4c-unlocked", unlocked)[0].style.setProperty("--v4c-market-done", done + "%");
       tier.head.prop("disabled", !canOpen(tier)).find(".v4c-market-state").text(state);
       tier.head.attr("aria-label", "Level " + tier.level + ", " + tier.name + ", " + state + ". " + tier.about);
