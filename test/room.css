@@ -3280,6 +3280,12 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 .v4c-achieve-portrait img.v4c-achieve-center { object-position: center; }
 .v4c-achieve-item:not(.v4c-earned) .v4c-achieve-portrait { filter: grayscale(0.75); opacity: 0.45; }
 .v4c-achieve-item:not(.v4c-earned) { color: #999; }
+.v4c-achieve-item.v4c-earned { cursor: pointer; } /* clicking it types its emote */
+.v4c-achieve-portrait { transition: box-shadow 0.12s, filter 0.12s; }
+@media (hover: hover) {
+  .v4c-achieve-item.v4c-earned:hover { color: #fff; }
+  .v4c-achieve-item.v4c-earned:hover .v4c-achieve-portrait { filter: brightness(1.18); box-shadow: 0 0 6px -1px var(--v4c-achieve-color); }
+}
 .v4c-achieve-item:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
 #v4c-achieve-tip {
   position: fixed;

@@ -151,6 +151,7 @@
   messages.addEventListener("mousedown", onPress);
 
   window.V4CReuse = {
+    type: type, // also for achievements.js
     destroy: function () {
       finish();
       messages.removeEventListener("click", onClick, true);
