@@ -147,6 +147,84 @@ if (!window.v4cStylesheet) { // ONLY LOAD ONCE
   }, 500);
 })();
 
+/* === PRIVATE MESSAGE WINDOWS === */
+/* The v4c script opens the PM windows from last time again, with their old messages. It saved which
+   ones were open only as the page closed, which browsers often skip, so closed windows kept coming
+   back. It also handled every old message as a new one, which lit the window up and could ping.
+   Here each window is saved as it opens, closes or is read. One that was left open comes back, lit
+   up only if it has a message that wasn't read. Delete this section to undo it. */
+(function () {
+  var room = window[CHANNEL.name] = window[CHANNEL.name] || {};
+  if (room.BetterPMs) return;
+
+  // The first two are the v4c script's own
+  var OPEN = CHANNEL.name + "_BetterPM_PrevOpen";
+  var HISTORY = CHANNEL.name + "_BetterPM_History_";
+  var UNREAD = CHANNEL.name + "_pmUnread";
+  var SHOWN = 100; // old messages in a window, as in the v4c script
+
+  function load(key) {
+    try {
+      var list = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function save(key, list) {
+    var text = JSON.stringify(list);
+    try { if (localStorage.getItem(key) !== text) localStorage.setItem(key, text); } catch (e) {}
+  }
+
+  var unread = load(UNREAD);
+
+  function saveWindows() {
+    var open = [];
+    unread = [];
+    $("#pmbar > .pm-panel").each(function () {
+      var name = this.id.replace(/^pm-/, "");
+      open.push(name);
+      if (this.classList.contains("panel-primary")) unread.push(name);
+    });
+    save(OPEN, open);
+    save(UNREAD, unread);
+  }
+
+  function change(pms) {
+    // Runs for each new window, also for the ones that the v4c script opens as the page loads
+    pms.deployCache = function (name) {
+      var pm = $("#pm-" + name);
+      var buffer = pm.find(".pm-buffer");
+      load(HISTORY + name).slice(-SHOWN).forEach(function (message) {
+        if (IGNORED.indexOf(message.username) !== -1) return;
+        message.msg = message.msg.replace(/(<.+?>)+/g, ""); // the filters run on it again
+        formatChatMessage(message, pm.data("last")).appendTo(buffer);
+      });
+      if (unread.indexOf(name) !== -1) pm.removeClass("panel-default").addClass("panel-primary");
+    };
+    // Goes by what is saved, not by a copy from when the page opened, which brought back cleared PMs
+    pms.pushNewPrivMsg = function (name, message) {
+      save(HISTORY + name, load(HISTORY + name).concat(message));
+    };
+    // The v4c script calls these as the page closes. An old tab would save over newer windows.
+    pms.saveOpen = pms.flushCache = function () {};
+
+    new MutationObserver(saveWindows).observe(document.getElementById("pmbar"), {
+      childList: true, subtree: true, attributes: true, attributeFilter: ["class"]
+    });
+  }
+
+  // The v4c script sets this right before it opens the windows, so the changes have to go in here
+  Object.defineProperty(room, "BetterPMs", {
+    configurable: true,
+    enumerable: true,
+    get: function () { return undefined; },
+    set: function (pms) {
+      Object.defineProperty(room, "BetterPMs", { value: pms, writable: true, configurable: true, enumerable: true });
+      change(pms);
+    }
+  });
+})();
+
 if (!window.v4cScript) { // ONLY LOAD ONCE
   console.log('Loading script...');
 
