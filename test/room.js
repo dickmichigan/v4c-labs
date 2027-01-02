@@ -225,6 +225,15 @@ if (!window.v4cStylesheet) { // ONLY LOAD ONCE
   });
 })();
 
+/* === OLD MENTIONS === */
+/* The v4c script plays its username sound when it finds a message with the viewer's name that it hasn't
+   seen. The messages from before a refresh come in before that script has loaded, so an old one set the
+   sound off at the next message, whoever wrote it. This counts all but the newest message as seen. It
+   has to be before the v4c script, and is before its listener. Delete this section to undo it. */
+socket.on("chatMsg", function () {
+  $("#messagebuffer .nick-highlight:not(.parsed)").not($("#messagebuffer > div").last()).addClass("parsed");
+});
+
 if (!window.v4cScript) { // ONLY LOAD ONCE
   console.log('Loading script...');
 
