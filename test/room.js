@@ -300,6 +300,12 @@ $.getScript('https://dickmichigan.github.io/v4c-labs/test/suggest.js');
    line, and the ACHIEVEMENTS section of room.css, to remove it. */
 $.getScript('https://dickmichigan.github.io/v4c-labs/test/achievements.js');
 
+/* === MARKET === */
+/* The button to the right of the medal, with what people unlock by levelling up. It needs the
+   achievements. Delete this line, and the MARKET section of room.css, to remove it. Then only
+   moderators can add age-restricted videos and ones from other sites again. */
+$.getScript('https://dickmichigan.github.io/v4c-labs/test/market.js');
+
 /* === CHRISTMAS THEME === */
 /* An option in the labs menu, on at first: lights, snow and a black background. Delete this
    line to remove it. */

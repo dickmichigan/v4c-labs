@@ -22,7 +22,8 @@
  * in the bot, which says how each one is earned) and the database has the result, under the same codes.
  * supabase/achievements/room.sql reads it, and table.sql says how to give someone one by hand. XP isn't
  * saved: it is the total of what someone has earned, so changing an amount below changes it for
- * everyone who has that achievement.
+ * everyone who has that achievement. The database needs the same amounts, for what stays unlocked in
+ * the Market: supabase/market/table.sql says how to change them there.
  *
  * The bot can't see who votes, or what time it is for someone. So this tells it, in private messages
  * that don't show anywhere, when the viewer votes in a poll or to skip, when they are still here at 4 AM,
@@ -209,6 +210,17 @@
     }
     return { level: level, xp: xp, needed: needed };
   }
+
+  // For market.js, which also hears "v4c-level" on the window each time that this has asked the database.
+  // total() is the viewer's XP, or null until it is known
+  window.V4CLevel = {
+    levelFor: levelFor,
+    total: function () {
+      if (whose === null || whose !== CLIENT.name) return null;
+      return LIST.reduce(function (sum, each) { return sum + (earned[each.code] ? each.xp : 0); }, 0);
+    },
+    putBy: putBy
+  };
 
   /* --- Drawing --- */
 
@@ -428,6 +440,7 @@
     earned = {};
     rows.forEach(function (row) { earned[row.code] = row.earned_at; });
     whose = name;
+    window.dispatchEvent(new Event("v4c-level")); // for market.js
     findNew();
   }
 

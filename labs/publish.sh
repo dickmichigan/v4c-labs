@@ -5,8 +5,8 @@
 #   labs/publish.sh NAME            copies test/ to labs/room/, and saves that version as NAME
 #   labs/publish.sh --restore NAME  puts a saved version back in labs/room/
 #
-# The achievements are only for the test room for now, so they are left out, along with their sections
-# in room.js and room.css. To publish them, once the owner asks for that, take out the HELD BACK part.
+# The achievements and the Market are only for the test room for now, so they are left out, along with
+# their sections in room.js and room.css. To publish them, once the owner asks for that, take out the HELD BACK part.
 #
 # Saved versions are in backups/labs/. Start their names with the date.
 set -e
@@ -21,14 +21,14 @@ else
   [ ! -e "$saved" ] || { echo "$saved already exists" >&2; exit 1; }
   mkdir -p backups/labs
   cp -r test "$saved"
-  # HELD BACK: from the ACHIEVEMENTS heading up to the next heading
-  rm -f "$saved/achievements.js"
+  # HELD BACK: from the ACHIEVEMENTS and MARKET headings up to the next heading
+  rm -f "$saved/achievements.js" "$saved/market.js"
   for file in room.js room.css; do
-    awk '/^\/\* === /{ skip = /^\/\* === ACHIEVEMENTS === / } !skip' "test/$file" > "$saved/$file"
+    awk '/^\/\* === /{ skip = /^\/\* === (ACHIEVEMENTS|MARKET) === / } !skip' "test/$file" > "$saved/$file"
   done
-  if grep -rqi achieve "$saved"; then
-    echo "Stopped: the achievements are still mentioned in these files of $saved:" >&2
-    grep -rli achieve "$saved" >&2
+  if grep -rqiE "achieve|market" "$saved"; then
+    echo "Stopped: the achievements or the Market are still mentioned in these files of $saved:" >&2
+    grep -rliE "achieve|market" "$saved" >&2
     rm -rf "$saved"
     exit 1
   fi
