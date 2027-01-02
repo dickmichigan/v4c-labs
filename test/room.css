@@ -3289,6 +3289,7 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   transform: translateY(var(--v4c-achieve-drop, 0)) scale(var(--v4c-achieve-zoom, 1));
   transform-origin: bottom;
 }
+.v4c-achieve-portrait svg { display: block; width: 100%; height: 100%; padding: 4px; } /* the Market's icon, in the speech bubble */
 .v4c-achieve-portrait img.v4c-achieve-photo { object-fit: cover; }
 .v4c-achieve-portrait img.v4c-achieve-center { object-position: center; }
 .v4c-achieve-item:not(.v4c-earned) .v4c-achieve-portrait { filter: grayscale(0.75); opacity: 0.45; }
@@ -3482,6 +3483,11 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   .v4c-market-head:not(:disabled):hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .v4c-market-more { transition: none; } }
+.v4c-market-pulse { animation: v4c-market-pulse 0.7s ease-out 3; } /* after clicking the speech bubble about it */
+@keyframes v4c-market-pulse {
+  0% { box-shadow: 0 0 0 0 #ffd23f; }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
 @media (max-width: 767px) { #v4c-market-open { height: 44px; } }
 
 /* === THEME CARDS === */
