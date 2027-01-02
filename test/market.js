@@ -73,16 +73,15 @@
       '<rect width="312" height="75" fill="url(#v4c-market-sky)"/><g fill="#b98af0" opacity=".75">' + arrows + "</g>" + icons);
   }
 
-  // The same for every tier that isn't built yet: a barrier and a cone
+  // The same for every tier that isn't built yet: a barrier and a cone, in white with the darker parts in
+  // a softer white. They stay right of the longest name and under the XP
   function drawConstruction() {
-    var stripes = "";
-    for (var x = -10; x < 120; x += 20) stripes += '<path d="M' + x + ' 0h10l-14 14h-10z"/>';
-    var cone = '<path d="M8 0h4l6 26H2z" fill="#e8772e"/><path d="M6.2 8h7.600l1.4 6H4.800z" fill="#eee"/><path d="M-2 26h24v4H-2z" fill="#c25f20"/>';
-    return picture('<rect width="312" height="75" fill="#3a3d43"/><path d="M0 62h312v13H0z" fill="#2c2e33"/>' +
-      '<g transform="translate(212 22)"><path d="M9 0h5v42H9zM54 0h5v42h-5z" fill="#8a8d93"/>' +
-      '<svg y="5" width="68" height="14"><rect width="96" height="14" fill="#f0b429"/><g fill="#26272b">' + stripes + "</g></svg>" +
-      '<svg y="24" width="68" height="9"><rect width="96" height="14" fill="#f0b429"/><g fill="#26272b">' + stripes + "</g></svg></g>" +
-      '<g transform="translate(286 34)">' + cone + "</g>");
+    return picture('<rect width="312" height="75" fill="#33363c"/><g transform="translate(234 30)" fill="#fff">' +
+      // The barrier's legs and boards, and then its stripes
+      '<path opacity=".4" d="M6 0h4v36H6zM34 0h4v36h-4zM0 4h44v11H0zM0 20h44v8H0z"/>' +
+      '<path d="M7 4h9L9 15H0zM25 4h9l-7 11h-9zM43 4h1v11h-8zM5.5 20h9l-5 8h-9zM23.5 20h9l-5 8h-9zM41.5 20H44v8h-7.5z"/>' +
+      // The cone, with its bands and foot
+      '<path d="M57 4h5l2 8h-9zM53.5 18h12l2 8h-16z"/><path opacity=".4" d="M55 12h9l1.5 6h-12zM51.5 26h16l1.5 6h-19zM47 32h25v4H47z"/></g>');
   }
 
   /* --- The button and the box --- */
