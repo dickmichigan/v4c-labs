@@ -65,7 +65,16 @@ insert into public.achievement_xp (code, xp) values
   ('genius', 25),
   ('galaxy-brain', 100),
   ('bell-curve', 300),
-  ('hello-there', 10)
+  ('hello-there', 10),
+  ('teachers-pet', 25),
+  ('bump-beggar', 75),
+  ('soak-up', 15),
+  ('drink-up', 15),
+  ('shiny', 100),
+  ('redemption', 40),
+  ('correction', 15),
+  ('jinx', 60),
+  ('contrarian', 15)
 on conflict (code) do update set xp = excluded.xp;
 
 create or replace function public.market_for(in_room text, name text)
