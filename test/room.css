@@ -3376,6 +3376,106 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 @keyframes v4c-achieve-glow { 50% { box-shadow: 0 0 0 4px var(--v4c-achieve-color); } }
 @media (max-width: 767px) { #v4c-achieve-open { height: 44px; } }
 
+/* === MARKET === */
+/* The button to the right of the medal and the box that it opens, from market.js. Delete this section,
+   and the line in room.js that loads that file, to undo it. */
+#v4c-market-open {
+  float: right;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: none;
+  opacity: 0.85;
+}
+#v4c-market-open[hidden], #v4c-market[hidden], #v4c-market [hidden] { display: none; }
+#v4c-market-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
+#v4c-market { /* the same as the achievements box */
+  position: fixed;
+  z-index: 1040; /* over the top bar, under CyTube's windows */
+  width: 340px;
+  max-width: calc(100vw - 20px);
+  border: 1px solid #4b4f55;
+  border-radius: 5px !important; /* over the square corners above */
+  background: #1c1e22;
+  color: #ddd;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  outline: 0;
+}
+#v4c-market::before { /* the arrow, a turned square with two of its sides outlined */
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: var(--v4c-arrow, 50%);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: solid #4b4f55;
+  border-width: 1px 0 0 1px;
+  background: #1c1e22;
+  transform: rotate(45deg);
+}
+#v4c-market.v4c-above::before { top: auto; bottom: -8px; border-width: 0 1px 1px 0; }
+.v4c-market-scroll { position: relative; padding: 12px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(160, 160, 160, 0.6) transparent; }
+.v4c-market-note { margin: 0 0 8px; color: #ffd23f; }
+.v4c-market-note:empty { display: none; }
+.v4c-market-card { /* the outline is the progress bar: gold from the left, up to --v4c-market-done */
+  border: 2px solid transparent;
+  border-radius: 5px !important; /* over the square corners above */
+  background: linear-gradient(#282b30, #282b30) padding-box,
+    linear-gradient(to right, #ffd23f var(--v4c-market-done, 0%), #4b4f55 var(--v4c-market-done, 0%)) border-box;
+}
+.v4c-market-card + .v4c-market-card { margin-top: 8px; }
+.v4c-market-head { /* with the outline, as tall as the level card in the achievements box */
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 75px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px !important;
+  background: none;
+  color: #ddd;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: left;
+  text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.8);
+}
+.v4c-market-head:disabled { cursor: default; }
+.v4c-market-head svg.v4c-market-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+.v4c-market-head::before { /* darkens the picture behind the words */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.05));
+}
+.v4c-market-card:not(.v4c-unlocked) .v4c-market-art { filter: grayscale(0.4) brightness(0.8); }
+.v4c-market-top { display: flex; justify-content: space-between; }
+.v4c-market-head strong { display: block; overflow: hidden; color: #fff; font-size: 21px; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; }
+.v4c-market-card.v4c-unlocked .v4c-market-state { color: #ffd23f; }
+.v4c-market-head:focus-visible { outline: 2px solid #8ab4f8; outline-offset: -2px; }
+.v4c-market-more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.2s, visibility 0.2s; } /* grows to the height of what is in it */
+.v4c-market-card.v4c-open .v4c-market-more { grid-template-rows: 1fr; visibility: visible; }
+.v4c-market-more > div { min-height: 0; overflow: hidden; }
+.v4c-market-body { padding: 10px; border-top: 1px solid #4b4f55; font-size: 12px; line-height: 16px; }
+.v4c-market-body p { margin: 10px 0 0; color: #aaa; }
+.v4c-market-site { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.v4c-market-site svg { flex: none; width: 24px; height: 24px; }
+.v4c-market-site b { color: #fff; }
+.v4c-market-site small { margin-left: auto; color: #aaa; font-size: 11px; }
+@media (hover: hover) {
+  .v4c-market-head:not(:disabled):hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .v4c-market-more { transition: none; } }
+@media (max-width: 767px) { #v4c-market-open { height: 44px; } }
+
 /* === THEME CARDS === */
 /* The two cards that themes.js makes in Options > General. The one in use has a brighter outline,
    and the other is faded. Delete this section, and the line in room.js that loads themes.js, to

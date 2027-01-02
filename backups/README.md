@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-market` | The Market and its first tier, Advanced Video Adding for people who aren't moderators (`market.js`, `restricted.js`, `achievements.js`, `room.css`), plus everything before it. The one below is from before it. Also needs `supabase/market/table.sql`. Not in `labs/` |
 | `2027-01-01-achievement-popup` | The speech bubble for a new achievement, and videos added instead of the active/AFK ratio (`achievements.js`, `room.css`), plus everything before it. Also needs `supabase/achievements/profile.sql`. Not in `labs/` |
 | `2027-01-01-level-details` | The box that opens under the level, with the join date, room time, active time and top 5 emotes (`achievements.js`, `room.css`), plus everything before it. Also needs `supabase/achievements/profile.sql`, and the room time that the test room's bot counts. Not in `labs/` |
 | `2027-01-01-achievement-emotes` | Clicking an unlocked achievement types its emote (`achievements.js`, `reuse.js`), with a highlight when pointed at (`room.css`), and `/anime` for Emotional, plus everything before it. Needs the same two things as the ones below. Not in `labs/` |
