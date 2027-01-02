@@ -232,14 +232,11 @@
           "Its score, its rank among all rated videos, and how often it has played since its first vote"]];
     },
     iq: function (more) {
-      var old = more.saved ? "" : ". Only the traps in the bot's old chat log are counted for now";
       return [["Trivia: " + more.right + " won, " + more.wrong + " lost", "Questions you got right and wrong"],
         ["Trapped " + count(more.trapped, "user") + (more.trapped ? " (+" + more.trapped + " IQ)" : ""),
-          "Who fell for your $emotetrap, for 1 IQ each" + old],
-        ["Got trapped " + count(more.caught, "time"), "How often you fell for an $emotetrap" + old],
-        more.saved || more.defused ?
-          ["Defused " + count(more.defused, "trap") + (more.defused ? " (\u2212" + more.defused * 3 + " IQ)" : ""), "Traps you got out of with $defuse, for 3 IQ each"] :
-          ["Defused: not counted yet", "The bot doesn't save this yet"]];
+          "Who fell for your $emotetrap, for 1 IQ each"],
+        ["Got trapped " + count(more.caught, "time"), "How often you fell for an $emotetrap"],
+        ["Defused " + count(more.defused, "trap") + (more.defused ? " (\u2212" + more.defused * 3 + " IQ)" : ""), "Traps you got out of with $defuse, for 3 IQ each"]];
     },
     noon: function (more) {
       var duels = more.wins + more.losses;
