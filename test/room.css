@@ -3456,7 +3456,7 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   inset: 0;
   background: linear-gradient(to right, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.05));
 }
-.v4c-market-card:not(.v4c-unlocked) .v4c-market-art { filter: grayscale(0.4) brightness(0.8); }
+.v4c-market-card:first-of-type:not(.v4c-unlocked) .v4c-market-art { filter: grayscale(0.4) brightness(0.8); }
 .v4c-market-top { display: flex; justify-content: space-between; }
 .v4c-market-head strong { display: block; overflow: hidden; color: #fff; font-size: 21px; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; }
 .v4c-market-card.v4c-unlocked .v4c-market-state { color: #ffd23f; }
