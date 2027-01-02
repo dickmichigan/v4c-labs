@@ -37,21 +37,8 @@
     { code: "prestige", level: 50, name: "Prestige", about: SOON }
   ];
 
-  // The button. The others are the ones that weren't chosen
-  var ICONS = {
-    // A market stall: a striped awning on two posts, and a counter
-    stall: '<path d="M4.2 2.5h15.6L22.5 8H1.5z"/><path d="M1.5 9h4.2v1.4a2.1 2.1 0 0 1-4.2 0zm5.6 0h4.2v1.4a2.1 2.1 0 0 1-4.2 0zm5.6 0h4.2v1.4a2.1 2.1 0 0 1-4.2 0zm5.6 0h4.2v1.4a2.1 2.1 0 0 1-4.2 0z"/>' +
-      '<path d="M3 13.6h1.8v2.6h14.4v-2.6H21V22h-1.8v-2H4.8v2H3z"/>',
-    // A shop with an awning, a door and a window
-    shop: '<path d="M3.6 2.5h16.8L22.5 8v1.6a2.6 2.6 0 0 1-5.2 0 2.65 2.65 0 0 1-5.3 0 2.65 2.65 0 0 1-5.3 0 2.6 2.6 0 0 1-5.2 0V8z"/>' +
-      '<path fill-rule="evenodd" d="M3 13.6a4.4 4.4 0 0 0 3.7-1 4.5 4.5 0 0 0 5.3 0 4.5 4.5 0 0 0 5.3 0 4.4 4.4 0 0 0 3.7 1V22H3zm2.5 2v6.4h4.2v-6.4zm6.4 0v3.6h6.4v-3.6z"/>',
-    // A bazaar tent with a flag
-    tent: '<path d="M11.3 1h.9l4 1.4-3.1 1.3v1.2C14.7 8 18.2 10.3 22.5 11.500v1.300H1.500v-1.300C5.8 10.3 9.7 8 11.3 4.900z"/><path d="M3 14h18v8h-5.200c-.4-3-1.7-5.2-3.8-6.6-2.1 1.4-3.4 3.6-3.8 6.600H3z"/>',
-    // A basket of goods
-    basket: '<circle cx="8" cy="7.4" r="3.1"/><circle cx="15.6" cy="7" r="3.5"/><circle cx="11.7" cy="4.6" r="2.6"/><path d="M1.5 11.200h21v2.200h-21z"/>' +
-      '<path fill-rule="evenodd" d="M3 14.600h18L19.3 22H4.700zm4 1.6.5 4h1.500l-.4-4zm4.2 0v4h1.600v-4zm4.2 0-.4 4h1.500l.5-4z"/>'
-  };
-  var ICON = ICONS.stall;
+  // A bazaar tent with a flag
+  var ICON = '<path d="M11.3 1h.9l4 1.4-3.1 1.3v1.2C14.7 8 18.2 10.3 22.5 11.500v1.300H1.500v-1.300C5.8 10.3 9.7 8 11.3 4.900z"/><path d="M3 14h18v8h-5.200c-.4-3-1.7-5.2-3.8-6.6-2.1 1.4-3.4 3.6-3.8 6.600H3z"/>';
 
   // The purple icons that these videos have in the playlist (RESTRICTED VIDEOS in room.css)
   var SITES = {
