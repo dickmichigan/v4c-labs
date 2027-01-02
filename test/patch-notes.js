@@ -150,6 +150,10 @@
       ],
       [
         "Fixed movement tech exploit in $highnoon that allowed you to double click the emote to quickdraw."
+      ],
+      [
+        "Fixed emote spam slowing down the page and holding up the next video.",
+        "Fixed the mention sound going off after a refresh because of an old message with your name in it."
       ]
     ] }
   ];

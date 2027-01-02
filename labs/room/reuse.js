@@ -151,6 +151,7 @@
   messages.addEventListener("mousedown", onPress);
 
   window.V4CReuse = {
+    type: type, // for other files too
     destroy: function () {
       finish();
       messages.removeEventListener("click", onClick, true);

@@ -12,8 +12,8 @@
  * Right-clicking a video still opens its buttons.
  *
  * It also marks the playlist while the v4c script's "Toggle playlist collapse" button has hidden all
- * the buttons, for THIN PLAYLIST ROWS in room.css. That section works without this file for buttons
- * that are hidden in the ways above.
+ * the buttons, and each video whose own buttons are hidden or missing, for THIN PLAYLIST ROWS in
+ * room.css. That section needs this file.
  *
  * And it cleans up after videos that move, which kept the layout they had, tall or thin, when the
  * buttons were later hidden or shown. That garbled the playlist.
@@ -31,6 +31,32 @@
   function markCollapsed() { queue.toggleClass("v4c-collapsed", queue.data("shrink") === true); }
   $("#plcontrol").on("click", "#shrinkplaylist", markCollapsed);
   markCollapsed();
+
+  /* --- Videos without buttons showing --- */
+
+  // The buttons that open with a right click count as showing while they slide, in jQuery's wrapper
+  var SHOWING = ".btn-group:not(.pull-left, [style*='none']), .ui-effects-wrapper";
+  function markThin(row) {
+    if (row.nodeType !== 1) return;
+    row.classList.toggle("v4c-thin", !Array.prototype.some.call(row.children, function (part) {
+      return part.matches(SHOWING);
+    }));
+  }
+
+  // This runs before the browser draws the change
+  var list = queue[0];
+  if (list) {
+    new MutationObserver(function (records) {
+      var rows = new Set();
+      records.forEach(function (record) {
+        if (record.target === list) record.addedNodes.forEach(function (row) { rows.add(row); });
+        else if (record.target.parentNode === list) rows.add(record.target);
+        else if (record.target.parentNode && record.target.parentNode.parentNode === list) rows.add(record.target.parentNode);
+      });
+      rows.forEach(markThin);
+    }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+    Array.prototype.forEach.call(list.children, markThin);
+  }
 
   /* --- Videos that move --- */
 

@@ -1323,25 +1323,29 @@ html.v4c-old-playlist {
 /* While the buttons under the videos are hidden, each video takes one short line, with the bell to
    the left of who added it and the length. That is with Toggle playlist collapse, for which
    playlist-buttons.js adds v4c-collapsed, with "Hide playlist buttons by default", and for people who
-   don't have the buttons. A right click that opens a video's buttons makes its row tall again.
+   don't have the buttons. It adds v4c-thin to each row for those two. Finding those rows with :has()
+   instead made the browser restyle the whole page for every chat message. A right click that opens a
+   video's buttons makes its row tall again. v4c-thin is there twice so that it wins over v4c's styles.
    The long selector is repeated because Chrome before 112, which Windows 7 and 8 are stuck on, skips
    rules that are inside other rules. Delete this section to undo it. */
+/* CyTube writes the buttons' display on them as it was in a thin row, where it is always block */
+:where(#queue > li) > .btn-group[style*="display: block"] { display: inline-block !important; }
 :where(html:not(.v4c-old-playlist)) #queue.v4c-collapsed > li > .btn-group { display: none !important; }
-:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) {
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, .v4c-thin.v4c-thin):not(.pl-noheight) {
   display: flex;
   align-items: center;
   padding-top: 2px;
   padding-bottom: 2px;
 }
-:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight)::after,
-:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_clear { display: none; }
-:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > :not(.qe_title) { flex: none; }
-:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_title { min-width: 0; margin-right: auto; }
-:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .v4c-bell { order: 1; margin: 0 8px; padding: 4px 0; }
-:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_blame { order: 2; }
-:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .qe_time { order: 3; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, .v4c-thin.v4c-thin):not(.pl-noheight)::after,
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, .v4c-thin.v4c-thin):not(.pl-noheight) > .qe_clear { display: none; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, .v4c-thin.v4c-thin):not(.pl-noheight) > :not(.qe_title) { flex: none; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, .v4c-thin.v4c-thin):not(.pl-noheight) > .qe_title { min-width: 0; margin-right: auto; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, .v4c-thin.v4c-thin):not(.pl-noheight) > .v4c-bell { order: 1; margin: 0 8px; padding: 4px 0; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, .v4c-thin.v4c-thin):not(.pl-noheight) > .qe_blame { order: 2; }
+:where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, .v4c-thin.v4c-thin):not(.pl-noheight) > .qe_time { order: 3; }
 @media (pointer: coarse) { /* easier to tap */
-  :where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, :not(:has(> .btn-group:not(.pull-left, [style*="none"]), > .ui-effects-wrapper))):not(.pl-noheight) > .v4c-bell { margin: 0; padding: 4px 8px 4px 16px; }
+  :where(html:not(.v4c-old-playlist)) #rightpane #queue > li:is(.v4c-collapsed > *, .v4c-thin.v4c-thin):not(.pl-noheight) > .v4c-bell { margin: 0; padding: 4px 8px 4px 16px; }
 }
 
 /* === PLAYLIST NAMES === */
@@ -2894,7 +2898,7 @@ body.v4c-gregorian:not(.hd) :is(#leftcontrols, #plcontrol, #videocontrols) > .bt
 @media (hover: hover) {
   .v4c-pregorian #queue > li:not(:hover) > .v4c-bell[aria-pressed="false"]:not(:focus-visible) { opacity: 0; }
 }
-:where(html:not(.v4c-old-playlist)) .v4c-pregorian #queue .v4c-bell:has(+ .btn-group:not(.pull-left, [style*="none"])) { margin-top: 6px; }
+:where(html:not(.v4c-old-playlist)) .v4c-pregorian #queue > li:not(.v4c-thin.v4c-thin) > .v4c-bell { margin-top: 6px; }
 /* With Handsome Playlist off, it is to the left of the name instead, in the same line, so that everything
    else in the row stays where v4c has it. The row's own line break would push it down, so the buttons
    that can open under the title start a new line themselves. */
