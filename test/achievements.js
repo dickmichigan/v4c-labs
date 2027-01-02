@@ -48,7 +48,7 @@
     { code: "night-owl", name: "Night Owl", emote: "/sleepycat", color: "#d66766", xp: 15, about: "Still be here at 4 in the morning." },
     { code: "poindexter", name: "Poindexter", emote: "/dobermanny", color: "#c9624f", xp: 20, about: "Win a round of $trivia." },
     { code: "i-voted", name: "I Voted", emote: "/realsmugsoy", color: "#a7b87a", xp: 25, about: "Vote in 10 polls." },
-    { code: "emotional", name: "Emotional", emote: "/anime", color: "#d9637d", xp: 75, about: "Use 100 different emotes." },
+    { code: "emotional", name: "Emotional", emote: "/anime", color: "#dda63f", xp: 75, about: "Use 100 different emotes." },
     { code: "regular", name: "Regular", emote: "/drink3", color: "#7f92b8", xp: 100, about: "Visit on 30 different days." },
     { code: "watchable", name: "Watchable", emote: "/notbad", color: "#c9776f", xp: 75, about: "Have 10 of your videos played to the end." },
     { code: "holiday-spirit", name: "Holiday Spirit", emote: "/xmasdance", color: "#4f9a2f", xp: 50, about: "Visit on Christmas Day." },
