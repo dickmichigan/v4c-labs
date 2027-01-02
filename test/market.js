@@ -10,7 +10,9 @@
  * If it can't be reached, the level in achievements.js counts.
  *
  * When a tier unlocks, the button pulses gold and stays gold until the box is opened, like the medal for
- * a new level. That code is goldFor in achievements.js. What moderators get early doesn't count.
+ * a new level. That code is goldFor in achievements.js. The same speech bubble as for a new achievement
+ * also shows the tier (say in achievements.js), and clicking it opens the box there. See THE SPEECH
+ * BUBBLE below. What moderators get early doesn't count.
  *
  * What the tiers do:
  *   videos   lets people who aren't moderators add age-restricted YouTube videos, and videos from TikTok,
@@ -175,11 +177,69 @@
 
   var gold = null; // from achievements.js, which can load after this
 
+  // What someone got from their level, without what moderators get early
+  function hasEarned(tier) { return isSaved(tier) || hasLevel(tier); }
+
   // Waits for the database, because someone can have tiers that are above their level
   function drawGold() {
     if (!window.V4CLevel || whose !== CLIENT.name || total() === null) return;
     gold = gold || V4CLevel.goldFor(button, "marketSeen", "Market", "you unlocked something new!", isOpen);
-    gold.show(TIERS.reduce(function (most, tier) { return isSaved(tier) || hasLevel(tier) ? tier.level : most; }, 0));
+    gold.show(TIERS.reduce(function (most, tier) { return hasEarned(tier) ? tier.level : most; }, 0));
+    sayNew();
+  }
+
+  /* --- The speech bubble --- */
+
+  // This browser remembers the tiers that the viewer knows about, like achievements.js does for
+  // achievements. The first time, everything that they have counts as known
+  var known = {}; // by key, for a browser that doesn't allow saving
+  var waiting = {}; // the tiers that are in line for a bubble, by key and code
+  function knownKey() { return CHANNEL.name + "_marketKnown_" + CLIENT.name; }
+  function readKnown() {
+    try { return JSON.parse(localStorage.getItem(knownKey())) || known[knownKey()]; } catch (e) { return known[knownKey()]; }
+  }
+  function saveKnown(codes) {
+    known[knownKey()] = codes;
+    try { localStorage.setItem(knownKey(), JSON.stringify(codes)); } catch (e) {}
+  }
+
+  function sayNew() {
+    var codes = readKnown();
+    var earned = TIERS.filter(hasEarned);
+    // With the box open, they can see them
+    if (!codes || isOpen()) return saveKnown(earned.map(function (tier) { return tier.code; }).concat(codes || []).filter(function (code, i, all) { return all.indexOf(code) === i; }));
+    earned.forEach(function (tier) {
+      var key = knownKey();
+      var id = key + "|" + tier.code;
+      if (codes.indexOf(tier.code) >= 0 || waiting[id]) return;
+      waiting[id] = true;
+      V4CLevel.say({
+        button: button,
+        label: "Market tier unlocked: " + tier.name + ", level " + tier.level,
+        worth: "Level " + tier.level, name: tier.name,
+        about: tier.open ? "Unlocked in the Market. Click to see what it does." : "Unlocked in the Market. It is still under construction.",
+        color: "#e3bd66",
+        face: $('<svg viewBox="0 0 24 24" aria-hidden="true" fill="#ffd23f">' + ICON + "</svg>"),
+        show: function () {
+          delete waiting[id];
+          var now = readKnown() || [];
+          if (key !== knownKey() || now.indexOf(tier.code) >= 0) return false; // someone else, or another tab showed it
+          saveKnown(now.concat(tier.code));
+          return true;
+        },
+        open: function () { V4CLevel.whenVisible(button, function () { reveal(tier); }); }
+      });
+    });
+  }
+
+  // Opens the box at a tier, which pulses
+  function reveal(tier) {
+    open();
+    if (!isOpen()) return;
+    if (canOpen(tier)) expand(tier);
+    var at = tier.card[0].getBoundingClientRect();
+    scroller[0].scrollTop += at.top - scroller[0].getBoundingClientRect().top - 12;
+    tier.card.addClass("v4c-market-pulse").one("animationend", function () { tier.card.removeClass("v4c-market-pulse"); });
   }
 
   // For restricted.js

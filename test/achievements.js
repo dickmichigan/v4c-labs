@@ -30,8 +30,7 @@
  *
  * The bot can't see who votes, or what time it is for someone. So this tells it, in private messages
  * that don't show anywhere, when the viewer votes in a poll or to skip, when a poll ends and their option
- * lost, when they are still here at 4 AM,
- * and on Christmas Day. See TELLING THE BOT below.
+ * lost or won, when they are still here at 4 AM, and on Christmas Day. See TELLING THE BOT below.
  *
  * The styles are in the ACHIEVEMENTS section of room.css. To remove the button, delete that section
  * and the line in room.js that loads this file.
@@ -47,51 +46,78 @@
   var FIRST = 100;
   var MORE = 50;
 
+  // Achievements that go together are side by side, from the least XP to the most, and the groups with
+  // less XP come first. The order here is only the order in the box.
   // The emote has to be one of the room's. The color matches the emote: it is the outline of the
   // portrait, and a dark, greyer version is its background. photo: true crops a picture with a
   // background of its own, so that it fills the portrait. zoom and drop are for an emote with empty
   // space around it: drop moves it down to the bottom, by a part of the portrait's height.
   // center: true puts one in the middle instead of at the bottom.
   var LIST = [
-    { code: "bug-chaser", name: "Bug Chaser", emote: "/roach", zoom: 1.15, drop: "9%", color: "#c0703f", xp: 50, about: "Report your first bug with the suggestion box." },
     { code: "first-words", name: "First Words", emote: "/feelsyay", color: "#6aae32", xp: 10, about: "Send your first message in chat." },
-    { code: "add-videos", name: "ADD VIDEOS", emote: "/pointer", color: "#4fb84c", xp: 50, about: "Add your first video to the playlist." },
-    { code: "film-enjoyer", name: "Film Enjoyer in Training", emote: "/popcorn", photo: true, color: "#b0482f", xp: 40, about: "Watch a whole movie with the room." },
+    { code: "hello-there", name: "Hello There", emote: "/spede", color: "#5aa53a", xp: 10, about: "Reply to another user." },
+    { code: "quotable", name: "Quotable", emote: "/imjap", center: true, color: "#b9bcc6", xp: 10, about: "$quote another user." },
+    { code: "left-behind", name: "Left Behind", emote: "/starer", color: "#6a9f3a", xp: 20, about: "Send the first message after an hour of silence." },
+    { code: "one-hundred", name: "100", emote: "/100", color: "#e02c55", xp: 10, about: "Be in the room with 100+ people." },
+    { code: "sleeper", name: "Sleeper", emote: "/aniki", color: "#c48360", xp: 10, about: "Be AFK in the room for 24 hours total." },
     { code: "night-owl", name: "Night Owl", emote: "/sleepycat", color: "#d66766", xp: 15, about: "Still be here at 4 in the morning." },
-    { code: "poindexter", name: "Poindexter", emote: "/dobermanny", color: "#c9624f", xp: 20, about: "Win a round of $trivia." },
-    { code: "i-voted", name: "I Voted", emote: "/realsmugsoy", color: "#a7b87a", xp: 25, about: "Vote in 10 polls." },
-    { code: "emotional", name: "Emotional", emote: "/anime", color: "#dda63f", xp: 75, about: "Use 100 different emotes." },
-    { code: "regular", name: "Regular", emote: "/drink3", color: "#7f92b8", xp: 100, about: "Visit on 30 different days." },
-    { code: "watchable", name: "Watchable", emote: "/notbad", color: "#c9776f", xp: 75, about: "Have 10 of your videos played to the end." },
-    { code: "holiday-spirit", name: "Holiday Spirit", emote: "/xmasdance", color: "#4f9a2f", xp: 50, about: "Visit on Christmas Day." },
-    { code: "quickdraw", name: "Quickdraw", emote: "/feelsnoon", color: "#c68a45", xp: 30, about: "Win a game of $highnoon." },
-    { code: "bump-pls", name: "Bump pls", emote: "/bumppls", center: true, color: "#cc2f28", xp: 25, about: "Get your first video bumped." },
-    { code: "contributor", name: "Contributor", emote: "/nicer", color: "#2a86cc", xp: 50, about: "Add 30 videos to the playlist on the same day." },
-    { code: "certified-video-adder", name: "Certified Video Adder", emote: "/feelsbased", color: "#84b428", xp: 100, about: "Add 50 videos to the playlist on the same day." },
-    { code: "playlist-savior", name: "Playlist Savior", emote: "/kneel", color: "#2874c6", xp: 150, about: "Add 1 hour of videos while the playlist is under 1 hour." },
     { code: "lil-skipper", name: "Lil' Skipper", emote: "/mysides", color: "#c67b45", xp: 15, about: "Skip your first video." },
     { code: "lil-stinker", name: "Lil' Stinker", emote: "/devil", color: "#d62c2c", xp: 15, about: "Be the last one to skip on a video." },
+    { code: "soak-up", name: "Soak Up", emote: "/weed", color: "#b8475a", xp: 15, about: "Get 3+ users to join you for a $smoke." },
+    { code: "drink-up", name: "Drink Up", emote: "/toast", color: "#b5382c", xp: 15, about: "Get 3+ users to join you for a $drink." },
+    { code: "contrarian", name: "Contrarian", emote: "/wowlad", color: "#3d62d9", xp: 15, about: "Be on the losing side of a poll." },
+    { code: "cattle", name: "Cattle", emote: "/cow", zoom: 1.5, drop: "3%", color: "#b4b4b4", xp: 15, about: "Be on the winning side of a poll." },
+    { code: "i-voted", name: "I Voted", emote: "/realsmugsoy", color: "#a7b87a", xp: 25, about: "Vote in 10 polls." },
+    { code: "tricked", name: "Tricked", emote: "/ateacheese", color: "#b0774a", xp: 15, about: "Get caught in an $emotetrap." },
+    { code: "trickster", name: "Trickster", emote: "/cheese", color: "#ee9a2e", xp: 20, about: "Catch someone with $emotetrap." },
+    { code: "master-baiter", name: "Master Baiter", emote: "/cheesespin", color: "#dcc75a", xp: 60, about: "Catch 10 users with $emotetrap." },
+    { code: "quickdraw", name: "Quickdraw", emote: "/feelsnoon", color: "#c68a45", xp: 30, about: "Win a game of $highnoon." },
+    { code: "dueliste", name: "Dueliste", emote: "/pepegun", color: "#62a03a", xp: 30, about: "Win 10 $highnoon duels." },
+    { code: "redemption", name: "Redemption", emote: "/unjust", photo: true, color: "#c08a66", xp: 40, about: "Defeat your Rival in a game of $highnoon." },
+    { code: "double-feature", name: "Double Feature", emote: "/feelspopcorn", color: "#4a68e6", xp: 25, about: "Watch 2 entire movies in one day." },
+    { code: "film-enjoyer", name: "Film Enjoyer in Training", emote: "/popcorn", photo: true, color: "#b0482f", xp: 40, about: "Watch a whole movie with the room." },
+    { code: "movie-night", name: "Movie Night", emote: "/cinema", photo: true, color: "#b0b0b0", xp: 50, about: "Watch 3 entire movies in one day." },
+    { code: "catlike", name: "Catlike", emote: "/catbleh", color: "#d6b08c", xp: 15, about: "Post 15 different cat emotes." },
+    { code: "he-did-it", name: "He Did It, He Did the Thing!", emote: "/leo", color: "#d9a040", xp: 15, about: "Post a video's top emote while it's playing." },
+    { code: "join-the-spam", name: "Join the Spam!", emote: "/dancer", color: "#3fa35c", xp: 30, about: "Have 30+ emotes spammed during your video (not from you)." },
+    { code: "jinx", name: "Jinx!", emote: "/feelsbehind", color: "#5f9a3c", xp: 60, about: "Type the same exact message within 5 seconds of another user." },
+    { code: "emotional", name: "Emotional", emote: "/anime", color: "#dda63f", xp: 75, about: "Use 100 different emotes." },
+    { code: "critic", name: "Critic", emote: "/writer", color: "#5a9f46", xp: 30, about: "Rate 50 videos with $goodvideo or $badvideo." },
+    { code: "bug-chaser", name: "Bug Chaser", emote: "/roach", zoom: 1.15, drop: "9%", color: "#c0703f", xp: 50, about: "Report your first bug with the suggestion box." },
+    { code: "bump-pls", name: "Bump pls", emote: "/bumppls", center: true, color: "#cc2f28", xp: 25, about: "Get your first video bumped." },
+    { code: "teachers-pet", name: "Teacher's Pet", emote: "/feelsfresh", color: "#3f7fd6", xp: 25, about: "Have 25 of your videos get bumped." },
+    { code: "bump-beggar", name: "Bump Beggar", emote: "/gib", color: "#6aa23f", xp: 75, about: "Have 100 of your videos get bumped." },
     { code: "hotstreak", name: "Hotstreak", emote: "/fire", color: "#e08a2a", xp: 30, about: "Have 5 videos play in a row with zero skips." },
     { code: "quality-poster", name: "Quality Poster", emote: "/impressive", color: "#c6744d", xp: 50, about: "Have 10 videos play in a row with zero skips." },
-    { code: "join-the-spam", name: "Join the Spam!", emote: "/dancer", color: "#3fa35c", xp: 30, about: "Have 30+ emotes spammed during your video (not from you)." },
-    { code: "quotable", name: "Quotable", emote: "/imjap", center: true, color: "#b9bcc6", xp: 10, about: "$quote another user." },
+    { code: "repost", name: "Repost", emote: "/feelshacker", color: "#4fae3c", xp: 40, about: "Have one of your claimed videos replayed 10 times by other users." },
+    { code: "watchable", name: "Watchable", emote: "/notbad", color: "#c9776f", xp: 75, about: "Have 10 of your videos played to the end." },
     { code: "claim-jumper", name: "Claim Jumper", emote: "/yeehaw", zoom: 1.15, drop: "10%", color: "#c6633f", xp: 20, about: "Claim your first video." },
     { code: "gold-digger", name: "Gold Digger", emote: "/ameer", color: "#b4b4b4", xp: 40, about: "Claim 25 videos." },
     { code: "monopolist", name: "Monopolist", emote: "/richfag", color: "#c6866d", xp: 100, about: "Claim 100 videos." },
+    { code: "weekender", name: "Weekender", emote: "/comfer", color: "#5b63e0", xp: 30, about: "Visit the page 7 days in a row." },
+    { code: "holiday-spirit", name: "Holiday Spirit", emote: "/xmasdance", color: "#4f9a2f", xp: 50, about: "Visit on Christmas Day." },
+    { code: "regular", name: "Regular", emote: "/drink3", color: "#7f92b8", xp: 100, about: "Visit on 30 different days." },
+    { code: "correction", name: "Correction", emote: "/reader", color: "#4c9a3a", xp: 15, about: "$selfremove one of your own videos." },
+    { code: "add-videos", name: "ADD VIDEOS", emote: "/pointer", color: "#4fb84c", xp: 50, about: "Add your first video to the playlist." },
+    { code: "contributor", name: "Contributor", emote: "/nicer", color: "#2a86cc", xp: 50, about: "Add 30 videos to the playlist on the same day." },
+    { code: "certified-video-adder", name: "Certified Video Adder", emote: "/feelsbased", color: "#84b428", xp: 100, about: "Add 50 videos to the playlist on the same day." },
+    { code: "playlist-savior", name: "Playlist Savior", emote: "/kneel", color: "#2874c6", xp: 150, about: "Add 1 hour of videos while the playlist is under 1 hour." },
+    { code: "poindexter", name: "Poindexter", emote: "/dobermanny", color: "#c9624f", xp: 20, about: "Win a round of $trivia." },
     { code: "fool", name: "Fool", emote: "/brainlet2", color: "#8fb4c8", xp: 25, about: "Reach an IQ of -5." },
     { code: "genius", name: "Genius", emote: "/tosmart", color: "#7f9fcc", xp: 25, about: "Reach an IQ of 10." },
     { code: "galaxy-brain", name: "Galaxy Brain", emote: "/tosmart2", color: "#a9a9ba", xp: 100, about: "Reach an IQ of 50." },
     { code: "bell-curve", name: "Bell Curve", emote: "/tosmart4", color: "#b45fd6", xp: 300, about: "Reach an IQ of 100." },
-    { code: "hello-there", name: "Hello There", emote: "/spede", color: "#5aa53a", xp: 10, about: "Reply to another user." },
-    { code: "teachers-pet", name: "Teacher's Pet", emote: "/feelsfresh", color: "#3f7fd6", xp: 25, about: "Have 25 of your videos get bumped." },
-    { code: "bump-beggar", name: "Bump Beggar", emote: "/gib", color: "#6aa23f", xp: 75, about: "Have 100 of your videos get bumped." },
-    { code: "soak-up", name: "Soak Up", emote: "/weed", color: "#b8475a", xp: 15, about: "Get 3+ users to join you for a $smoke." },
-    { code: "drink-up", name: "Drink Up", emote: "/toast", color: "#b5382c", xp: 15, about: "Get 3+ users to join you for a $drink." },
+    { code: "shitposter", name: "Shitposter", emote: "/feelsmysides", color: "#b9744a", xp: 20, about: "Get -5 points on a claimed video." },
+    { code: "okay-video", name: "Okay Video", emote: "/nice", color: "#5f8fc4", xp: 25, about: "Get 5 points on a claimed video." },
+    { code: "cool-video", name: "Cool Video", emote: "/cool", color: "#aebdd0", xp: 40, about: "Get 10 points on a claimed video." },
+    { code: "great-video", name: "Great Video", emote: "/woohlad", color: "#3a78e0", xp: 80, about: "Get 25 points on a claimed video." },
+    { code: "kino-video", name: "Kino Video", emote: "/kino", color: "#c4804f", xp: 160, about: "Get 50 points on a claimed video." },
+    { code: "classic", name: "C L A S S I C", emote: "/based", photo: true, color: "#7fa3d6", xp: 300, about: "Get 100 points on a claimed video." },
     { code: "shiny", name: "Shiny", emote: "/shiny", center: true, color: "#b9b4b0", xp: 100, about: "Get a Shiny Pokemon in $pokeroll." },
-    { code: "redemption", name: "Redemption", emote: "/unjust", photo: true, color: "#c08a66", xp: 40, about: "Defeat your Rival in a game of $highnoon." },
-    { code: "correction", name: "Correction", emote: "/reader", color: "#4c9a3a", xp: 15, about: "$selfremove one of your own videos." },
-    { code: "jinx", name: "Jinx!", emote: "/feelsbehind", color: "#5f9a3c", xp: 60, about: "Type the same exact message within 5 seconds of another user." },
-    { code: "contrarian", name: "Contrarian", emote: "/wowlad", color: "#3d62d9", xp: 15, about: "Be on the losing side of a poll." }
+    { code: "dubs", name: "Dubs", emote: "/checkem", color: "#c28a70", xp: 20, about: "Get dubs from a $roll." },
+    { code: "trips", name: "Trips", emote: "/5", photo: true, color: "#ded23c", xp: 60, about: "Get trips from a $roll." },
+    { code: "quads", name: "Quads", emote: "/gigago", photo: true, color: "#22d3d3", xp: 120, about: "Get quads from a $roll." },
+    { code: "quints", name: "Quints", emote: "/abstractfeels", color: "#c2c6c4", xp: 240, about: "Get quints from a $roll." }
   ];
 
   // The codes are the ones in details.sql. The icons are Phosphor Icons (MIT license)
@@ -233,7 +259,9 @@
       return LIST.reduce(function (sum, each) { return sum + (earned[each.code] ? each.xp : 0); }, 0);
     },
     putBy: putBy,
-    goldFor: goldFor
+    goldFor: goldFor,
+    say: say,
+    whenVisible: whenVisible
   };
 
   /* --- Drawing --- */
@@ -520,6 +548,7 @@
   var MENU = ".navbar-toggle"; // on a phone, the medal is in the menu that this opens
 
   var fresh = []; // what the viewer just earned and hasn't been shown yet
+  var others = []; // what other scripts have to say, after those
   var said = null; // the one in the bubble
   var leaving = 0;
   var bubble = $('<div id="v4c-achieve-new" role="status">').appendTo("body");
@@ -555,11 +584,23 @@
     });
   }
 
-  // What the bubble comes out of: the medal, or the button of the phone menu that it is in. Nothing
+  // For market.js, which has a bubble for a new tier:
+  //   button                the button that it comes out of
+  //   label                 what it says to screen readers
+  //   worth, name, about    the gold words on the right, the title and the text
+  //   color, face           the color of the portrait, and the picture in it, as a jQuery object
+  //   show()                called when it is about to show. It doesn't if this returns false
+  //   open()                called when it is clicked
+  function say(news) {
+    others.push(news);
+    setTimeout(sayNext, 0); // so that a new achievement that it came from can go first
+  }
+
+  // What the bubble comes out of: its button, or the button of the phone menu that it is in. Nothing
   // while neither is on the screen, and then it waits
-  function mouth() {
+  function mouth(each) {
     if (document.fullscreenElement) return null;
-    return [button[0], $(MENU)[0]].filter(function (each) {
+    return [(each.button || button)[0], $(MENU)[0]].filter(function (each) {
       var at = each && each.getBoundingClientRect();
       return at && at.width && at.bottom > 0 && at.top < document.documentElement.clientHeight;
     })[0];
@@ -567,26 +608,39 @@
 
   // One at a time
   function sayNext() {
-    if (said || !fresh.length || isOpen() || document.hidden || !mouth()) return;
-    var each = said = fresh.shift();
-    var seen = seenBy(whose) || [];
-    if (seen.indexOf(each.code) >= 0) { // another tab showed it
-      said = null;
-      return sayNext();
-    }
-    saveSeen(whose, seen.concat(each.code));
-    var face = portrait(each);
-    var image = imageOf(each.emote);
-    if (image) face.find("img").attr("src", image).prop("hidden", false);
-    var item = $('<button type="button">').attr("aria-label", "Achievement unlocked: " + each.name + ", " + each.xp + " XP. " + each.about)
-      .append(face, $("<span>").append($("<b>").text(each.xp + " XP"), $("<strong>").text(each.name), $("<span>").text(each.about)))
-      .on("click", function () { stopSaying(); reveal(each); })
+    var each = fresh[0] || others[0];
+    if (said || !each || isOpen() || document.hidden || !mouth(each)) return;
+    var news = fresh.length ? newsOf(fresh.shift()) : others.shift();
+    if (!news.show()) return sayNext();
+    said = news;
+    var item = $('<button type="button">').attr("aria-label", news.label)
+      .append($('<span class="v4c-achieve-portrait">').append(news.face),
+        $("<span>").append($("<b>").text(news.worth), $("<strong>").text(news.name), $("<span>").text(news.about)))
+      .on("click", function () { stopSaying(); news.open(); })
       .on("mouseenter focus", function () { clearTimeout(leaving); })
       .on("mouseleave blur", leaveSoon);
-    setStyle(item, each);
+    setStyle(item, news);
     bubble.empty().append(item);
     placeBubble();
     leaveSoon();
+  }
+
+  function newsOf(each) {
+    var face = portrait(each).children();
+    var image = imageOf(each.emote);
+    if (image) face.attr("src", image).prop("hidden", false);
+    return {
+      label: "Achievement unlocked: " + each.name + ", " + each.xp + " XP. " + each.about,
+      worth: each.xp + " XP", name: each.name, about: each.about,
+      color: each.color, zoom: each.zoom, drop: each.drop, face: face,
+      show: function () {
+        var seen = seenBy(whose) || [];
+        if (seen.indexOf(each.code) >= 0) return false; // another tab showed it
+        saveSeen(whose, seen.concat(each.code));
+        return true;
+      },
+      open: function () { reveal(each); }
+    };
   }
 
   function leaveSoon() {
@@ -602,18 +656,22 @@
     bubble.empty();
   }
   function placeBubble() {
-    var from = said && mouth();
+    var from = said && mouth(said);
     bubble.css("visibility", from ? "" : "hidden");
     if (from) putBy(bubble, from.getBoundingClientRect());
   }
 
   // Opens the box at an achievement, which pulses while its tooltip shows
   function reveal(each) {
-    if (!button[0].getBoundingClientRect().width) { // in the phone menu, which has to open first
-      $(bar).one("shown.bs.collapse", function () { if (button[0].getBoundingClientRect().width) reveal(each); });
-      $(MENU).first().trigger("click");
-      return;
-    }
+    whenVisible(button, function () { showAt(each); });
+  }
+  // Right away, unless the button is in the phone menu, which has to open first
+  function whenVisible(button, then) {
+    if (button[0].getBoundingClientRect().width) return then();
+    $("#nav-collapsible").one("shown.bs.collapse", function () { if (button[0].getBoundingClientRect().width) then(); });
+    $(MENU).first().trigger("click");
+  }
+  function showAt(each) {
     open();
     if (!isOpen()) return;
     goTo(Math.floor(LIST.indexOf(each) / PAGE) + 1);
@@ -690,7 +748,12 @@
   function pollEnded() {
     if (!choice) return;
     var counts = (choice.counts || []).map(Number);
-    if (counts[choice.option] < Math.max.apply(null, counts)) tell("lost " + choice.poll);
+    var mine = counts[choice.option];
+    var others = counts.filter(function (count, option) { return option !== choice.option; });
+    var best = Math.max.apply(null, others);
+    if (mine < best) tell("lost " + choice.poll);
+    // A tie has no winning side, and neither does a poll where nobody else voted
+    else if (mine > best && (mine > 1 || best > 0)) tell("won " + choice.poll);
     choice = null;
   }
 
