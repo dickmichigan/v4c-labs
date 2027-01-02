@@ -3192,13 +3192,45 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 .v4c-achieve-xp { display: flex; justify-content: space-between; min-height: 16px; font-size: 12px; line-height: 16px; }
 .v4c-achieve-xp span + span { color: #aaa; }
 .v4c-achieve-stats { gap: 0; height: 79px; margin-top: 8px; padding: 0; } /* as tall as the card above it */
-.v4c-achieve-stat { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 14px; text-align: center; cursor: default; }
+.v4c-achieve-stat { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 14px; text-align: center; }
 .v4c-achieve-stat + .v4c-achieve-stat { border-left: 1px solid #4b4f55; }
 .v4c-achieve-stat > * { display: block; }
 .v4c-achieve-stat > :first-child { display: flex; align-items: center; justify-content: center; gap: 6px; height: 26px; }
 .v4c-achieve-stat b { color: #fff; font-size: 20px; }
 .v4c-achieve-stat small { min-height: 14px; color: #aaa; font-size: 11px; }
 .v4c-achieve-stat:focus-visible { outline: 2px solid #8ab4f8; outline-offset: -2px; }
+.v4c-achieve-stat:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.v4c-achieve-more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.2s, visibility 0.2s; } /* grows to the height of what is in it */
+.v4c-achieve-more.v4c-open { grid-template-rows: 1fr; visibility: visible; }
+.v4c-achieve-more > div { min-height: 0; overflow: hidden; }
+.v4c-achieve-more .v4c-achieve-card { position: relative; gap: 10px; height: 66px; margin-top: 8px; padding: 0 8px; }
+.v4c-achieve-more .v4c-achieve-card::before { /* an arrow to the score that it is about */
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: calc(var(--v4c-at) * 100%);
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: solid #4b4f55;
+  border-width: 1px 0 0 1px;
+  background: #282b30;
+  transform: rotate(45deg);
+}
+.v4c-achieve-facts { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 11px; line-height: 14px; }
+.v4c-achieve-facts > img { flex: none; width: 40px; height: 40px; object-fit: contain; }
+.v4c-achieve-facts > div { min-width: 0; }
+.v4c-achieve-facts > div > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v4c-achieve-facts > .v4c-achieve-video > :first-child { display: -webkit-box; color: #fff; font-weight: bold; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.v4c-achieve-facts > .v4c-achieve-video > span + span { color: #aaa; }
+.v4c-achieve-reel { flex: none; width: 124px; perspective: 120px; -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 36%, #000 64%, rgba(0, 0, 0, 0.25)); mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 36%, #000 64%, rgba(0, 0, 0, 0.25)); } /* like the window of a slot machine: the outer two turn away and fade out */
+.v4c-achieve-reel > div { display: flex; align-items: baseline; gap: 5px; height: 20px; color: #aaa; font-size: 11px; line-height: 20px; }
+.v4c-achieve-reel > :first-child { transform: rotateX(38deg); transform-origin: bottom; }
+.v4c-achieve-reel > :last-child { transform: rotateX(-38deg); transform-origin: top; }
+.v4c-achieve-reel > :nth-child(2) { color: #fff; font-size: 12px; font-weight: bold; }
+.v4c-achieve-reel span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v4c-achieve-reel small { color: inherit; font-size: inherit; }
+@media (prefers-reduced-motion: reduce) { .v4c-achieve-more { transition: none; } }
 .v4c-achieve-note { margin: 8px 0 0; color: #ffd23f; }
 .v4c-achieve-note:empty { display: none; }
 .v4c-achieve-head { display: flex; justify-content: space-between; margin: 12px 0 8px; }

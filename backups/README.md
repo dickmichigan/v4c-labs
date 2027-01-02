@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-achievement-details` | The box that opens under a score in the achievements box, with the top video, trivia and traps, or K/D and rival, and the places around the viewer's (`achievements.js`, `room.css`), plus everything before it. The one below is from just before it. It needs `supabase/achievements/details.sql`, which isn't in this folder. Not in `labs/` |
 | `2027-01-01-noon-quickdraw` | The emote that the bot calls in `$highnoon` no longer being typed by a double-click (`reuse.js`), plus everything before it. Also in `labs/` under the same name, published as 1/1.4, without the achievements |
 | `2027-01-01-pm-windows` | Closed PM windows staying closed, and only unread ones lighting up when you join (`room.js`), plus everything before it. The published `$smoke` version is just before it. Also in `labs/` under the same name, published as part of 1/1.3, without the achievements |
 | `2027-01-01-smoke` | The messages of a `$smoke` round pulsing green, like those of `$drink` in gold (`drink.js`), plus everything before it. The one below is from just before it. Also in `labs/` under the same name, published as 1/1.3 with a yellower green, without the achievements |

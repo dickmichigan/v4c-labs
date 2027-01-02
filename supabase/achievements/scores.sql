@@ -1,3 +1,6 @@
+-- Only for older versions of test/achievements.js, such as those in backups: the newer ones use
+-- score_details (details.sql), which has this and more.
+--
 -- Someone's $goodvideo score, IQ and noon score, with their ranks, for the stats in the achievements
 -- box (test/achievements.js). It only reads. The scores are the bot's own, which it copies to
 -- bot_data.entries every 5 minutes (commands/supabasesync.js). That table stays closed, and this
