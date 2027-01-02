@@ -37,7 +37,8 @@
  *
  * The bot can't see who votes, or what time it is for someone. So this tells it, in private messages
  * that don't show anywhere, when the viewer votes in a poll or to skip, when a poll ends and their option
- * lost or won, when they are still here at 4 AM, and on Christmas Day. See TELLING THE BOT below.
+ * lost or won, when they are still here at 4 AM, and on Christmas Day. The bot says
+ * what the viewer earned in the same way, so that it shows right away. See TELLING THE BOT below.
  *
  * The styles are in the ACHIEVEMENTS section of room.css. To remove the button, delete that section
  * and the line in room.js that loads this file.
@@ -492,10 +493,36 @@
     });
   }
 
+  // What the bot just told this page, by code, until the database has it too, which takes a few seconds
+  var early = {};
+  var earlyFor = null; // whose they are
+
   function receiveEarned(name, rows) {
     earned = {};
-    rows.forEach(function (row) { earned[row.code] = row.earned_at; });
+    rows.forEach(function (row) {
+      earned[row.code] = row.earned_at;
+      if (earlyFor === name) delete early[row.code];
+    });
+    if (earlyFor === name) Object.assign(earned, early);
     whose = name;
+    showEarned();
+  }
+
+  // The bot says it as soon as it has saved it. See TELLING THE BOT
+  function earnNow(codes) {
+    if (earlyFor !== CLIENT.name) early = {};
+    earlyFor = CLIENT.name;
+    codes.forEach(function (code) {
+      var known = LIST.some(function (each) { return each.code === code; });
+      if (known && !(whose === CLIENT.name && earned[code])) early[code] = new Date().toISOString();
+    });
+    if (whose !== CLIENT.name) return check(); // nothing has loaded yet
+    Object.assign(earned, early);
+    showEarned();
+    if (isOpen()) draw();
+  }
+
+  function showEarned() {
     window.dispatchEvent(new Event("v4c-level")); // for market.js
     if (shown) gold.show(levelFor(V4CLevel.total()).level);
     findNew();
@@ -742,6 +769,25 @@
   var lastLook = new Date();
   var festive = false; // whether it knows that the viewer is here for Christmas
 
+  // The bot answers "here" with "$achievements earned CODE CODE" whenever the viewer earns something, so
+  // that it shows right away. It only does that for people whose page said so, because that is what hides
+  // it. The bot forgets them when they or the bot leave, so this says it again then, and now and then.
+  var HERE_AGAIN = 10 * 60 * 1000; // ms
+  var here = 0; // when it last said so
+  function sayHere() {
+    if (Date.now() - here > HERE_AGAIN && socket.connected !== false && tell("here")) here = Date.now();
+  }
+  function forgetHere() { here = 0; }
+  setInterval(sayHere, 1000);
+  socket.on("disconnect", forgetHere);
+  socket.on("login", forgetHere);
+  // Not with socket.on, because connection.js keeps short trips from the other scripts and only calls this
+  var addUser = Callbacks.addUser;
+  Callbacks.addUser = function (data) {
+    if (data && isBot(data.name)) forgetHere();
+    return addUser.apply(this, arguments);
+  };
+
   var told = 0; // when something was last sent
   function tell(what) {
     if (!mayUse() || !findUserlistItem(BOT)) return false;
@@ -792,7 +838,11 @@
     if (event === "changeMedia" && data) video = data.id;
     if (event === "updatePoll" && data && choice) choice.counts = data.counts;
     if (event === "closePoll" || (event === "newPoll" && data && choice && data.timestamp !== choice.poll)) pollEnded();
-    if (isOurs(event, data)) return;
+    if (isOurs(event, data)) {
+      var news = event === "pm" && data.username !== CLIENT.name && /\$achievements earned ([a-z -]+)/.exec(data.msg);
+      if (news) earnNow(news[1].trim().split(/ +/));
+      return;
+    }
     return receive.call(this, packet);
   };
 
