@@ -3317,6 +3317,63 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 #v4c-achieve-tip b { float: right; margin-left: 8px; color: #ffd23f; }
 #v4c-achieve-tip p { margin: 3px 0; }
 #v4c-achieve-tip small { color: #aaa; font-size: 11px; }
+#v4c-achieve-new { /* the speech bubble. It is always there, and empty until someone earns something */
+  position: fixed;
+  z-index: 1040;
+  width: 270px;
+  max-width: calc(100vw - 20px);
+}
+#v4c-achieve-new > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px 8px 8px;
+  border: 1px solid #c9a24a;
+  border-radius: 5px !important;
+  background: #1c1e22;
+  color: #ddd;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  transform-origin: var(--v4c-arrow, 50%) -8px;
+  animation: v4c-achieve-pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#v4c-achieve-new.v4c-above > button { transform-origin: var(--v4c-arrow, 50%) calc(100% + 8px); }
+#v4c-achieve-new > button::before { /* the arrow, like the box's */
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: calc(var(--v4c-arrow, 50%) - 1px);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: solid #c9a24a;
+  border-width: 1px 0 0 1px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+#v4c-achieve-new.v4c-above > button::before { top: auto; bottom: -8px; border-width: 0 1px 1px 0; }
+#v4c-achieve-new > button:hover { background: #26282d; }
+#v4c-achieve-new > button:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+#v4c-achieve-new .v4c-achieve-portrait { position: relative; flex: none; } /* over the arrow */
+#v4c-achieve-new .v4c-achieve-portrait + span { flex: 1; min-width: 0; }
+#v4c-achieve-new strong { display: block; color: #fff; font-size: 14px; line-height: 18px; }
+#v4c-achieve-new b { float: right; margin-left: 8px; color: #ffd23f; line-height: 18px; }
+.v4c-achieve-pulse .v4c-achieve-portrait { animation: v4c-achieve-pulse 0.7s ease-out 3; }
+@keyframes v4c-achieve-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes v4c-achieve-pulse {
+  0% { box-shadow: 0 0 0 0 var(--v4c-achieve-color); }
+  35% { transform: scale(1.12); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #v4c-achieve-new > button { animation: none; }
+  .v4c-achieve-pulse .v4c-achieve-portrait { animation-name: v4c-achieve-glow; }
+}
+@keyframes v4c-achieve-glow { 50% { box-shadow: 0 0 0 4px var(--v4c-achieve-color); } }
 @media (max-width: 767px) { #v4c-achieve-open { height: 44px; } }
 
 /* === THEME CARDS === */
