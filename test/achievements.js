@@ -742,8 +742,10 @@
   var lastLook = new Date();
   var festive = false; // whether it knows that the viewer is here for Christmas
 
+  var told = 0; // when something was last sent
   function tell(what) {
     if (!mayUse() || !findUserlistItem(BOT)) return false;
+    told = Date.now();
     socket.emit("pm", { to: BOT, msg: COMMAND + what, meta: {} });
     return true;
   }
@@ -770,7 +772,19 @@
     return result;
   };
 
-  // CyTube sends people their own private messages back, which opens a window for them
+  // CyTube sends people their own private messages back, which opens a window for them. It writes who they
+  // were for in small letters. None of what goes between this and the bot may show, so this also
+  // leaves out anything about it from the bot, and the error for when the bot has just left.
+  function isBot(name) { return String(name).toLowerCase() === BOT.toLowerCase(); }
+  function isOurs(event, data) {
+    if (!data) return false;
+    if (event === "errorMsg") return Date.now() - told < 5000 && /^PM failed: gregore isn't/i.test(data.msg);
+    if (event !== "pm") return false;
+    var text = String(data.msg).replace(/<[^>]*>/g, "").trim();
+    return data.username === CLIENT.name ? isBot(data.to) && text.indexOf(COMMAND) === 0
+      : isBot(data.username) && text.indexOf(COMMAND.trim()) >= 0;
+  }
+
   var receive = socket.onevent;
   socket.onevent = function (packet) {
     var event = packet.data && packet.data[0];
@@ -778,9 +792,36 @@
     if (event === "changeMedia" && data) video = data.id;
     if (event === "updatePoll" && data && choice) choice.counts = data.counts;
     if (event === "closePoll" || (event === "newPoll" && data && choice && data.timestamp !== choice.poll)) pollEnded();
-    if (event === "pm" && data && data.username === CLIENT.name && data.to === BOT && String(data.msg).indexOf(COMMAND) === 0) return;
+    if (isOurs(event, data)) return;
     return receive.call(this, packet);
   };
+
+  // Until January 1, 2027 they did show, so this takes them out of the saved messages and the window. The
+  // keys are the ones in PRIVATE MESSAGE WINDOWS in room.js
+  (function cleanUp() {
+    function change(key, fn) {
+      try {
+        var old = JSON.parse(localStorage.getItem(key));
+        if (!Array.isArray(old)) return null;
+        var kept = old.filter(fn);
+        if (kept.length < old.length) localStorage.setItem(key, JSON.stringify(kept));
+        return { gone: old.length - kept.length, left: kept.length };
+      } catch (e) { return null; }
+    }
+    [BOT, BOT.toLowerCase()].forEach(function (name) {
+      var saved = change(CHANNEL.name + "_BetterPM_History_" + name, function (message) {
+        return !message || String(message.msg).replace(/<[^>]*>/g, "").trim().indexOf(COMMAND) !== 0;
+      });
+      if (!saved || !saved.gone) return;
+      var pm = $("#pm-" + name);
+      pm.find(".pm-buffer").children().filter(function () { return $(this).text().indexOf(COMMAND) >= 0; }).remove();
+      if (saved.left) return;
+      ["_BetterPM_PrevOpen", "_pmUnread"].forEach(function (key) {
+        change(CHANNEL.name + key, function (open) { return open !== name; });
+      });
+      pm.find(".close").trigger("click");
+    });
+  })();
 
   // Hidden results are "?" until the poll closes, and CyTube sends the real ones just before that
   function pollEnded() {
