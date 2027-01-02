@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-achievement-emotes` | Clicking an unlocked achievement types its emote (`achievements.js`, `reuse.js`), with a highlight when pointed at (`room.css`), and `/anime` for Emotional, plus everything before it. Needs the same two things as the ones below. Not in `labs/` |
 | `2027-01-01-achievement-centering` | "Unlocked 6/30" in the achievements box, and emotes that can be centered in their portrait (`achievements.js`, `room.css`), plus everything before it. Needs the same two things as the one below. Not in `labs/` |
 | `2027-01-01-first-achievements` | The first 30 real achievements in place of the placeholders, and telling the bot about votes (`achievements.js`), plus everything before it. The one below is from just before it. It needs `supabase/achievements/room.sql` and the test room's bot with `commands/achievements.js`, which aren't in this folder. Not in `labs/` |
 | `2027-01-01-achievement-gold` | The gold outline and brown background of the open score and its box in the achievements box (`room.css`), plus everything before it. Not in `labs/` |

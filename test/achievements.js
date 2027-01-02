@@ -1,7 +1,8 @@
 /*
  * The achievements button in the top bar: a white medal, to the right of the suggestion button. It
  * opens a box with the viewer's level, their XP, and every achievement. The ones they haven't earned
- * are faded. Pointing at one, or tapping it, shows what it is for.
+ * are faded. Pointing at one, or tapping it, shows what it is for. Clicking one that they have earned
+ * types its emote in the chat box, in the same way as double-clicking an emote in chat (reuse.js).
  *
  * Under the level are the viewer's scores from the bot: $goodvideo, IQ and noon. Clicking one opens a
  * thin box under them with more about it, and who is right above and below the viewer in the ranking.
@@ -47,7 +48,7 @@
     { code: "night-owl", name: "Night Owl", emote: "/sleepycat", color: "#d66766", xp: 15, about: "Still be here at 4 in the morning." },
     { code: "poindexter", name: "Poindexter", emote: "/dobermanny", color: "#c9624f", xp: 20, about: "Win a round of $trivia." },
     { code: "i-voted", name: "I Voted", emote: "/realsmugsoy", color: "#a7b87a", xp: 25, about: "Vote in 10 polls." },
-    { code: "emotional", name: "Emotional", emote: "/emote", color: "#d9a62e", xp: 75, about: "Use 100 different emotes." },
+    { code: "emotional", name: "Emotional", emote: "/anime", color: "#d9637d", xp: 75, about: "Use 100 different emotes." },
     { code: "regular", name: "Regular", emote: "/drink3", color: "#7f92b8", xp: 100, about: "Visit on 30 different days." },
     { code: "watchable", name: "Watchable", emote: "/notbad", color: "#c9776f", xp: 75, about: "Have 10 of your videos played to the end." },
     { code: "holiday-spirit", name: "Holiday Spirit", emote: "/xmasdance", color: "#4f9a2f", xp: 50, about: "Visit on Christmas Day." },
@@ -154,7 +155,8 @@
         .append($('<img alt="" hidden>').toggleClass("v4c-achieve-photo", !!each.photo).toggleClass("v4c-achieve-center", !!each.center)
           .on("error", function () { this.hidden = true; })),
       $("<span>").text(each.name)
-    ).on("mouseenter focus click", function () { showTip(each.item, each.name, each.xp + " XP", each.about, state(each)); })
+    ).on("click", function () { typeEmote(each); }) // first, because moving to the chat box hides the tooltip
+      .on("mouseenter focus click", function () { showTip(each.item, each.name, each.xp + " XP", each.about, state(each)); })
       .on("mouseleave blur", hideTip)
       .appendTo(box.find(".v4c-achieve-grid"));
     each.item[0].style.setProperty("--v4c-achieve-color", each.color);
@@ -304,6 +306,12 @@
       img.prop("hidden", !image);
       if (image && img.attr("src") !== image) img.attr("src", image);
     });
+  }
+
+  // Only if they have earned it, and the room has the emote
+  function typeEmote(each) {
+    var known = (CHANNEL.emotes || []).some(function (emote) { return emote.name === each.emote; });
+    if (earned[each.code] && known && window.V4CReuse) V4CReuse.type(each.emote);
   }
 
   function ask(what, about) {
