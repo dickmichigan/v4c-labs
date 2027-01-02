@@ -3277,6 +3277,7 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   transform-origin: bottom;
 }
 .v4c-achieve-portrait img.v4c-achieve-photo { object-fit: cover; }
+.v4c-achieve-portrait img.v4c-achieve-center { object-position: center; }
 .v4c-achieve-item:not(.v4c-earned) .v4c-achieve-portrait { filter: grayscale(0.75); opacity: 0.45; }
 .v4c-achieve-item:not(.v4c-earned) { color: #999; }
 .v4c-achieve-item:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
