@@ -3324,26 +3324,18 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   width: 270px;
   max-width: calc(100vw - 20px);
 }
-#v4c-achieve-new > button {
+.v4c-achieve-say {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 10px 8px 8px;
+  padding: 4px;
   border: 1px solid #c9a24a;
   border-radius: 5px !important;
   background: #1c1e22;
-  color: #ddd;
-  font-size: 12px;
-  line-height: 16px;
-  text-align: left;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
   transform-origin: var(--v4c-arrow, 50%) -8px;
   animation: v4c-achieve-pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-#v4c-achieve-new.v4c-above > button { transform-origin: var(--v4c-arrow, 50%) calc(100% + 8px); }
-#v4c-achieve-new > button::before { /* the arrow, like the box's */
+#v4c-achieve-new.v4c-above .v4c-achieve-say { transform-origin: var(--v4c-arrow, 50%) calc(100% + 8px); }
+.v4c-achieve-say::before { /* the arrow, like the box's */
   content: "";
   position: absolute;
   top: -8px;
@@ -3356,14 +3348,40 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   background: inherit;
   transform: rotate(45deg);
 }
-#v4c-achieve-new.v4c-above > button::before { top: auto; bottom: -8px; border-width: 0 1px 1px 0; }
-#v4c-achieve-new > button:hover { background: #26282d; }
-#v4c-achieve-new > button:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
-#v4c-achieve-new .v4c-achieve-portrait { position: relative; flex: none; } /* over the arrow */
-#v4c-achieve-new .v4c-achieve-portrait + span { flex: 1; min-width: 0; }
-#v4c-achieve-new strong { display: block; color: #fff; font-size: 14px; line-height: 18px; }
-#v4c-achieve-new b { float: right; margin-left: 8px; color: #ffd23f; line-height: 18px; }
+#v4c-achieve-new.v4c-above .v4c-achieve-say::before { top: auto; bottom: -8px; border-width: 0 1px 1px 0; }
+.v4c-achieve-say > p { position: relative; margin: 0; padding: 2px 6px 4px; color: #ffd23f; font-size: 12px; line-height: 16px; }
+.v4c-achieve-say > p:empty { display: none; }
+.v4c-achieve-rows { /* one for each, and it scrolls after 4 of them */
+  position: relative; /* over the arrow */
+  max-height: min(334px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 160, 160, 0.6) transparent;
+}
+.v4c-achieve-rows > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 6px 4px 4px;
+  border: 0;
+  border-radius: 3px !important;
+  background: none;
+  color: #ddd;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: left;
+}
+.v4c-achieve-rows > button + button { margin-top: 4px; animation: v4c-achieve-join 0.3s ease-out; }
+.v4c-achieve-rows > button:hover { background: #2b2e34; }
+.v4c-achieve-rows > button:focus-visible { outline: 2px solid #8ab4f8; outline-offset: -2px; }
+.v4c-achieve-rows .v4c-achieve-portrait { flex: none; }
+.v4c-achieve-rows .v4c-achieve-portrait + span { flex: 1; min-width: 0; }
+.v4c-achieve-rows strong { display: block; color: #fff; font-size: 14px; line-height: 18px; }
+.v4c-achieve-rows b { float: right; margin-left: 8px; color: #ffd23f; line-height: 18px; }
 .v4c-achieve-pulse .v4c-achieve-portrait { animation: v4c-achieve-pulse 0.7s ease-out 3; }
+@keyframes v4c-achieve-join { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes v4c-achieve-pop { from { opacity: 0; transform: scale(0.4); } }
 @keyframes v4c-achieve-pulse {
   0% { box-shadow: 0 0 0 0 var(--v4c-achieve-color); }
@@ -3371,7 +3389,7 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   100% { box-shadow: 0 0 0 12px transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #v4c-achieve-new > button { animation: none; }
+  .v4c-achieve-say, .v4c-achieve-rows > button + button { animation: none; }
   .v4c-achieve-pulse .v4c-achieve-portrait { animation-name: v4c-achieve-glow; }
 }
 @keyframes v4c-achieve-glow { 50% { box-shadow: 0 0 0 4px var(--v4c-achieve-color); } }

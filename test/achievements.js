@@ -21,6 +21,13 @@
  *
  * Only people who are signed in to a CyTube account have the button.
  *
+ * Two options in the labs menu (labs-menu.js) start turned on, and each viewer's choice is saved in
+ * their browser. See OPTIONS below:
+ *   Achievements               turned off, there is no medal and no bubble about an achievement. What the
+ *                              viewer earns still counts, for the Market too, which stays
+ *   Achievement Notifications  turned off, no bubble shows for achievements or the Market. The medal and the
+ *                              Market's icon still pulse and turn gold
+ *
  * LIST below has every achievement. The room's bot works out who has earned them (commands/achievements.js
  * in the bot, which says how each one is earned) and the database has the result, under the same codes.
  * supabase/achievements/room.sql reads it, and table.sql says how to give someone one by hand. XP isn't
@@ -231,6 +238,12 @@
     if (each.zoom) item[0].style.setProperty("--v4c-achieve-zoom", each.zoom);
     if (each.drop) item[0].style.setProperty("--v4c-achieve-drop", each.drop);
   }
+
+  // The choices in the labs menu, see OPTIONS below
+  var SHOWN_KEY = CHANNEL.name + "_achievements";
+  var NOTIFY_KEY = CHANNEL.name + "_achievementNotifications";
+  var shown = getOrDefault(SHOWN_KEY, true) !== false;
+  var notify = getOrDefault(NOTIFY_KEY, true) !== false;
 
   // Only for people signed in to a CyTube account, which is known once the room has connected
   function mayUse() { return CLIENT.logged_in && !CLIENT.guest; }
@@ -483,7 +496,7 @@
     rows.forEach(function (row) { earned[row.code] = row.earned_at; });
     whose = name;
     window.dispatchEvent(new Event("v4c-level")); // for market.js
-    gold.show(levelFor(V4CLevel.total()).level);
+    if (shown) gold.show(levelFor(V4CLevel.total()).level);
     findNew();
   }
 
@@ -511,7 +524,7 @@
     function paint(on, pulse) {
       var label = on ? tip + " - " + news : tip;
       button.toggleClass("v4c-gold", on).attr({ title: label, "aria-label": label });
-      var menu = $(MENU).first().toggleClass("v4c-gold", $("#nav-collapsible > .v4c-gold").length > 0);
+      var menu = $(MENU).first().toggleClass("v4c-gold", $("#nav-collapsible > .v4c-gold:not([hidden])").length > 0);
       if (!on) button.add(menu).removeClass("v4c-gold-pulse");
       if (pulse) {
         button.add(menu).addClass("v4c-gold-pulse").off("animationend.v4cGold").on("animationend.v4cGold", function (e) {
@@ -534,7 +547,8 @@
         var was = read();
         if (latest !== null) save(Math.max(latest, was ? was.seen : 0), latest);
         paint(false);
-      }
+      },
+      hide: function () { paint(false); } // until the next show, which knows that it pulsed already
     };
   }
 
@@ -544,12 +558,15 @@
 
   var CHECK = 30000; // ms between looks for something new, while the page is showing
   var STAY = 10000; // ms that the bubble stays, unless the mouse is on it
+  var STAY_MORE = 2000; // ms longer for each row after the first, up to ROWS
+  var ROWS = 4; // how many rows fit before the bubble scrolls. Also in room.css
   var ABOUT = 4000; // ms that the tooltip stays after clicking it
   var MENU = ".navbar-toggle"; // on a phone, the medal is in the menu that this opens
 
   var fresh = []; // what the viewer just earned and hasn't been shown yet
   var others = []; // what other scripts have to say, after those
-  var said = null; // the one in the bubble
+  var said = null; // the first one in the bubble
+  var rows = $(); // where the bubble has them
   var leaving = 0;
   var bubble = $('<div id="v4c-achieve-new" role="status">').appendTo("body");
 
@@ -568,6 +585,10 @@
   function findNew() {
     var seen = seenBy(whose);
     if (!seen) return saveSeen(whose, Object.keys(earned));
+    if (!shown || !notify) { // without a bubble, these count as known, so that they don't all show later
+      fresh = [];
+      return saveSeen(whose, seen.concat(Object.keys(earned).filter(function (code) { return seen.indexOf(code) < 0; })));
+    }
     fresh = LIST.filter(function (each) { return earned[each.code] && seen.indexOf(each.code) < 0; })
       .sort(function (a, b) { return new Date(earned[a.code]) - new Date(earned[b.code]); });
     sayNext();
@@ -592,6 +613,7 @@
   //   show()                called when it is about to show. It doesn't if this returns false
   //   open()                called when it is clicked
   function say(news) {
+    if (!notify) return news.show(); // so that it counts as shown
     others.push(news);
     setTimeout(sayNext, 0); // so that a new achievement that it came from can go first
   }
@@ -606,23 +628,37 @@
     })[0];
   }
 
-  // One at a time
+  // What came at the same time, or while the bubble is up, is in one bubble, with a row for each. What
+  // comes out of another button waits for its turn
   function sayNext() {
-    var each = fresh[0] || others[0];
-    if (said || !each || isOpen() || document.hidden || !mouth(each)) return;
-    var news = fresh.length ? newsOf(fresh.shift()) : others.shift();
-    if (!news.show()) return sayNext();
-    said = news;
-    var item = $('<button type="button">').attr("aria-label", news.label)
+    if (isOpen() || document.hidden) return;
+    while (fresh.length || others.length) {
+      var from = mouth(fresh[0] || others[0]);
+      if (!from || (said && from !== mouth(said))) return;
+      var news = fresh.length ? newsOf(fresh.shift()) : others.shift();
+      if (news.show()) addRow(news);
+    }
+  }
+
+  function addRow(news) {
+    if (!said) {
+      said = news;
+      rows = $('<div class="v4c-achieve-rows">');
+      $('<div class="v4c-achieve-say">').append($("<p>"), rows)
+        .on("mouseenter focusin", function () { clearTimeout(leaving); })
+        .on("mouseleave focusout", leaveSoon)
+        .appendTo(bubble.empty());
+    }
+    var row = $('<button type="button">').attr("aria-label", news.label)
       .append($('<span class="v4c-achieve-portrait">').append(news.face),
         $("<span>").append($("<b>").text(news.worth), $("<strong>").text(news.name), $("<span>").text(news.about)))
-      .on("click", function () { stopSaying(); news.open(); })
-      .on("mouseenter focus", function () { clearTimeout(leaving); })
-      .on("mouseleave blur", leaveSoon);
-    setStyle(item, news);
-    bubble.empty().append(item);
+      .on("click", function () { stopSaying(); news.open(); });
+    setStyle(row, news);
+    rows.append(row);
+    var count = rows.children().length;
+    rows.prev().text(count > ROWS ? count + " unlocked" : ""); // the rest are further down
     placeBubble();
-    leaveSoon();
+    if (!bubble.find(":hover, :focus").length) leaveSoon();
   }
 
   function newsOf(each) {
@@ -648,7 +684,7 @@
     leaving = setTimeout(function () {
       stopSaying();
       sayNext();
-    }, STAY);
+    }, STAY + Math.min(rows.children().length - 1, ROWS) * STAY_MORE);
   }
   function stopSaying() {
     clearTimeout(leaving);
@@ -686,7 +722,8 @@
 
   setInterval(check, CHECK);
   setInterval(function () { // the medal can come and go without an event, such as in cinema mode
-    if (said) placeBubble(); else sayNext();
+    if (said) placeBubble();
+    sayNext();
   }, 1000);
   document.addEventListener("visibilitychange", check);
 
@@ -807,8 +844,8 @@
   }
 
   function drawPage() {
-    var shown = onPage();
-    LIST.forEach(function (each) { each.item.prop("hidden", shown.indexOf(each) < 0); });
+    var visible = onPage();
+    LIST.forEach(function (each) { each.item.prop("hidden", visible.indexOf(each) < 0); });
     // The current page is in the middle, except near either end
     var start = Math.max(1, Math.min(page - Math.floor(NUMBERS / 2), pages - numbers.length + 1));
     numbers.forEach(function (number, i) {
@@ -911,10 +948,50 @@
   window.addEventListener("resize", placeBoth);
   window.addEventListener("scroll", placeBoth, { passive: true });
 
+  /* --- Options --- */
+
+  function setShown(on) {
+    shown = on;
+    setOpt(SHOWN_KEY, on);
+    if (!on) {
+      close();
+      gold.hide();
+      if (said && !said.button) stopSaying(); // the Market's can stay
+      forget();
+    }
+    button.prop("hidden", !shown || !mayUse());
+    if (on && V4CLevel.total() !== null) gold.show(levelFor(V4CLevel.total()).level);
+    sayNext();
+  }
+
+  function setNotify(on) {
+    notify = on;
+    setOpt(NOTIFY_KEY, on);
+    if (on) return;
+    stopSaying();
+    forget();
+    others.splice(0).forEach(function (news) { news.show(); });
+  }
+
+  // What was waiting for a bubble counts as known
+  function forget() { if (whose !== null && whose === CLIENT.name) findNew(); }
+
+  // The menu can still be loading. Their keys aren't in ORDER in labs-menu.js, because labs/publish.sh
+  // leaves the achievements out. So they are at the bottom of the menu, in this order
+  var tries = 0;
+  (function addOptions() {
+    if (window.RoomLabsMenu) {
+      RoomLabsMenu.add("achievements", "Achievements", function (option) { setShown(option.value); }, shown);
+      RoomLabsMenu.add("achievementNotifications", "Achievement Notifications", function (option) { setNotify(option.value); }, notify);
+    } else if (++tries < 240) {
+      setTimeout(addOptions, 250);
+    }
+  })();
+
   /* --- Where the button goes --- */
 
   function drawAccess() {
-    button.prop("hidden", !mayUse());
+    button.prop("hidden", !shown || !mayUse());
     if (mayUse()) return check();
     close();
     stopSaying();
