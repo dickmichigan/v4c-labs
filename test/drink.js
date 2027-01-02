@@ -29,8 +29,8 @@
     },
     {
       command: /^\s*\$smoke(?!\S)/i,
-      opened: /^\s*(\S+) SMOKE_OPENED, type \$smoke to join in\./,
-      closed: /\d+ \S+ (?:SMOKE_CLOSED)/,
+      opened: /^\s*(\S+) is soaking up a fat blunt, type \$smoke to join in\./,
+      closed: /\d+ \S+ (?:took a pull for|passed the blunt|soaked some|engaged in the|can't remember where|toked up)/,
       glow: { color: "#6fe36a", textShadow: "0 0 7px rgba(64, 210, 72, 0.8)" } // green
     }
   ];
