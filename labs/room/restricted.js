@@ -20,8 +20,11 @@
  * For people without this file, the service sends anyone who opens a copy's own link there too.
  *
  * Only for moderators and up, who also need to be allowed to add raw videos. Everyone else gets a
- * red warning that says so (MODS_ONLY), and CyTube's own one for region-blocked videos. This is only
- * checked here, because the service can't tell who is asking.
+ * red warning that says so (MODS_ONLY), and CyTube's own one for region-blocked videos. Another file
+ * can let more people in with window.V4CCopyAccess: allows() says whether the viewer may, and
+ * refusal(kind) is the warning if not. They still can't have region-blocked videos replaced, because
+ * that takes a moderator's rights in the playlist. All of this is only checked here, because the
+ * service can't tell who is asking.
  *
  * Age-restricted videos longer than 2 hours get CyTube's usual warning, changed to say so. If a
  * region-blocked video can't be copied, such as when it is too long or also blocked in the US,
@@ -71,8 +74,15 @@
   var MODS_ONLY = " videos are moderator-only while we test this feature."; // after the kind of video
   var TOO_LONG = "Cannot add age restricted videos longer than 2 hours.";
 
-  function isAllowed() {
-    return CLIENT.rank >= MIN_RANK && hasPermission("playlistaddrawfile");
+  function hasAccess() {
+    return CLIENT.rank >= MIN_RANK || Boolean(window.V4CCopyAccess && V4CCopyAccess.allows());
+  }
+  function isAllowed() { return hasAccess() && hasPermission("playlistaddrawfile"); }
+
+  // kind is what comes before "videos"
+  function refusal(kind) {
+    if (hasAccess()) return kind + " videos can't be added, because this room doesn't let you add raw videos.";
+    return window.V4CCopyAccess ? V4CCopyAccess.refusal(kind) : kind + MODS_ONLY;
   }
 
   function ask(method, path, body) {
@@ -140,7 +150,7 @@
 
   function addFrom(site, video) {
     var id = video.id;
-    if (!isAllowed()) return failed("rank", site.name + MODS_ONLY);
+    if (!isAllowed()) return failed("rank", refusal(site.name));
     asked[id] = video.pos;
     getCopy(id, failed, video.type);
 
@@ -160,10 +170,9 @@
   var refuse = Callbacks.queueFail;
   Callbacks.queueFail = function (data) {
     if (!data || !(data.id in asked) || !REFUSED.test(data.msg)) return refuse.apply(this, arguments);
-    if (CLIENT.rank < MIN_RANK) {
-      return refuse.call(Callbacks, { id: data.id, link: data.link, msg: "Age-restricted" + MODS_ONLY });
+    if (!isAllowed()) {
+      return refuse.call(Callbacks, { id: data.id, link: data.link, msg: refusal("Age-restricted") });
     }
-    if (!isAllowed()) return refuse.apply(this, arguments);
     getCopy(data.id, function (reason, message) {
       refuse.call(Callbacks, {
         id: data.id,
