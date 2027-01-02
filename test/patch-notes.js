@@ -143,6 +143,9 @@
       ],
       [
         "Redubbed the new user info box as a toggleable 'Smart User Info' option, so people who don't want to be smart can go back to the old floating user boxes."
+      ],
+      [
+        "Added the $smoke command."
       ]
     ] }
   ];

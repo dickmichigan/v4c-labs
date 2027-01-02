@@ -1,4 +1,3 @@
 Patch notes for the next push to ?labs. README.md says how to use them, under test/patch-notes.js.
-Never list the achievements while they are on hold. The last push was 1/1.2.
+Never list the achievements while they are on hold. The last push was 1/1.3.
 
-- Added the $smoke command.
