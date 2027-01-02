@@ -3,9 +3,10 @@
  * opens a box with the viewer's level, their XP, and every achievement. The ones they haven't earned
  * are faded. Pointing at one, or tapping it, shows what it is for.
  *
- * Under the level are the viewer's scores from the bot: $goodvideo, IQ and noon. The bot copies them to
- * the database every 5 minutes, and supabase/achievements/scores.sql lets this read them. The bot isn't
- * changed or sent anything.
+ * Under the level are the viewer's scores from the bot: $goodvideo, IQ and noon. Clicking one opens a
+ * thin box under them with more about it, and who is right above and below the viewer in the ranking.
+ * The bot copies the scores to the database every 5 minutes, and supabase/achievements/details.sql lets
+ * this read them. The bot isn't sent anything.
  *
  * Only people who are signed in to a CyTube account have the button.
  *
@@ -71,7 +72,7 @@
   });
   // END OF FILLER
 
-  // The codes are the ones in scores.sql. The icons are Phosphor Icons (MIT license)
+  // The codes are the ones in details.sql. The icons are Phosphor Icons (MIT license)
   var STATS = [
     { code: "video", name: "Good Video", color: "#6fcf6f", about: "Votes on the videos you added: +1 for each $goodvideo, and -1 for each $badvideo.", icon: "M234,80.12A24,24,0,0,0,216,72H160V56a40,40,0,0,0-40-40,8,8,0,0,0-7.16,4.42L75.06,96H32a16,16,0," +
       "0,0-16,16v88a16,16,0,0,0,16,16H204a24,24,0,0,0,23.82-21l12-96A24,24,0,0,0,234,80.12ZM32,112H72v" +
@@ -99,7 +100,8 @@
   var TIP = "Level and achievements";
 
   var earned = {}; // when each was earned, by code
-  var scores = null; // { score, rank } by code, or null until they have loaded
+  var scores = null; // { score, rank, above, below, more } by code, or null until they have loaded
+  var opened = null; // the one of STATS whose details are open
   var whose = null; // the name that `earned` is for, or null until it has loaded
   var page = 1;
   var asked = 0; // counts requests, so that a slow one can't replace a newer one
@@ -121,6 +123,8 @@
     '<div class="v4c-achieve-bar" role="progressbar" aria-label="XP to the next level" aria-valuemin="0"><i></i></div>' +
     '<div class="v4c-achieve-xp"><span></span><span></span></div></div></div>' +
     '<div class="v4c-achieve-card v4c-achieve-stats"></div>' +
+    '<div class="v4c-achieve-more" id="v4c-achieve-more"><div>' +
+    '<div class="v4c-achieve-card" role="region"><div class="v4c-achieve-facts"></div><div class="v4c-achieve-reel"></div></div></div></div>' +
     '<p class="v4c-achieve-note" role="status"></p>' +
     '<div class="v4c-achieve-head"><strong>Achievements</strong><span></span></div>' +
     '<div class="v4c-achieve-grid"></div>' +
@@ -129,13 +133,16 @@
   var tip = $('<div id="v4c-achieve-tip" role="tooltip" hidden>').appendTo("body");
   var scroller = box.find(".v4c-achieve-scroll");
   var note = box.find(".v4c-achieve-note");
+  var details = box.find(".v4c-achieve-more");
 
   STATS.forEach(function (each) {
     each.item = $('<button type="button" class="v4c-achieve-stat">').html(
       '<span><svg viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="' + each.color + '" d="' + each.icon + '"/></svg>' +
       "<b></b></span><span></span><small></small>"
-    ).on("mouseenter focus click", function () { showTip(each.item, each.name, "", each.about, rankOf(each)); })
+    ).attr({ "aria-expanded": "false", "aria-controls": "v4c-achieve-more" })
+      .on("mouseenter focus", function () { showTip(each.item, each.name, "", each.about, rankOf(each)); })
       .on("mouseleave blur", hideTip)
+      .on("click", function () { openDetails(opened === each ? null : each); })
       .appendTo(box.find(".v4c-achieve-stats"));
     each.item.children("span").last().text(each.name);
   });
@@ -202,6 +209,82 @@
       each.item.find("small").text(has ? "#" + has.rank : scores ? "Unranked" : "");
       each.item.attr("aria-label", each.name + ": " + score + ". " + rankOf(each) + ". " + each.about);
     });
+    drawDetails();
+  }
+
+  /* --- The details under the scores --- */
+
+  function openDetails(stat) {
+    hideTip();
+    opened = stat;
+    STATS.forEach(function (each) { each.item.attr("aria-expanded", String(each === stat)); });
+    details.toggleClass("v4c-open", !!stat);
+    drawDetails(); // what was open stays in it while it closes
+  }
+
+  // Each has a list of lines. A line is its text, or [text, what it says when pointed at]
+  var FACTS = {
+    video: function (more) {
+      var top = more.top;
+      if (!top) return ["No claimed videos yet"];
+      return [[top.title, "Your top video: " + top.title],
+        ["Score " + top.score + " \u00b7 #" + top.rank + " \u00b7 " + count(top.plays || 0, "play"),
+          "Its score, its rank among all rated videos, and how often it has played since its first vote"]];
+    },
+    iq: function (more) {
+      var old = more.saved ? "" : ". Only the traps in the bot's old chat log are counted for now";
+      return [["Trivia: " + more.right + " won, " + more.wrong + " lost", "Questions you got right and wrong"],
+        ["Trapped " + count(more.trapped, "user") + (more.trapped ? " (+" + more.trapped + " IQ)" : ""),
+          "Who fell for your $emotetrap, for 1 IQ each" + old],
+        ["Got trapped " + count(more.caught, "time"), "How often you fell for an $emotetrap" + old],
+        more.saved || more.defused ?
+          ["Defused " + count(more.defused, "trap") + (more.defused ? " (\u2212" + more.defused * 3 + " IQ)" : ""), "Traps you got out of with $defuse, for 3 IQ each"] :
+          ["Defused: not counted yet", "The bot doesn't save this yet"]];
+    },
+    noon: function (more) {
+      var duels = more.wins + more.losses;
+      var rival = more.rival;
+      return [["K/D: " + more.wins + "/" + more.losses + " (" + (more.wins / (more.losses || 1)).toFixed(2) + ")", "Duels you won and lost"],
+        Math.round(100 * more.wins / (duels || 1)) + "% of " + count(duels, "duel") + " won",
+        rival ? ["Rival: " + rival.name + " (" + rival.times + ")", rival.name + " has beaten you the most: " + count(rival.times, "time") +
+            (more.known < more.losses ? ". Who won is only known for " + more.known + " of your " + more.losses + " losses" : "")] :
+          more.losses ? ["Rival: not known yet", "The bot has no record of who beat you"] : "Rival: nobody has beaten you"];
+    }
+  };
+
+  function count(number, what) { return number + " " + what + (number === 1 ? "" : "s"); }
+
+  function drawDetails() {
+    if (!opened) return;
+    var stat = scores && scores[opened.code];
+    var facts = details.find(".v4c-achieve-facts").empty();
+    var reel = details.find(".v4c-achieve-reel").empty().prop("hidden", !stat);
+    details.find(".v4c-achieve-card").attr("aria-label", opened.name + " details");
+    details[0].style.setProperty("--v4c-at", (STATS.indexOf(opened) + 0.5) / STATS.length);
+    if (!stat) {
+      facts.append($("<span>").text(scores ? "Nothing here yet" : "Not loaded"));
+      return;
+    }
+    var image = opened.code === "video" && stat.more.top && imageOf(stat.more.top.emote);
+    if (image) {
+      facts.append($('<img alt="">').attr({ src: image, title: stat.more.top.emote }).on("error", function () { this.hidden = true; }));
+    }
+    var lines = $("<div>").appendTo(facts);
+    FACTS[opened.code](stat.more).forEach(function (line) {
+      lines.append($("<span>").text([].concat(line)[0]).attr("title", [].concat(line)[1] || null));
+    });
+    lines.toggleClass("v4c-achieve-video", opened.code === "video" && !!stat.more.top);
+    // The places around the viewer's. There is nobody above the first or below the last
+    [stat.above, { name: CLIENT.name, score: stat.score, rank: stat.rank }, stat.below].forEach(function (place) {
+      var row = $("<div>").appendTo(reel);
+      if (place) row.append($("<small>").text("#" + place.rank), $("<span>").text(place.name).attr("title", place.name), $("<b>").text(place.score));
+    });
+  }
+
+  // The picture of one of the room's emotes, if it has it
+  function imageOf(name) {
+    var emote = (CHANNEL.emotes || []).filter(function (each) { return each.name === name; })[0];
+    return emote && emote.image.trim();
   }
 
   function rankOf(each) {
@@ -245,7 +328,7 @@
       earned = {};
       scores = null;
     }
-    ask("scores_of", { in_room: CHANNEL.name, name: name }).then(function (rows) {
+    ask("score_details", { in_room: CHANNEL.name, name: name }).then(function (rows) {
       if (turn !== asked) return;
       scores = {};
       rows.forEach(function (row) { scores[row.stat] = row; });
@@ -382,6 +465,7 @@
     hideTip();
     box.prop("hidden", true);
     button.attr("aria-expanded", "false");
+    openDetails(null);
   }
 
   button.on("click", function () { if (isOpen()) close(); else open(); });
