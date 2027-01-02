@@ -15,6 +15,10 @@
  * is whoever posted it. It is the same message as the one from the $bump button in the v4c script's
  * profile card. To undo only this, delete bumpFor and the line that uses it.
  *
+ * The emote that the bot calls in a $highnoon duel does nothing when double-clicked, because the
+ * first to type it wins. Only the one in the bot's own message is blocked. To undo only this, delete
+ * isNoonDraw and the line that uses it.
+ *
  * A name goes in the way Tab completes it: after anything already typed, and with a colon if it
  * starts the message. The keyboard opens for the rest of the message. Holding a name opens that
  * person's box instead, which users.js does. With a mouse on a wide page, names work as before.
@@ -27,6 +31,7 @@
   if (window.V4CReuse) window.V4CReuse.destroy();
 
   var DOUBLE = 350; // ms between the two clicks, at most, and the wait after a single click
+  var BOT = "gregore"; // both rooms' bots have this name
 
   var touch = window.matchMedia("(pointer: coarse)");
   var phone = window.matchMedia("(max-width: 767px)"); // the same as in users.js
@@ -91,6 +96,12 @@
     return true;
   }
 
+  // Whether this is the emote in the bot's "DRAW!!! ---> emote", from highnoon.js in the bot's commands
+  function isNoonDraw(emote) {
+    if (String(posterOf(emote)).toLowerCase() !== BOT) return false;
+    return emote.closest("[class*='chat-msg-']").textContent.indexOf("DRAW!!!") !== -1;
+  }
+
   // No more clicks came. A single one goes on to the v4c script.
   function finish() {
     if (!clicks) return;
@@ -124,7 +135,7 @@
     clearTimeout(clicks.timer);
     clicks.timer = setTimeout(finish, DOUBLE);
     if (++clicks.count % 2) return;
-    if (bumpFor(emote)) return;
+    if (bumpFor(emote) || isNoonDraw(emote)) return;
     type(emote.title); // four quick clicks type it twice
   }
 
