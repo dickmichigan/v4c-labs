@@ -23,8 +23,8 @@
  *
  * Two options in the labs menu (labs-menu.js) start turned on, and each viewer's choice is saved in
  * their browser. See OPTIONS below:
- *   Achievements               turned off, there is no medal and no bubble about an achievement. What the
- *                              viewer earns still counts, for the Market too, which stays
+ *   Achievements               turned off, there is no medal, no Market and no bubble. What the viewer earns
+ *                              still counts, and what they unlocked in the Market keeps working
  *   Achievement Notifications  turned off, no bubble shows for achievements or the Market. The medal and the
  *                              Market's icon still pulse and turn gold
  *
@@ -273,6 +273,7 @@
     },
     putBy: putBy,
     goldFor: goldFor,
+    shown: function () { return shown; }, // whether the viewer has the Achievements option on
     say: say,
     whenVisible: whenVisible
   };
@@ -613,7 +614,7 @@
   //   show()                called when it is about to show. It doesn't if this returns false
   //   open()                called when it is clicked
   function say(news) {
-    if (!notify) return news.show(); // so that it counts as shown
+    if (!notify || !shown) return news.show(); // so that it counts as shown
     others.push(news);
     setTimeout(sayNext, 0); // so that a new achievement that it came from can go first
   }
@@ -953,28 +954,28 @@
   function setShown(on) {
     shown = on;
     setOpt(SHOWN_KEY, on);
+    button.prop("hidden", !shown || !mayUse());
     if (!on) {
       close();
       gold.hide();
-      if (said && !said.button) stopSaying(); // the Market's can stay
-      forget();
+      stopWaiting();
     }
-    button.prop("hidden", !shown || !mayUse());
+    window.dispatchEvent(new Event("v4c-level")); // market.js hides or shows its button too
     if (on && V4CLevel.total() !== null) gold.show(levelFor(V4CLevel.total()).level);
-    sayNext();
   }
 
   function setNotify(on) {
     notify = on;
     setOpt(NOTIFY_KEY, on);
-    if (on) return;
-    stopSaying();
-    forget();
-    others.splice(0).forEach(function (news) { news.show(); });
+    if (!on) stopWaiting();
   }
 
-  // What was waiting for a bubble counts as known
-  function forget() { if (whose !== null && whose === CLIENT.name) findNew(); }
+  // Closes the bubble. What was waiting for one counts as known
+  function stopWaiting() {
+    stopSaying();
+    if (whose !== null && whose === CLIENT.name) findNew();
+    others.splice(0).forEach(function (news) { news.show(); });
+  }
 
   // The menu can still be loading. Their keys aren't in ORDER in labs-menu.js, because labs/publish.sh
   // leaves the achievements out. So they are at the bottom of the menu, in this order
