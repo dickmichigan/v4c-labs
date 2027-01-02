@@ -29,7 +29,8 @@
  * the Market: supabase/market/table.sql says how to change them there.
  *
  * The bot can't see who votes, or what time it is for someone. So this tells it, in private messages
- * that don't show anywhere, when the viewer votes in a poll or to skip, when they are still here at 4 AM,
+ * that don't show anywhere, when the viewer votes in a poll or to skip, when a poll ends and their option
+ * lost, when they are still here at 4 AM,
  * and on Christmas Day. See TELLING THE BOT below.
  *
  * The styles are in the ACHIEVEMENTS section of room.css. To remove the button, delete that section
@@ -81,7 +82,16 @@
     { code: "genius", name: "Genius", emote: "/tosmart", color: "#7f9fcc", xp: 25, about: "Reach an IQ of 10." },
     { code: "galaxy-brain", name: "Galaxy Brain", emote: "/tosmart2", color: "#a9a9ba", xp: 100, about: "Reach an IQ of 50." },
     { code: "bell-curve", name: "Bell Curve", emote: "/tosmart4", color: "#b45fd6", xp: 300, about: "Reach an IQ of 100." },
-    { code: "hello-there", name: "Hello There", emote: "/spede", color: "#5aa53a", xp: 10, about: "Reply to another user." }
+    { code: "hello-there", name: "Hello There", emote: "/spede", color: "#5aa53a", xp: 10, about: "Reply to another user." },
+    { code: "teachers-pet", name: "Teacher's Pet", emote: "/feelsfresh", color: "#3f7fd6", xp: 25, about: "Have 25 of your videos get bumped." },
+    { code: "bump-beggar", name: "Bump Beggar", emote: "/gib", color: "#6aa23f", xp: 75, about: "Have 100 of your videos get bumped." },
+    { code: "soak-up", name: "Soak Up", emote: "/weed", color: "#b8475a", xp: 15, about: "Get 3+ users to join you for a $smoke." },
+    { code: "drink-up", name: "Drink Up", emote: "/toast", color: "#b5382c", xp: 15, about: "Get 3+ users to join you for a $drink." },
+    { code: "shiny", name: "Shiny", emote: "/shiny", center: true, color: "#b9b4b0", xp: 100, about: "Get a Shiny Pokemon in $pokeroll." },
+    { code: "redemption", name: "Redemption", emote: "/unjust", photo: true, color: "#c08a66", xp: 40, about: "Defeat your Rival in a game of $highnoon." },
+    { code: "correction", name: "Correction", emote: "/reader", color: "#4c9a3a", xp: 15, about: "$selfremove one of your own videos." },
+    { code: "jinx", name: "Jinx!", emote: "/feelsbehind", color: "#5f9a3c", xp: 60, about: "Type the same exact message within 5 seconds of another user." },
+    { code: "contrarian", name: "Contrarian", emote: "/wowlad", color: "#3d62d9", xp: 15, about: "Be on the losing side of a poll." }
   ];
 
   // The codes are the ones in details.sql. The icons are Phosphor Icons (MIT license)
@@ -631,6 +641,7 @@
 
   var video = window.PLAYER ? PLAYER.mediaId : ""; // the one that is playing
   var votedIn = 0; // the time of the last poll that the bot was told about
+  var choice = null; // { poll, option, counts }: what the viewer voted for in the poll that is open
   var due = {}; // what the clock says to tell it, once it is in the room
   var lastLook = new Date();
   var festive = false; // whether it knows that the viewer is here for Christmas
@@ -658,6 +669,7 @@
     if (event === "vote" && hasPermission("pollvote")) {
       var poll = $("#pollwrap .well.active .label").data("timestamp");
       if (poll !== votedIn && tell("vote")) votedIn = poll;
+      choice = { poll: poll, option: arguments[1] && arguments[1].option, counts: [] };
     }
     return result;
   };
@@ -668,9 +680,19 @@
     var event = packet.data && packet.data[0];
     var data = packet.data && packet.data[1];
     if (event === "changeMedia" && data) video = data.id;
+    if (event === "updatePoll" && data && choice) choice.counts = data.counts;
+    if (event === "closePoll" || (event === "newPoll" && data && choice && data.timestamp !== choice.poll)) pollEnded();
     if (event === "pm" && data && data.username === CLIENT.name && data.to === BOT && String(data.msg).indexOf(COMMAND) === 0) return;
     return receive.call(this, packet);
   };
+
+  // Hidden results are "?" until the poll closes, and CyTube sends the real ones just before that
+  function pollEnded() {
+    if (!choice) return;
+    var counts = (choice.counts || []).map(Number);
+    if (counts[choice.option] < Math.max.apply(null, counts)) tell("lost " + choice.poll);
+    choice = null;
+  }
 
   function lookAtClock() {
     var now = new Date();

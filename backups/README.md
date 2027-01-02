@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-nine-more-achievements` | 39 achievements: the 9 from Teacher's Pet to Contrarian (`achievements.js`), plus everything before it. Also needs `supabase/achievements/room.sql`, their XP in `supabase/market/table.sql`, and the test room's bot with its rules. Not in `labs/` |
 | `2027-01-01-gold-icons` | The medal and the Market's icon turning gold for a new level or tier until they are opened (`achievements.js`, `market.js`, `room.css`), and Advanced Video Adding showing as unlocked for moderators (`market.js`), plus everything before it. Also needs `supabase/market/table.sql`. Not in `labs/` |
 | `2027-01-01-market-tent` | The bazaar tent as the Market's icon, and white construction pictures (`market.js`, `room.css`), plus everything before it. Also needs `supabase/market/table.sql`. Not in `labs/` |
 | `2027-01-01-market` | The Market and its first tier, Advanced Video Adding for people who aren't moderators (`market.js`, `restricted.js`, `achievements.js`, `room.css`), plus everything before it. The one below is from before it. Also needs `supabase/market/table.sql`. Not in `labs/` |

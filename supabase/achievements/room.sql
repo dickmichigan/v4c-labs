@@ -7,7 +7,7 @@
 --                              copies here a few seconds after someone earns one
 --
 -- The bot can only count what happens in its own room. In roitest2, where there isn't much, what someone
--- already has in v4c counts too: their trivia, duels, claims and chatting. The first time that the box
+-- already has in v4c counts too: their trivia, duels, rival, claims and chatting. The first time that the box
 -- asks about them, this saves the achievements that those prove, so that they stay earned and have a date.
 -- It works out the same for everyone who asks, so it doesn't matter who does.
 --
@@ -23,6 +23,20 @@ begin
   if in_room is distinct from 'roitest2' or who !~ '^[a-z0-9_-]{1,20}$' then return; end if;
 
   insert into public.achievements (username, code)
+  with links as (
+    select l.room, l.key, l.value ->> 'to' as main from bot_data.entries l
+    where l.room in ('roitest2', 'v4c') and l.collection = 'userlinks'
+  ), games as ( -- the same two places as in details.sql
+    select g.room, lower(g.winner) as winner, lower(g.loser) as loser, g.at from public.recovered_games g where g.game = 'duel'
+    union all
+    select e.room, split_part(e.key, '|', 1), split_part(e.key, '|', 2), to_timestamp((e.value ->> 'last')::bigint / 1000.0)
+    from bot_data.entries e where e.room in ('roitest2', 'v4c') and e.collection = 'highnoon_duels'
+  ), duels as ( -- with everyone's main name, and that of who this is for
+    select g.room, coalesce(w.main, g.winner) as winner, coalesce(l.main, g.loser) as loser, g.at,
+      coalesce((select m.main from links m where m.room = g.room and m.key = who), who) as me
+    from games g left join links w on w.room = g.room and w.key = g.winner
+      left join links l on l.room = g.room and l.key = g.loser
+  )
   select who, p.code from (
     select unnest(case s.stat
       when 'iq' then array[
@@ -43,6 +57,12 @@ begin
     union
     select 'first-words' from bot_data.entries e -- the bot has emotes or words of theirs
     where e.room in ('roitest2', 'v4c') and e.collection = 'useremotes' and e.key = who
+    union
+    select 'redemption' -- they beat their rival in a duel after losing one to them
+    from public.score_details(in_room, who) s
+      join duels w on w.winner = w.me and w.loser = lower(s.more -> 'rival' ->> 'name')
+      join duels l on l.room = w.room and l.winner = w.loser and l.loser = w.me and l.at < w.at
+    where s.stat = 'noon'
   ) p
   where p.code is not null
     and not exists (select 1 from public.achievements a where a.username = who and a.code = p.code)
