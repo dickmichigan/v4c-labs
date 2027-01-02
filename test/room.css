@@ -3192,8 +3192,23 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 .v4c-achieve-xp { display: flex; justify-content: space-between; min-height: 16px; font-size: 12px; line-height: 16px; }
 .v4c-achieve-xp span + span { color: #aaa; }
 .v4c-achieve-stats { gap: 0; height: 79px; margin-top: 8px; padding: 0; } /* as tall as the card above it */
-.v4c-achieve-stat { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 14px; text-align: center; }
-.v4c-achieve-stat + .v4c-achieve-stat { border-left: 1px solid #4b4f55; }
+.v4c-achieve-stat { position: relative; isolation: isolate; flex: 1; align-self: stretch; min-width: 0; padding: 0; border: 0; background: none; color: #ddd; font-size: 11px; line-height: 14px; text-align: center; }
+.v4c-achieve-stat + .v4c-achieve-stat::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 0; border-left: 1px solid #4b4f55; transition: opacity 0.2s; }
+.v4c-achieve-stat::before { /* the gold of the box below, which fades in while it is open. It covers the outline of the card */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.v4c-achieve-stat[aria-expanded="true"]::before { opacity: 1; }
+.v4c-achieve-stat[aria-expanded="true"]::after, .v4c-achieve-stat[aria-expanded="true"] + .v4c-achieve-stat::after { opacity: 0; }
+.v4c-achieve-stat::before, .v4c-achieve-more .v4c-achieve-card {
+  border: 1px solid transparent;
+  border-radius: 5px !important; /* over the square corners above */
+  background: linear-gradient(#383027, #2b2723) padding-box, linear-gradient(#e3bd66, #8a6a34 55%, #55432a) border-box; /* the second one is the outline */
+}
 .v4c-achieve-stat > * { display: block; }
 .v4c-achieve-stat > :first-child { display: flex; align-items: center; justify-content: center; gap: 6px; height: 26px; }
 .v4c-achieve-stat b { color: #fff; font-size: 20px; }
@@ -3212,9 +3227,9 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
   width: 8px;
   height: 8px;
   margin-left: -4px;
-  border: solid #4b4f55;
+  border: solid #e3bd66;
   border-width: 1px 0 0 1px;
-  background: #282b30;
+  background: #383027;
   transform: rotate(45deg);
 }
 .v4c-achieve-facts { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 11px; line-height: 14px; }
@@ -3230,7 +3245,7 @@ html:not(.v4c-old-menus) .navbar > .navbar.lower { display: none !important; } /
 .v4c-achieve-reel > :nth-child(2) { color: #fff; font-size: 12px; font-weight: bold; }
 .v4c-achieve-reel span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v4c-achieve-reel small { color: inherit; font-size: inherit; }
-@media (prefers-reduced-motion: reduce) { .v4c-achieve-more { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .v4c-achieve-more, .v4c-achieve-stat::before, .v4c-achieve-stat::after { transition: none; } }
 .v4c-achieve-note { margin: 8px 0 0; color: #ffd23f; }
 .v4c-achieve-note:empty { display: none; }
 .v4c-achieve-head { display: flex; justify-content: space-between; margin: 12px 0 8px; }
