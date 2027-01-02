@@ -4,7 +4,11 @@
  * are faded. Pointing at one, or tapping it, shows what it is for. Clicking one that they have earned
  * types its emote in the chat box, in the same way as double-clicking an emote in chat (reuse.js).
  *
- * Under the level are the viewer's scores from the bot: $goodvideo, IQ and noon. Clicking one opens a
+ * Clicking the level opens a gold box under it, with when the viewer joined, how long they have been in
+ * the room, how much of that they weren't AFK, and the 5 emotes that they use the most. The bot counts
+ * all of it, and supabase/achievements/profile.sql reads it and says what it covers.
+ *
+ * Under that are the viewer's scores from the bot: $goodvideo, IQ and noon. Clicking one opens a
  * thin box under them with more about it, and who is right above and below the viewer in the ranking.
  * The bot copies the scores to the database every 5 minutes, and supabase/achievements/details.sql lets
  * this read them.
@@ -95,6 +99,9 @@
       ".4-53.86-26.6Z" }
   ];
 
+  var ME = { code: "me", name: "Your time here" }; // the level opens and closes like one of STATS
+  var TOP = 5; // emotes to show
+
   var PAGE = 12; // achievements on a page
   var NUMBERS = 5; // page numbers to show at a time
 
@@ -102,7 +109,8 @@
 
   var earned = {}; // when each was earned, by code
   var scores = null; // { score, rank, above, below, more } by code, or null until they have loaded
-  var opened = null; // the one of STATS whose details are open
+  var profile = null; // { joined, room_seconds, active_seconds, emotes }, or null until it has loaded
+  var opened = null; // the one of STATS whose details are open, or ME
   var whose = null; // the name that `earned` is for, or null until it has loaded
   var page = 1;
   var asked = 0; // counts requests, so that a slow one can't replace a newer one
@@ -119,10 +127,13 @@
 
   var box = $('<div id="v4c-achieve" role="dialog" aria-label="Level and achievements" tabindex="-1" hidden>').html(
     '<div class="v4c-achieve-scroll">' +
-    '<div class="v4c-achieve-card"><div class="v4c-achieve-level"><small>Level</small><b></b></div>' +
+    '<div class="v4c-achieve-card v4c-achieve-me" role="button" tabindex="0" aria-expanded="false" aria-controls="v4c-achieve-profile">' +
+    '<div class="v4c-achieve-level"><small>Level</small><b></b></div>' +
     '<div class="v4c-achieve-progress"><strong></strong>' +
-    '<div class="v4c-achieve-bar" role="progressbar" aria-label="XP to the next level" aria-valuemin="0"><i></i></div>' +
+    '<div class="v4c-achieve-bar"><i></i></div>' +
     '<div class="v4c-achieve-xp"><span></span><span></span></div></div></div>' +
+    '<div class="v4c-achieve-more" id="v4c-achieve-profile"><div>' +
+    '<div class="v4c-achieve-card" role="region" aria-label="Your time here"><div class="v4c-achieve-times"></div><div class="v4c-achieve-emotes"></div></div></div></div>' +
     '<div class="v4c-achieve-card v4c-achieve-stats"></div>' +
     '<div class="v4c-achieve-more" id="v4c-achieve-more"><div>' +
     '<div class="v4c-achieve-card" role="region"><div class="v4c-achieve-facts"></div><div class="v4c-achieve-reel"></div></div></div></div>' +
@@ -134,7 +145,16 @@
   var tip = $('<div id="v4c-achieve-tip" role="tooltip" hidden>').appendTo("body");
   var scroller = box.find(".v4c-achieve-scroll");
   var note = box.find(".v4c-achieve-note");
-  var details = box.find(".v4c-achieve-more");
+  var details = box.find("#v4c-achieve-more");
+  var mine = box.find("#v4c-achieve-profile");
+
+  ME.item = box.find(".v4c-achieve-me")
+    .on("click", function () { openDetails(opened === ME ? null : ME); })
+    .on("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault(); // Space scrolls
+      openDetails(opened === ME ? null : ME);
+    });
 
   STATS.forEach(function (each) {
     each.item = $('<button type="button" class="v4c-achieve-stat">').html(
@@ -191,8 +211,8 @@
     var at = levelFor(total);
     box.find(".v4c-achieve-level b").text(ready ? at.level : "?");
     box.find(".v4c-achieve-progress strong").text(CLIENT.name);
-    box.find(".v4c-achieve-bar").attr({ "aria-valuemax": at.needed, "aria-valuenow": at.xp })
-      .find("i").css("width", at.xp / at.needed * 100 + "%");
+    ME.item.attr("aria-label", ready ? "Level " + at.level + ", " + at.xp + " of " + at.needed + " XP. " + ME.name : "Level");
+    box.find(".v4c-achieve-bar i").css("width", at.xp / at.needed * 100 + "%");
     var texts = box.find(".v4c-achieve-xp span");
     texts.eq(0).text(ready ? at.xp + " / " + at.needed + " XP" : "");
     texts.eq(1).text(ready ? at.needed - at.xp + " XP to level " + (at.level + 1) : "");
@@ -214,13 +234,14 @@
     drawDetails();
   }
 
-  /* --- The details under the scores --- */
+  /* --- The details under the level and the scores --- */
 
   function openDetails(stat) {
     hideTip();
     opened = stat;
-    STATS.forEach(function (each) { each.item.attr("aria-expanded", String(each === stat)); });
-    details.toggleClass("v4c-open", !!stat);
+    STATS.concat(ME).forEach(function (each) { each.item.attr("aria-expanded", String(each === stat)); });
+    mine.toggleClass("v4c-open", stat === ME);
+    details.toggleClass("v4c-open", !!stat && stat !== ME);
     drawDetails(); // what was open stays in it while it closes
   }
 
@@ -255,6 +276,7 @@
 
   function drawDetails() {
     if (!opened) return;
+    if (opened === ME) return drawProfile();
     var stat = scores && scores[opened.code];
     var facts = details.find(".v4c-achieve-facts").empty();
     var reel = details.find(".v4c-achieve-reel").empty().prop("hidden", !stat);
@@ -278,6 +300,38 @@
       var row = $("<div>").appendTo(reel);
       if (place) row.append($("<small>").text("#" + place.rank), $("<span>").text(place.name).attr("title", place.name), $("<b>").text(place.score));
     });
+  }
+
+  // 45 seconds is "0m", and a day and a bit "26h 10m"
+  function time(seconds) {
+    var minutes = Math.floor(seconds / 60);
+    return (minutes >= 60 ? Math.floor(minutes / 60).toLocaleString() + "h " : "") + minutes % 60 + "m";
+  }
+
+  function drawProfile() {
+    var times = mine.find(".v4c-achieve-times").empty();
+    var emotes = mine.find(".v4c-achieve-emotes").empty();
+    if (!profile) return void times.text("Not loaded");
+    var all = profile.room_seconds;
+    var active = profile.active_seconds;
+    var share = all ? Math.round(100 * active / all) : 0;
+    // The date has no time zone, so it is spelled out as if it were here
+    var day = profile.joined && new Date(profile.joined + "T12:00:00");
+    [
+      [day ? day.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Not yet", "Joined",
+        "The first day that the bot saw you. Its records begin on December 10, 2026"],
+      [time(all), "Room time", "How long you have been in the room, counted since January 1, 2027"],
+      [time(active), "Active time", "How much of that you weren't AFK"],
+      [all ? share + "/" + (100 - share) : "-", "Active/AFK", all ? "You were active for " + share + "% of your time here, and AFK for " + (100 - share) + "%" : "No time counted yet"]
+    ].forEach(function (each) {
+      times.append($("<div>").attr("title", each[2]).append($("<b>").text(each[0]), $("<small>").text(each[1])));
+    });
+    var top = profile.emotes.filter(function (each) { return imageOf(each.name); }).slice(0, TOP);
+    top.forEach(function (each) {
+      emotes.append($("<div>").attr("title", each.name + ": " + count(each.uses, "use") + ". Using it more than once within 5 minutes counts as one")
+        .append($("<img>").attr({ src: imageOf(each.name), alt: each.name }), $("<small>").text(each.uses.toLocaleString())));
+    });
+    if (!top.length) emotes.append($("<small>").text("No emotes used yet"));
   }
 
   // The picture of one of the room's emotes, if it has it
@@ -332,7 +386,15 @@
       whose = null;
       earned = {};
       scores = null;
+      profile = null;
     }
+    ask("profile_of", { in_room: CHANNEL.name, name: name }).then(function (rows) {
+      if (turn !== asked) return;
+      profile = rows[0];
+      if (opened === ME) drawProfile();
+    }).catch(function (e) {
+      console.warn("Could not load the profile", e);
+    });
     ask("score_details", { in_room: CHANNEL.name, name: name }).then(function (rows) {
       if (turn !== asked) return;
       scores = {};
