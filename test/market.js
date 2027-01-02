@@ -21,7 +21,8 @@
  *            saved, so it ends with their rank unless they have reached the level.
  * Like the rest of restricted.js, this is only checked on the viewer's page.
  *
- * Only people who are signed in to a CyTube account have the button. The styles are in the MARKET
+ * Only people who are signed in to a CyTube account have the button. The labs option Achievements, which is
+ * in achievements.js, hides it too. What they unlocked keeps working then. The styles are in the MARKET
  * section of room.css. To remove all of it, delete that section and the line in room.js that loads this.
  */
 (function () {
@@ -184,7 +185,7 @@
   function drawGold() {
     if (!window.V4CLevel || whose !== CLIENT.name || total() === null) return;
     gold = gold || V4CLevel.goldFor(button, "marketSeen", "Market", "you unlocked something new!", isOpen);
-    gold.show(TIERS.reduce(function (most, tier) { return hasEarned(tier) ? tier.level : most; }, 0));
+    if (V4CLevel.shown()) gold.show(TIERS.reduce(function (most, tier) { return hasEarned(tier) ? tier.level : most; }, 0));
     sayNew();
   }
 
@@ -328,8 +329,13 @@
 
   // achievements.js looks for news every 30 seconds. The database is only asked when it can have some
   function update() {
-    button.prop("hidden", !mayUse() || !window.V4CLevel);
-    if (!mayUse()) return close();
+    var hidden = !mayUse() || !window.V4CLevel || !V4CLevel.shown();
+    button.prop("hidden", hidden);
+    if (hidden) {
+      close();
+      if (gold) gold.hide();
+    }
+    if (!mayUse()) return;
     draw();
     var news = whose !== CLIENT.name || TIERS.some(function (tier) { return hasLevel(tier) && !isSaved(tier); });
     if (news && Date.now() >= waitUntil) load();

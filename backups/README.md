@@ -5,6 +5,7 @@ Never edit a saved folder. Add a new dated one for each major version.
 
 | Folder | What it is |
 | --- | --- |
+| `2027-01-01-achievement-options-2` | The Achievements option hiding the Market too (`achievements.js`, `market.js`), plus everything before it. Needs the same things as the ones below. Not in `labs/` |
 | `2027-01-01-achievement-options` | Achievements that come together in one speech bubble, and the labs options Achievements and Achievement Notifications (`achievements.js`, `room.css`), plus everything before it. Needs the same things as the one below. Not in `labs/` |
 | `2027-01-01-64-achievements` | 64 achievements: the 25 from Shitposter to Quints, in groups with the least XP first (`achievements.js`), and the speech bubble for a new Market tier (`market.js`, `achievements.js`, `room.css`), plus everything before it. Also needs `supabase/achievements/room.sql`, their XP in `supabase/market/table.sql`, and the test room's bot with its rules. Not in `labs/` |
 | `2027-01-01-nine-more-achievements` | 39 achievements: the 9 from Teacher's Pet to Contrarian (`achievements.js`), plus everything before it. Also needs `supabase/achievements/room.sql`, their XP in `supabase/market/table.sql`, and the test room's bot with its rules. Not in `labs/` |
