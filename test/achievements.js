@@ -5,13 +5,16 @@
  * types its emote in the chat box, in the same way as double-clicking an emote in chat (reuse.js).
  *
  * Clicking the level opens a gold box under it, with when the viewer joined, how long they have been in
- * the room, how much of that they weren't AFK, and the 5 emotes that they use the most. The bot counts
- * all of it, and supabase/achievements/profile.sql reads it and says what it covers.
+ * the room, how much of that they weren't AFK, how many videos they have added, and the 5 emotes that they
+ * use the most. The bot counts all of it, and supabase/achievements/profile.sql reads it and says what it covers.
  *
  * Under that are the viewer's scores from the bot: $goodvideo, IQ and noon. Clicking one opens a
  * thin box under them with more about it, and who is right above and below the viewer in the ranking.
  * The bot copies the scores to the database every 5 minutes, and supabase/achievements/details.sql lets
  * this read them.
+ *
+ * When the viewer earns something, a speech bubble with it comes out of the medal for a few seconds.
+ * Clicking it opens the box at that achievement. See THE SPEECH BUBBLE below.
  *
  * Only people who are signed in to a CyTube account have the button.
  *
@@ -109,10 +112,11 @@
 
   var earned = {}; // when each was earned, by code
   var scores = null; // { score, rank, above, below, more } by code, or null until they have loaded
-  var profile = null; // { joined, room_seconds, active_seconds, emotes }, or null until it has loaded
+  var profile = null; // { joined, room_seconds, active_seconds, videos, emotes }, or null until it has loaded
   var opened = null; // the one of STATS whose details are open, or ME
   var whose = null; // the name that `earned` is for, or null until it has loaded
   var page = 1;
+  var showing = null; // the one of LIST that the speech bubble opened the box for, while its tooltip is up
   var asked = 0; // counts requests, so that a slow one can't replace a newer one
 
   /* --- The button and the box --- */
@@ -169,20 +173,24 @@
   });
 
   LIST.forEach(function (each) {
-    each.item = $('<button type="button" class="v4c-achieve-item">').append(
-      $('<span class="v4c-achieve-portrait">')
-        // An empty portrait looks better than the browser's icon for a broken picture
-        .append($('<img alt="" hidden>').toggleClass("v4c-achieve-photo", !!each.photo).toggleClass("v4c-achieve-center", !!each.center)
-          .on("error", function () { this.hidden = true; })),
-      $("<span>").text(each.name)
-    ).on("click", function () { typeEmote(each); }) // first, because moving to the chat box hides the tooltip
-      .on("mouseenter focus click", function () { showTip(each.item, each.name, each.xp + " XP", each.about, state(each)); })
+    each.item = $('<button type="button" class="v4c-achieve-item">').append(portrait(each), $("<span>").text(each.name)).on("click", function () { typeEmote(each); }) // first, because moving to the chat box hides the tooltip
+      .on("mouseenter focus click", function () { showAbout(each); })
       .on("mouseleave blur", hideTip)
       .appendTo(box.find(".v4c-achieve-grid"));
-    each.item[0].style.setProperty("--v4c-achieve-color", each.color);
-    if (each.zoom) each.item[0].style.setProperty("--v4c-achieve-zoom", each.zoom);
-    if (each.drop) each.item[0].style.setProperty("--v4c-achieve-drop", each.drop);
+    setStyle(each.item, each);
   });
+
+  function portrait(each) {
+    return $('<span class="v4c-achieve-portrait">')
+      // An empty portrait looks better than the browser's icon for a broken picture
+      .append($('<img alt="" hidden>').toggleClass("v4c-achieve-photo", !!each.photo).toggleClass("v4c-achieve-center", !!each.center)
+        .on("error", function () { this.hidden = true; }));
+  }
+  function setStyle(item, each) { // for the portrait that is in it
+    item[0].style.setProperty("--v4c-achieve-color", each.color);
+    if (each.zoom) item[0].style.setProperty("--v4c-achieve-zoom", each.zoom);
+    if (each.drop) item[0].style.setProperty("--v4c-achieve-drop", each.drop);
+  }
 
   // Only for people signed in to a CyTube account, which is known once the room has connected
   function mayUse() { return CLIENT.logged_in && !CLIENT.guest; }
@@ -312,17 +320,14 @@
     var times = mine.find(".v4c-achieve-times").empty();
     var emotes = mine.find(".v4c-achieve-emotes").empty();
     if (!profile) return void times.text("Not loaded");
-    var all = profile.room_seconds;
-    var active = profile.active_seconds;
-    var share = all ? Math.round(100 * active / all) : 0;
     // The date has no time zone, so it is spelled out as if it were here
     var day = profile.joined && new Date(profile.joined + "T12:00:00");
     [
       [day ? day.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Not yet", "Joined",
         "The first day that the bot saw you. Its records begin on December 10, 2026"],
-      [time(all), "Room time", "How long you have been in the room, counted since January 1, 2027"],
-      [time(active), "Active time", "How much of that you weren't AFK"],
-      [all ? share + "/" + (100 - share) : "-", "Active/AFK", all ? "You were active for " + share + "% of your time here, and AFK for " + (100 - share) + "%" : "No time counted yet"]
+      [time(profile.room_seconds), "Room time", "How long you have been in the room, counted since January 1, 2027"],
+      [time(profile.active_seconds), "Active time", "How much of that you weren't AFK"],
+      [profile.videos === undefined ? "-" : profile.videos.toLocaleString(), "Videos added", "Every video that you added since December 10, 2026"]
     ].forEach(function (each) {
       times.append($("<div>").attr("title", each[2]).append($("<b>").text(each[0]), $("<small>").text(each[1])));
     });
@@ -406,9 +411,7 @@
     });
     ask("achievements_for", { in_room: CHANNEL.name, name: name }).then(function (rows) {
       if (turn !== asked) return;
-      earned = {};
-      rows.forEach(function (row) { earned[row.code] = row.earned_at; });
-      whose = name;
+      receiveEarned(name, rows);
       note.text("");
     }).catch(function (e) {
       if (turn !== asked) return;
@@ -420,6 +423,133 @@
       place();
     });
   }
+
+  function receiveEarned(name, rows) {
+    earned = {};
+    rows.forEach(function (row) { earned[row.code] = row.earned_at; });
+    whose = name;
+    findNew();
+  }
+
+  /* --- The speech bubble --- */
+
+  var CHECK = 30000; // ms between looks for something new, while the page is showing
+  var STAY = 10000; // ms that the bubble stays, unless the mouse is on it
+  var ABOUT = 4000; // ms that the tooltip stays after clicking it
+  var MENU = ".navbar-toggle"; // on a phone, the medal is in the menu that this opens
+
+  var fresh = []; // what the viewer just earned and hasn't been shown yet
+  var said = null; // the one in the bubble
+  var leaving = 0;
+  var bubble = $('<div id="v4c-achieve-new" role="status">').appendTo("body");
+
+  // This browser remembers which ones the viewer knows about, so that one earned while they were away
+  // still shows, and a reload doesn't repeat any. The first time, everything they have counts as known.
+  var known = {}; // by name, for a browser that doesn't allow saving
+  function seenBy(name) {
+    try { return JSON.parse(localStorage.getItem(seenKey(name))) || known[name]; } catch (e) { return known[name]; }
+  }
+  function seenKey(name) { return CHANNEL.name + "_achievementsSeen_" + name; }
+  function saveSeen(name, codes) {
+    known[name] = codes;
+    try { localStorage.setItem(seenKey(name), JSON.stringify(codes)); } catch (e) {}
+  }
+
+  function findNew() {
+    var seen = seenBy(whose);
+    if (!seen) return saveSeen(whose, Object.keys(earned));
+    fresh = LIST.filter(function (each) { return earned[each.code] && seen.indexOf(each.code) < 0; })
+      .sort(function (a, b) { return new Date(earned[a.code]) - new Date(earned[b.code]); });
+    sayNext();
+  }
+
+  function check() {
+    if (!mayUse() || document.hidden || isOpen()) return;
+    var name = CLIENT.name;
+    var turn = asked;
+    ask("achievements_for", { in_room: CHANNEL.name, name: name }).then(function (rows) {
+      if (turn === asked && name === CLIENT.name) receiveEarned(name, rows); // otherwise the box has asked since
+    }).catch(function (e) {
+      console.warn("Could not look for new achievements", e);
+    });
+  }
+
+  // What the bubble comes out of: the medal, or the button of the phone menu that it is in. Nothing
+  // while neither is on the screen, and then it waits
+  function mouth() {
+    if (document.fullscreenElement) return null;
+    return [button[0], $(MENU)[0]].filter(function (each) {
+      var at = each && each.getBoundingClientRect();
+      return at && at.width && at.bottom > 0 && at.top < document.documentElement.clientHeight;
+    })[0];
+  }
+
+  // One at a time
+  function sayNext() {
+    if (said || !fresh.length || isOpen() || document.hidden || !mouth()) return;
+    var each = said = fresh.shift();
+    var seen = seenBy(whose) || [];
+    if (seen.indexOf(each.code) >= 0) { // another tab showed it
+      said = null;
+      return sayNext();
+    }
+    saveSeen(whose, seen.concat(each.code));
+    var face = portrait(each);
+    var image = imageOf(each.emote);
+    if (image) face.find("img").attr("src", image).prop("hidden", false);
+    var item = $('<button type="button">').attr("aria-label", "Achievement unlocked: " + each.name + ", " + each.xp + " XP. " + each.about)
+      .append(face, $("<span>").append($("<b>").text(each.xp + " XP"), $("<strong>").text(each.name), $("<span>").text(each.about)))
+      .on("click", function () { stopSaying(); reveal(each); })
+      .on("mouseenter focus", function () { clearTimeout(leaving); })
+      .on("mouseleave blur", leaveSoon);
+    setStyle(item, each);
+    bubble.empty().append(item);
+    placeBubble();
+    leaveSoon();
+  }
+
+  function leaveSoon() {
+    clearTimeout(leaving);
+    leaving = setTimeout(function () {
+      stopSaying();
+      sayNext();
+    }, STAY);
+  }
+  function stopSaying() {
+    clearTimeout(leaving);
+    said = null;
+    bubble.empty();
+  }
+  function placeBubble() {
+    var from = said && mouth();
+    bubble.css("visibility", from ? "" : "hidden");
+    if (from) putBy(bubble, from.getBoundingClientRect());
+  }
+
+  // Opens the box at an achievement, which pulses while its tooltip shows
+  function reveal(each) {
+    if (!button[0].getBoundingClientRect().width) { // in the phone menu, which has to open first
+      $(bar).one("shown.bs.collapse", function () { if (button[0].getBoundingClientRect().width) reveal(each); });
+      $(MENU).first().trigger("click");
+      return;
+    }
+    open();
+    if (!isOpen()) return;
+    goTo(Math.floor(LIST.indexOf(each) / PAGE) + 1);
+    var at = each.item[0].getBoundingClientRect();
+    var around = scroller[0].getBoundingClientRect();
+    scroller[0].scrollTop += at.top + at.height / 2 - around.top - around.height / 2;
+    each.item.addClass("v4c-achieve-pulse").one("animationend", function () { each.item.removeClass("v4c-achieve-pulse"); });
+    showing = each;
+    refreshTip();
+    setTimeout(function () { if (showing === each) hideTip(); }, ABOUT);
+  }
+
+  setInterval(check, CHECK);
+  setInterval(function () { // the medal can come and go without an event, such as in cinema mode
+    if (said) placeBubble(); else sayNext();
+  }, 1000);
+  document.addEventListener("visibilitychange", check);
 
   /* --- Telling the bot --- */
 
@@ -550,7 +680,13 @@
       top: at.top - height - 6 >= 4 ? at.top - height - 6 : at.bottom + 6
     });
   }
-  function hideTip() { tip.prop("hidden", true); }
+  function showAbout(each) { showTip(each.item, each.name, each.xp + " XP", each.about, state(each)); }
+  function hideTip() {
+    showing = null;
+    tip.prop("hidden", true);
+  }
+  // After something moved
+  function refreshTip() { if (showing) showAbout(showing); else hideTip(); }
 
   /* --- Opening and closing --- */
 
@@ -559,24 +695,29 @@
     if (!isOpen()) return;
     var at = button[0].getBoundingClientRect();
     if (!at.width) return close(); // the phone menu was closed
-    hideTip();
+    scroller.css("max-height", Math.max(120, Math.max(at.top, document.documentElement.clientHeight - at.bottom) - 20));
+    putBy(box, at);
+    refreshTip();
+  }
+
+  // at is where the medal is
+  function putBy(item, at) {
     var page = document.documentElement;
-    var below = page.clientHeight - at.bottom;
-    var above = at.top > below;
+    var above = at.top > page.clientHeight - at.bottom;
     var middle = at.left + at.width / 2 - 4; // of the medal, which has more space on its right
-    var width = box.outerWidth();
+    var width = item.outerWidth();
     var left = Math.max(10, Math.min(middle - width / 2, page.clientWidth - width - 10));
-    scroller.css("max-height", Math.max(120, (above ? at.top : below) - 20));
-    box.toggleClass("v4c-above", above).css({
+    item.toggleClass("v4c-above", above).css({
       left: left,
       top: above ? "auto" : at.bottom + 4,
       bottom: above ? page.clientHeight - at.top + 4 : "auto"
     });
-    box[0].style.setProperty("--v4c-arrow", Math.max(16, Math.min(middle - left, width - 16)) + "px");
+    item[0].style.setProperty("--v4c-arrow", Math.max(16, Math.min(middle - left, width - 16)) + "px");
   }
 
   function open() {
     if (!mayUse()) return;
+    stopSaying();
     drawEmotes();
     load();
     draw();
@@ -590,6 +731,7 @@
   function close() {
     if (!isOpen()) return;
     hideTip();
+    LIST.forEach(function (each) { each.item.removeClass("v4c-achieve-pulse"); });
     box.prop("hidden", true);
     button.attr("aria-expanded", "false");
     openDetails(null);
@@ -601,18 +743,24 @@
     close();
     button.trigger("focus");
   });
-  scroller.on("scroll", hideTip);
+  scroller.on("scroll", refreshTip).on("wheel touchmove", hideTip);
   document.addEventListener("mousedown", function (e) {
     if (isOpen() && !box[0].contains(e.target) && !button[0].contains(e.target)) close();
   });
-  window.addEventListener("resize", place);
-  window.addEventListener("scroll", place, { passive: true });
+  function placeBoth() {
+    place();
+    placeBubble();
+  }
+  window.addEventListener("resize", placeBoth);
+  window.addEventListener("scroll", placeBoth, { passive: true });
 
   /* --- Where the button goes --- */
 
   function drawAccess() {
     button.prop("hidden", !mayUse());
-    if (!mayUse()) close();
+    if (mayUse()) return check();
+    close();
+    stopSaying();
   }
 
   // Everything in this bar floats to the right, so what comes first is furthest right. suggest.js
