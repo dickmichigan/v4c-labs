@@ -10,15 +10,16 @@
 -- more has, for each stat:
 --   video  top: the claimed video with the highest score, as in $userscore, and claimed: how many
 --   iq     right, wrong, trapped (who fell for their $emotetrap, +1 IQ each), caught (how often they
---          fell for one), defused ($defuse, -3 IQ each), and saved: whether the bot saves these three yet
+--          fell for one), defused ($defuse, -3 IQ each)
 --   noon   wins, losses, rival: who beat them the most (the latest, if it's a tie), or null, and
 --          known: how many of their losses have a record of who won
 --
 -- The bot's own records only have totals, without who beat or trapped whom. So those come from
---   recovered_games             old duels and traps, taken from the log of the bot in v4c. Made below. A
---                               trap's winner is who set it, or null from before it was worth IQ
---   highnoon_duels in bot_data  what the bot has saved since it began keeping that, if it has. The keys
---                               are "winner|loser" and the values { "wins": 2, "last": 1798254463629 }
+--   recovered_games             duels and traps in v4c up to January 1, 2027, 6:29 PM Pacific, taken from
+--                               the bot's logs. Made below. A trap's winner is who set it, or null from
+--                               before it was worth IQ. Nobody had used $defuse yet
+--   highnoon_duels in bot_data  what the bot has saved itself since then. The keys are
+--                               "winner|loser" and the values { "wins": 2, "last": 1798254463629 }
 --   emotetraps in bot_data      the same for traps: { "trapped": 2, "caught": 1, "defused": 0 } by name
 --
 -- To remove it: drop function public.score_details; drop table public.recovered_games;
@@ -116,8 +117,7 @@ language sql stable security definer set search_path = '' as $$
           from beaten b order by b.times desc, b.last desc limit 1))
       else (select jsonb_build_object('right', coalesce((m.value ->> 'right')::integer, 0),
           'wrong', coalesce((m.value ->> 'wrong')::integer, 0),
-          'trapped', t.trapped, 'caught', t.caught, 'defused', t.defused,
-          'saved', exists (select from bot_data.entries e where e.room = m.room and e.collection = 'emotetraps'))
+          'trapped', t.trapped, 'caught', t.caught, 'defused', t.defused)
         from trap t)
     end
   from mine m;
